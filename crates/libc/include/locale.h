@@ -32,7 +32,7 @@ __EXT_CXX_BEGIN__
  * modified to return `const char *` instead of `char *`.
  */
 __NOTHROW__ extern
-const char *setlocale(int category, const char *__nullable__ locale);
+const char *setlocale(int category, const char *_Nullable locale);
 
 /* ABI compat */
 struct lconv {

@@ -26,7 +26,7 @@ __NOTHROW__ extern
 int posix_memalign(void **memptr, size_t align, size_t size);
 
 __NOTHROW__ extern
-void free(void *ptr);
+void free(void *_Nullable ptr);
 __NOTHROW__ extern
 void free_sized(void *ptr, size_t size);
 __NOTHROW__ extern

@@ -71,3 +71,25 @@ pub mod aarch64 {
 
 	pub const ARMv8_0_A: bool = true;
 }
+
+#[cfg(target_arch = "riscv64")]
+pub mod riscv64 {
+
+	pub const Zfhmin: bool = cfg!(target_feature = "zfhmin");
+
+	pub const Zfh: bool = cfg!(target_feature = "zfh");
+
+	pub const V: bool = cfg!(target_feature = "v");
+
+	pub const M: bool = cfg!(target_feature = "m");
+
+	pub const F: bool = cfg!(target_feature = "f");
+
+	pub const D: bool = cfg!(target_feature = "d");
+
+	pub const C: bool = cfg!(target_feature = "c");
+
+	pub const B: bool = cfg!(target_feature = "b");
+
+	pub const A: bool = cfg!(target_feature = "a");
+}

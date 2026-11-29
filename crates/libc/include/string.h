@@ -9,27 +9,31 @@ __EXT_CXX_BEGIN__
 #include <internal/__size_t.h>
 
 __RETURNS_NONNULL__ __NOTHROW__ extern
-void *memcpy(void *__nonnull__ dst, const void *__nonnull__ src, size_t len);
+void *memcpy(
+	void *__restrict__ _Nonnull dst,
+	const void *__restrict__ _Nonnull src,
+	size_t len
+);
 
 __RETURNS_NONNULL__ __NOTHROW__ extern
-void *memmove(void *__nonnull__ dst, const void *__nonnull__ src, size_t len);
+void *memmove(void *_Nonnull dst, const void *_Nonnull src, size_t len);
 
 __RETURNS_NONNULL__ __NOTHROW__ extern
-void *memset(void *__nonnull__ dst, int value, size_t len);
+void *memset(void *_Nonnull dst, int value, size_t len);
 
 __NOTHROW__ extern
-char *strdup(const char *__nonnull__ str);
+char *strdup(const char *_Nonnull str);
 
 __PURE__ __NOTHROW__ extern
-size_t strlen(const char *__nonnull__ str);
+size_t strlen(const char *_Nonnull str);
 
 __NOTHROW__ extern
-int strcmp(const char *__nonnull__ first, const char *__nonnull__ second);
+int strcmp(const char *_Nonnull first, const char *_Nonnull second);
 
 __NOTHROW__ extern
 int strncmp(
-	const char *__nonnull__ first,
-	const char *__nonnull__ second,
+	const char *_Nonnull first,
+	const char *_Nonnull second,
 	size_t len
 );
 

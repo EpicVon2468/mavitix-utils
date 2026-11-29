@@ -21,6 +21,26 @@ unsafe extern "C" {
 
 	#[must_use]
 	pub fn write(fd: i32, buf: *const c_void, count: usize) -> isize;
+
+	#[must_use]
+	fn __mavitix_double_alloca(
+		fd: i32,
+		precision: i32,
+		r#fn: *const unsafe extern "C" fn(fd: i32, ptr: *const u8, len: usize) -> bool,
+		value: f64,
+	) -> FFIOption;
+}
+
+#[repr(C)]
+struct FFIOption {
+	has_value: i32,
+	value: FFIOptionValue,
+}
+
+#[repr(C)]
+union FFIOptionValue {
+	some: usize,
+	none: *const c_void,
 }
 
 struct Buffer {
@@ -61,7 +81,7 @@ impl Buffer {
 	}
 }
 
-unsafe fn write_all(fd: i32, ptr: *const u8, len: usize) -> bool {
+unsafe extern "C" fn write_all(fd: i32, ptr: *const u8, len: usize) -> bool {
 	let mut flushed: usize = 0;
 	loop {
 		let result: isize = unsafe { write(fd, ptr.add(flushed) as *const c_void, len - flushed) };
@@ -136,7 +156,7 @@ unsafe fn __mavitix_printf(fd: i32, mut fmt: *const u8, mut args: VaList<'_>) ->
 				};
 				let mut alternate_form: bool = false;
 				let mut always_sign: bool = false;
-				let mut precision: i32 = 0;
+				let mut precision: i32 = 6;
 				loop {
 					match ch {
 						b'#' => alternate_form = true,
@@ -186,6 +206,21 @@ unsafe fn __mavitix_printf(fd: i32, mut fmt: *const u8, mut args: VaList<'_>) ->
 					b'n' => {
 						let arg: *mut i32 = unsafe { args.next_arg() };
 						unsafe { *arg = total as i32 };
+						continue;
+					},
+					b'f' | b'F' => {
+						total += buf.index;
+						if !buf.flush() {
+							return -1;
+						};
+						let arg: f64 = unsafe { args.next_arg() };
+						let result: FFIOption = unsafe {
+							__mavitix_double_alloca(fd, precision, write_all as *const _, arg)
+						};
+						if result.has_value == 0 {
+							return -1;
+						};
+						total += unsafe { result.value.some };
 						continue;
 					},
 					b'u' => {

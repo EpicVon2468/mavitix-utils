@@ -89,7 +89,7 @@ __NOTHROW__ extern
 int close(int fd);
 
 __NOTHROW__ extern
-int rmdir(const char *__nonnull__ path);
+int rmdir(const char *_Nonnull path);
 
 __NORETURN__ extern
 void _exit(int status);
@@ -142,7 +142,7 @@ __NOTHROW__ extern
 gid_t getegid(void);
 
 __NOTHROW__ extern
-long int pathconf(const char *__nonnull__ path, int name);
+long int pathconf(const char *_Nonnull path, int name);
 __NOTHROW__ extern
 long int fpathconf(int fd, int name);
 

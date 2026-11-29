@@ -50,6 +50,7 @@ pub enum CLIError {
 	UnrecognisedOption {
 		arg: &'static [u8],
 	},
+	ExpectedPrimaryOperand,
 }
 
 impl Error for CLIError {}
@@ -71,6 +72,7 @@ impl Display for CLIError {
 			),
 			Self::UnrecognisedOption { arg } =>
 				write!(fmt, "Unrecognised option '{}'", ByteStr::new(arg)),
+			Self::ExpectedPrimaryOperand => write!(fmt, "Missing program name"),
 		}
 	}
 }

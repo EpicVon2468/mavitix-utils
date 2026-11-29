@@ -185,6 +185,9 @@ pub fn main_impl(mut args: ArgIter) -> Result<(), MainError> {
 			_ => err!(CLIError::UnrecognisedOption { arg }),
 		};
 	}
+	let Some(file): Option<&[u8]> = cli.file else {
+		err!(CLIError::ExpectedPrimaryOperand);
+	};
 	let (argc, argv): (i32, *const *const c_char) = (
 		args.argc + 1,
 		// SAFETY:
@@ -195,6 +198,7 @@ pub fn main_impl(mut args: ArgIter) -> Result<(), MainError> {
 }
 
 fn show_help() {
+	println!("Extensions / Subarchitectures:");
 	macro_rules! feature {
 		($name:expr, $detect:path $(,)?) => {{
 			use detection::*;
@@ -227,5 +231,20 @@ fn show_help() {
 		feature!("ARMv8.2-A", aarch64::ARMv8_2_A);
 		feature!("ARMv8.1-A", aarch64::ARMv8_1_A);
 		feature!("ARMv8.0-A", aarch64::ARMv8_0_A);
+	};
+	#[cfg(target_arch = "riscv64")]
+	{
+		feature!(
+			"Zfhmin (Minimal Half-Precision Floating-Point)",
+			riscv64::Zfhmin,
+		);
+		feature!("Zfh (Half-Precision Floating-Point)", riscv64::Zfh);
+		feature!("V (Vector Operations)", riscv64::V);
+		feature!("M (Integer Multiplication & Division)", riscv64::M);
+		feature!("F (Single-Precision Floating-Point)", riscv64::F);
+		feature!("D (Double-Precision Floating-Point)", riscv64::D);
+		feature!("C (Compressed Instructions)", riscv64::C);
+		feature!("B (Bit Manipulation)", riscv64::B);
+		feature!("A (Atomic Instructions)", riscv64::A);
 	};
 }

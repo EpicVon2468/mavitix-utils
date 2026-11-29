@@ -60,6 +60,11 @@
 #define __INCOMPAT_LIB_REDECL__ 0
 #endif /* __INCOMPAT_LIB_REDECL__ */
 
+/* This isn't actually used right now, but it's here for when it is. */
+#ifdef __OPTIMIZE__
+#define __OPTIMISE__ __OPTIMIZE__
+#endif /* __OPTIMISE__ */
+
 /*
  * The "complicated" relationship between libc++ and libc [paraphrased]:
  * 1. Currently, libc++'s <cstddef> includes libc++'s own <stddef.h>.
@@ -102,17 +107,17 @@
 #define __typeof__(x) __typeof(x)
 #endif /* __typeof__ */
 
-#if __has_keyword(_Nonnull)
-#define __nonnull__ _Nonnull
-#else
-#define __nonnull__
-#endif /* __nonnull__ */
+#if __has_warning("-Wnullability-extension") && __CLANG_LIKE__
+#pragma GCC diagnostic ignored "-Wnullability-extension"
+#endif
 
-#if __has_keyword(_Nullable)
-#define __nullable__ _Nullable
-#else
-#define __nullable__
-#endif /* __nullable__ */
+#if !__has_keyword(_Nonnull)
+#define _Nonnull
+#endif /* _Nonnull */
+
+#if !__has_keyword(_Nullable)
+#define _Nullable
+#endif /* _Nullable */
 
 #if __has_attribute(returns_nonnull)
 #define __RETURNS_NONNULL__ __attribute__((returns_nonnull))
