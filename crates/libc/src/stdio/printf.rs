@@ -28,19 +28,7 @@ unsafe extern "C" {
 		precision: i32,
 		r#fn: *const unsafe extern "C" fn(fd: i32, ptr: *const u8, len: usize) -> bool,
 		value: f64,
-	) -> FFIOption;
-}
-
-#[repr(C)]
-struct FFIOption {
-	has_value: i32,
-	value: FFIOptionValue,
-}
-
-#[repr(C)]
-union FFIOptionValue {
-	some: usize,
-	none: *const c_void,
+	) -> usize;
 }
 
 struct Buffer {
@@ -214,13 +202,13 @@ unsafe fn __mavitix_printf(fd: i32, mut fmt: *const u8, mut args: VaList<'_>) ->
 							return -1;
 						};
 						let arg: f64 = unsafe { args.next_arg() };
-						let result: FFIOption = unsafe {
+						let result: usize = unsafe {
 							__mavitix_double_alloca(fd, precision, write_all as *const _, arg)
 						};
-						if result.has_value == 0 {
+						total += result;
+						if result == 0 {
 							return -1;
 						};
-						total += unsafe { result.value.some };
 						continue;
 					},
 					b'u' => {
