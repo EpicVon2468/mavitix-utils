@@ -16,7 +16,12 @@ typedef enum memory_order {
 	memory_order_seq_cst,
 } memory_order;
 
+#include <internal/__ptrdiff_t.h>
+#include <internal/__size_t.h>
+#include <internal/__wchar_t.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include <uchar.h>
 
 typedef _Atomic bool atomic_bool;
 
@@ -24,24 +29,22 @@ typedef _Atomic char atomic_char;
 typedef _Atomic signed char atomic_schar;
 typedef _Atomic unsigned char atomic_uchar;
 
-typedef _Atomic signed short atomic_short;
-typedef _Atomic unsigned short atomic_ushort;
+typedef _Atomic signed short int atomic_short;
+typedef _Atomic unsigned short int atomic_ushort;
 
 typedef _Atomic signed int atomic_int;
 typedef _Atomic unsigned int atomic_uint;
 
-typedef _Atomic signed long atomic_long;
-typedef _Atomic unsigned long atomic_ulong;
+typedef _Atomic signed long int atomic_long;
+typedef _Atomic unsigned long int atomic_ulong;
 
-typedef _Atomic signed long long atomic_llong;
-typedef _Atomic unsigned long long atomic_ullong;
+typedef _Atomic signed long long int atomic_llong;
+typedef _Atomic unsigned long long int atomic_ullong;
 
-#include <stdint.h>
-
-// typedef _Atomic char8_t atomic_char8_t;
-// typedef _Atomic char16_t atomic_char16_t;
-// typedef _Atomic char32_t atomic_char32_t;
-// typedef _Atomic wchar_t atomic_wchar_t;
+typedef _Atomic char8_t atomic_char8_t;
+typedef _Atomic char16_t atomic_char16_t;
+typedef _Atomic char32_t atomic_char32_t;
+typedef _Atomic wchar_t atomic_wchar_t;
 
 typedef _Atomic int_least8_t atomic_int_least8_t;
 typedef _Atomic uint_least8_t atomic_uint_least8_t;
@@ -55,28 +58,27 @@ typedef _Atomic uint_least32_t atomic_uint_least32_t;
 typedef _Atomic int_least64_t atomic_int_least64_t;
 typedef _Atomic uint_least64_t atomic_uint_least64_t;
 
-// typedef _Atomic int_fast8_t atomic_int_fast8_t;
-// typedef _Atomic uint_fast8_t atomic_uint_fast8_t;
+typedef _Atomic int_fast8_t atomic_int_fast8_t;
+typedef _Atomic uint_fast8_t atomic_uint_fast8_t;
 
-// typedef _Atomic int_fast16_t atomic_int_fast16_t;
-// typedef _Atomic uint_fast16_t atomic_uint_fast16_t;
+typedef _Atomic int_fast16_t atomic_int_fast16_t;
+typedef _Atomic uint_fast16_t atomic_uint_fast16_t;
 
-// typedef _Atomic int_fast32_t atomic_int_fast32_t;
-// typedef _Atomic uint_fast32_t atomic_uint_fast32_t;
+typedef _Atomic int_fast32_t atomic_int_fast32_t;
+typedef _Atomic uint_fast32_t atomic_uint_fast32_t;
 
-// typedef _Atomic int_fast64_t atomic_int_fast64_t;
-// typedef _Atomic uint_fast64_t atomic_uint_fast64_t;
+typedef _Atomic int_fast64_t atomic_int_fast64_t;
+typedef _Atomic uint_fast64_t atomic_uint_fast64_t;
 
 typedef _Atomic intptr_t atomic_intptr_t;
 typedef _Atomic uintptr_t atomic_uintptr_t;
 
-#include <internal/__size_t.h>
 typedef _Atomic size_t atomic_size_t;
 
-// typedef _Atomic ptrdiff_t atomic_ptrdiff_t;
+typedef _Atomic ptrdiff_t atomic_ptrdiff_t;
 
-// typedef _Atomic intmax_t atomic_intmax_t;
-// typedef _Atomic uintmax_t atomic_uintmax_t;
+typedef _Atomic intmax_t atomic_intmax_t;
+typedef _Atomic uintmax_t atomic_uintmax_t;
 
 /*
  * https://clang.llvm.org/docs/LanguageExtensions.html#c11-atomic-builtins

@@ -10,7 +10,8 @@ __EXT_CXX_BEGIN__
 #define EXIT_SUCCESS 0
 
 #define NULL __nullptr__
-#include <internal/__size_t.h> /* size_t */
+#include <internal/__size_t.h>
+#include <internal/__wchar_t.h>
 
 __NOTHROW__ extern
 void *malloc(size_t size);

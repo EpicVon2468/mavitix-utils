@@ -62,46 +62,77 @@ typedef unsigned long int uint64_t;
 #define UINT64_WIDTH 64
 
 typedef int8_t int_least8_t;
+#define INT_LEAST8_WIDTH INT8_WIDTH
 typedef uint8_t uint_least8_t;
+#define UINT_LEAST8_WIDTH UINT8_WIDTH
+
+typedef int8_t int_fast8_t;
+#define INT_FAST8_WIDTH INT8_WIDTH
+typedef uint8_t uint_fast8_t;
+#define UINT_FAST8_WIDTH UINT8_WIDTH
 
 typedef int16_t int_least16_t;
+#define INT_LEAST16_WIDTH INT16_WIDTH
 typedef uint16_t uint_least16_t;
+#define UINT_LEAST16_WIDTH UINT16_WIDTH
+
+typedef int16_t int_fast16_t;
+#define INT_FAST16_WIDTH INT16_WIDTH
+typedef uint16_t uint_fast16_t;
+#define UINT_FAST16_WIDTH UINT16_WIDTH
 
 typedef int32_t int_least32_t;
+#define INT_LEAST32_WIDTH INT32_WIDTH
 typedef uint32_t uint_least32_t;
+#define UINT_LEAST32_WIDTH UINT32_WIDTH
+
+typedef int32_t int_fast32_t;
+#define INT_FAST32_WIDTH INT32_WIDTH
+typedef uint32_t uint_fast32_t;
+#define UINT_FAST32_WIDTH UINT32_WIDTH
 
 typedef int64_t int_least64_t;
+#define INT_LEAST64_WIDTH INT64_WIDTH
 typedef uint64_t uint_least64_t;
+#define UINT_LEAST64_WIDTH UINT64_WIDTH
+
+typedef int64_t int_fast64_t;
+#define INT_FAST64_WIDTH INT64_WIDTH
+typedef uint64_t uint_fast64_t;
+#define UINT_FAST64_WIDTH UINT64_WIDTH
 
 #ifdef __INTPTR_TYPE__
 typedef __INTPTR_TYPE__ intptr_t;
 #else
 typedef signed long int intptr_t;
-#endif
-#ifdef __INTPTR_WIDTH__
-#define INTPTR_WIDTH __INTPTR_WIDTH__
-#else
-#define INTPTR_WIDTH 64
 #endif /* intptr_t */
+#define INTPTR_WIDTH 64
 
 #ifdef __UINTPTR_TYPE__
 typedef __UINTPTR_TYPE__ uintptr_t;
 #else
 typedef unsigned long int uintptr_t;
-#endif
-#ifdef __UINTPTR_WIDTH__
-#define UINTPTR_WIDTH __UINTPTR_WIDTH__
-#else
-#define UINTPTR_WIDTH 64
 #endif /* uintptr_t */
+#define UINTPTR_WIDTH 64
 
-#define INTMAX_WIDTH UINTMAX_WIDTH
+#ifdef __INTMAX_TYPE__
+typedef __INTMAX_TYPE__ intmax_t;
+#else
+typedef signed long int intmax_t;
+#endif /* intmax_t */
+#define INTMAX_WIDTH 64
+
+#ifdef __UINTMAX_TYPE__
+typedef __UINTMAX_TYPE__ uintmax_t;
+#else
+typedef unsigned long int uintmax_t;
+#endif /* uintmax_t */
 #define UINTMAX_WIDTH 64
 
-#define PTRDIFF_WIDTH 16
-#define SIG_ATOMIC_WIDTH 8
-#define SIZE_WIDTH 16
-#define WCHAR_WIDTH 8
-#define WINT_WIDTH 16
+#define PTRDIFF_WIDTH 64
+#define SIZE_WIDTH 64
+
+#include <internal/__wchar_t.h>
+#define WCHAR_WIDTH 32
 
 __EXT_CXX_END__
