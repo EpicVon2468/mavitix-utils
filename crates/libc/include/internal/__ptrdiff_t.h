@@ -3,7 +3,7 @@
 
 #ifdef __PTRDIFF_TYPE__
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
-#elif __X86_64__ || __AARCH64__ || __RISCV64__
+#elif __x86_64__ || __aarch64__ || __riscv64__
 /*
  * `ptrdiff_t` is `signed long int` for x86-64 & aarch64 & riscv64 on Linux.
  * I've checked these definitions against what clang says they are.

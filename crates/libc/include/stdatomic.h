@@ -166,9 +166,9 @@ typedef struct atomic_flag {
 
 #define ATOMIC_FLAG_INIT { false }
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 bool atomic_flag_test_and_set(volatile atomic_flag *ptr);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 bool atomic_flag_test_and_set_explicit(
 	volatile atomic_flag *ptr,
 	memory_order order

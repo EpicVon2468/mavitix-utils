@@ -1,12 +1,19 @@
 #pragma once
 
-#define __C89__ 1
-#define __C90__ 1
+#define __C89__ 0
+#define __C90__ 0
 #define __C95__ 0
 #define __C99__ 0
 #define __C11__ 0
 #define __C17__ 0
 #define __C23__ 0
+
+#if defined(__STDC__) || defined(__STDC_VERSION__)
+#undef __C89__
+#define __C89__ 1
+#undef __C90__
+#define __C90__ 1
+#endif
 
 #ifdef __STDC_VERSION__
 

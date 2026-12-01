@@ -9,7 +9,7 @@ __EXT_CXX_BEGIN__
 #define alloca(size) __builtin_alloca(size)
 #else
 #include <internal/__size_t.h> /* size_t */
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 void *alloca(size_t size);
 #endif
 

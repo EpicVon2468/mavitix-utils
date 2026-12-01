@@ -76,6 +76,7 @@ SpaceBeforeSquareBrackets: false
 SpaceInEmptyBraces: Never
 AttributeMacros: [
     __RETURNS_NONNULL__,
+    __MUST_USE__,
     __CALLBACK__,
     __UNAVAILABLE__,
     __DEPRECATED__,

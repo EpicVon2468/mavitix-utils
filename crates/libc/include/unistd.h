@@ -79,22 +79,22 @@ typedef unsigned int gid_t;
 #include <internal/__size_t.h>
 #include <internal/__ssize_t.h>
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 ssize_t read(int fd, const void *buf, size_t len);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 ssize_t write(int fd, const void *buf, size_t len);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int close(int fd);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int rmdir(const char *_Nonnull path);
 
 __NORETURN__ extern
 void _exit(int status);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 char *getcwd(char *buf, size_t size);
 
 __UNAVAILABLE__("Use of `getwd` is strictly prohibited")
@@ -104,20 +104,20 @@ char *getwd(char *const) {
 	return __nullptr__;
 }
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int isatty(int fd);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 char *ttyname(int fd);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int symlink(const char *target, const char *linkpath);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int symlinkat(const char *target, int newdirfd, const char *linkpath);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int link(const char *oldpath, const char *newpath);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int linkat(
 	int oldfd,
 	const char *oldpath,
@@ -126,40 +126,40 @@ int linkat(
 	int flags
 );
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int unlink(const char *path);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int unlinkat(int fd, const char *path, int flags);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 uid_t getuid(void);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 uid_t geteuid(void);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 gid_t getgid(void);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 gid_t getegid(void);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 long int pathconf(const char *_Nonnull path, int name);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 long int fpathconf(int fd, int name);
 
 __NOTHROW__ extern
 void sync(void);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int syncfs(int fd);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int fsync(int fd);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int fdatasync(int fd);
 
 __NOTHROW__ extern
 long int syscall(long int number, ...);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int getopt(int argc, char *const argv[], const char *optstr);
 
 extern char *optarg;

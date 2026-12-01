@@ -80,7 +80,7 @@ if [ -z "$AS" ]; then
 	fi
 fi
 if [ -z "$CC" ]; then
-	for __CC__ in "cc" "clang" "gcc"; do
+	for __CC__ in "cc" "$(uname -m)-linux-"{gnu,musl}"-cc" "clang" "gcc"; do
 		if command -v "$__CC__" >/dev/null 2>&1; then
 			CC="$__CC__"
 			break

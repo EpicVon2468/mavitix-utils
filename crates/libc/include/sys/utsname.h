@@ -18,7 +18,7 @@ struct utsname {
 	char domainname[65];
 };
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 int uname(struct utsname *name);
 
 __EXT_CXX_END__

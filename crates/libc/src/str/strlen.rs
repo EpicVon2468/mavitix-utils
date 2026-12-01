@@ -27,6 +27,7 @@
 
 use core::ffi::c_char;
 
+// TODO: https://learn.arm.com/learning-paths/cross-platform/simd-on-rust/simd-on-rust-part1/
 cfg_select! {
 	target_arch = "x86_64" => {
 		#[unsafe(no_mangle)]

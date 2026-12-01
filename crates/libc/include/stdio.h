@@ -39,13 +39,13 @@ int fclose(FILE *_Nonnull stream);
 __NOTHROW__ extern
 int fflush(FILE *_Nonnull stream);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 FILE *fopen(
 	const char *__restrict__ _Nonnull filename,
 	const char *__restrict__ _Nonnull mode
 );
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 FILE *fdopen(int fd, const char *_Nonnull mode);
 
 __UNAVAILABLE__("Use of `gets` is strictly prohibited")

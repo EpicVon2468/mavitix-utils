@@ -42,13 +42,14 @@
 #endif /* __has_extension */
 
 #if defined(__clang__) || defined(__llvm__) || defined(__GNUC__) ||            \
-	defined(__slimcc__)
+	defined(__slimcc__) || defined(__TINYC__)
 #define __CLANG_LIKE__ 1
 #else
 #define __CLANG_LIKE__ 0
 #endif /* __CLANG_LIKE__ */
 
-#if defined(__GNUC__) && !(defined(__clang__) || defined(__llvm__))
+#if defined(__GNUC__) && !(defined(__clang__) || defined(__llvm__) ||          \
+							 defined(__slimcc__) || defined(__TINYC__))
 #define __gcc_bad__ __extension__
 #else
 #define __gcc_bad__
@@ -119,6 +120,12 @@
 #define _Nullable
 #endif /* _Nullable */
 
+#if __C23__
+#define __auto_type auto
+#elif __has_keyword(__auto_type)
+#define __auto_type __auto_type
+#endif /* __auto_type */
+
 #if __has_attribute(returns_nonnull)
 #define __RETURNS_NONNULL__ __attribute__((returns_nonnull))
 #elif __C23__ && __has_c_attribute(gnu::returns_nonnull)
@@ -126,6 +133,16 @@
 #else
 #define __RETURNS_NONNULL__
 #endif /* __RETURNS_NONNULL__ */
+
+#if __has_attribute(warn_unused_result)
+#define __MUST_USE__ __attribute__((warn_unused_result))
+#elif __C23__ && __has_c_attribute(gnu::warn_unused_result)
+#define __MUST_USE__ [[gnu::warn_unused_result]]
+#elif __C23__ && __has_c_attribute(nodiscard)
+#define __MUST_USE__ [[nodiscard]]
+#else
+#define __MUST_USE__
+#endif /* __MUST_USE__ */
 
 #if __has_attribute(callback)
 #define __CALLBACK__(...) __attribute__((callback(__VA_ARGS__)))

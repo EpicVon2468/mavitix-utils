@@ -27,9 +27,9 @@ __EXT_CXX_BEGIN__
  * """
  */
 
-__RETURNS_NONNULL__ __PURE__ __NOINLINE__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __PURE__ __NOINLINE__ __NOTHROW__ extern
 const char *gnu_get_libc_release(void);
-__RETURNS_NONNULL__ __PURE__ __NOINLINE__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __PURE__ __NOINLINE__ __NOTHROW__ extern
 const char *gnu_get_libc_version(void);
 
 __EXT_CXX_END__

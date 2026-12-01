@@ -27,7 +27,7 @@ __EXT_CXX_BEGIN__
 	defined(__slimcc__)
 /* GCC doesn't provide `__is_identifier`, so this never passes for GCC. */
 typedef __builtin_va_list va_list;
-#elif __X86_64__
+#elif __x86_64__
 /* System V x86-64 ABI */
 typedef struct {
 	unsigned int gp_offset;
@@ -35,7 +35,7 @@ typedef struct {
 	void *overflow_arg_area;
 	void *reg_save_area;
 } va_list[1];
-#elif __AARCH64__
+#elif __aarch64__
 /*
  * AArch64 Procedure Call Standard
  * https://developer.arm.com/Additional%20Resources/ABI-Procedure%20Call%20Standard%20for%20the%20Arm%2064-bit%20Architecture
@@ -48,7 +48,7 @@ typedef struct __va_list {
 	int __gr_offs;
 	int __vr_offs;
 } va_list;
-#elif __RISCV64__
+#elif __riscv64__
 typedef struct {
 	void *ptr;
 } va_list;

@@ -21,16 +21,16 @@ void *memmove(void *_Nonnull dst, const void *_Nonnull src, size_t len);
 __RETURNS_NONNULL__ __NOTHROW__ extern
 void *memset(void *_Nonnull dst, int value, size_t len);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 char *strdup(const char *_Nonnull str);
 
-__PURE__ __NOTHROW__ extern
+__MUST_USE__ __PURE__ __NOTHROW__ extern
 size_t strlen(const char *_Nonnull str);
 
-__NOTHROW__ extern
+__MUST_USE__ __PURE__ __NOTHROW__ extern
 int strcmp(const char *_Nonnull first, const char *_Nonnull second);
 
-__NOTHROW__ extern
+__MUST_USE__ __PURE__ __NOTHROW__ extern
 int strncmp(
 	const char *_Nonnull first,
 	const char *_Nonnull second,
@@ -43,22 +43,22 @@ int strncmp(
 #endif
 
 /* "The array pointed to shall not be modified by the program." */
-__RETURNS_NONNULL__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *strerror(int errnum);
 
 /* NOTE: `locale` is not ignored for these functions. */
-__RETURNS_NONNULL__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *strerror_l(int errnum, locale_t locale);
-__RETURNS_NONNULL__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *__strerror_l(int errnum, locale_t locale);
 
 #if __INCOMPAT_LIB_REDECL__ && __has_builtin(strerror)
 #pragma GCC diagnostic pop
 #endif
 
-__RETURNS_NONNULL__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *strerrorname_np(int errnum);
-__RETURNS_NONNULL__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *strerrordesc_np(int errnum);
 
 __EXT_CXX_END__

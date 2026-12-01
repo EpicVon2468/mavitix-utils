@@ -135,4 +135,19 @@ typedef unsigned long int uintmax_t;
 #include <internal/__wchar_t.h>
 #define WCHAR_WIDTH 32
 
+#define INT8_C(value) value
+#define UINT8_C(value) value
+
+#define INT16_C(value) value
+#define UINT16_C(value) value
+
+#define INT32_C(value) value
+#define UINT32_C(value) value
+
+#define INT64_C(value) value##L
+#define UINT64_C(value) value##UL
+
+#define INTMAX_C(value) value##L
+#define UINTMAX_C(value) value##UL
+
 __EXT_CXX_END__

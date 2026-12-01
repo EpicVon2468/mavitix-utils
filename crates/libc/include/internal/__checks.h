@@ -1,22 +1,27 @@
 #pragma once
 
-#if defined(__x86_64__) || defined(__amd64__)
-#define __X86_64__ 1
+#if defined(__x86_64__) || defined(__x86_64) || defined(__amd64__) ||          \
+	defined(__amd64) || defined(_M_AMD64)
+#undef __x86_64__
+#define __x86_64__ 1
 #else
-#define __X86_64__ 0
-#endif /* __X86_64__ */
+#define __x86_64__ 0
+#endif /* __x86_64__ */
 
-#if defined(__aarch64__)
-#define __AARCH64__ 1
+#if defined(__aarch64__) || defined(__aarch64) || defined(_M_ARM64)
+#undef __aarch64__
+#define __aarch64__ 1
 #else
-#define __AARCH64__ 0
-#endif /* __AARCH64__ */
+#define __aarch64__ 0
+#endif /* __aarch64__ */
 
-#if (defined(__riscv__) || defined(__riscv)) && defined(__LP64__)
-#define __RISCV64__ 1
+#if defined(__riscv64__) || defined(__riscv64) || defined(__riscv__) ||        \
+	defined(__riscv)
+#undef __riscv64__
+#define __riscv64__ 1
 #else
-#define __RISCV64__ 0
-#endif /* __RISCV64__ */
+#define __riscv64__ 0
+#endif /* __riscv64__ */
 
 #if !(defined(__linux__) || defined(__linux))
 #error "Unsupported operating system!"
@@ -27,7 +32,7 @@
 #error "Unsupported 64-bit programming model!"
 #endif
 
-#if !__X86_64__ && !__AARCH64__ && !__RISCV64__
+#if !__x86_64__ && !__aarch64__ && !__riscv64__
 #error "Unsupported target architecture!"
 #endif
 

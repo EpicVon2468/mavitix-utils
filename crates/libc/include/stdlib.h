@@ -13,14 +13,14 @@ __EXT_CXX_BEGIN__
 #include <internal/__size_t.h>
 #include <internal/__wchar_t.h>
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 void *malloc(size_t size);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 void *calloc(size_t num, size_t size);
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 void *realloc(void *ptr, size_t size);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 void *aligned_alloc(size_t align, size_t size);
 
 __NOTHROW__ extern
@@ -41,7 +41,7 @@ __NORETURN__ extern
 void _Exit(int status);
 
 /* "The string pointed to shall not be modified by the program" */
-__NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 const char *getenv(const char *name);
 __NOTHROW__ extern
 int setenv(const char *name, const char *value, int overwrite);
