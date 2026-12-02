@@ -42,14 +42,24 @@
 #endif /* __has_extension */
 
 #if defined(__clang__) || defined(__llvm__) || defined(__GNUC__) ||            \
-	defined(__slimcc__) || defined(__TINYC__)
+	defined(__slimcc__) || defined(__TINYC__) || defined(__PCCC__)
 #define __CLANG_LIKE__ 1
 #else
 #define __CLANG_LIKE__ 0
 #endif /* __CLANG_LIKE__ */
 
-#if defined(__GNUC__) && !(defined(__clang__) || defined(__llvm__) ||          \
-							 defined(__slimcc__) || defined(__TINYC__))
+/*
+ * # Pretends to be GCC
+ * - [*] Clang
+ * - [*] GCC
+ * - [*] ICC [Intel C Compiler]
+ * - [ ] SlimCC
+ * - [ ] TinyCC
+ * - [ ] PCCC
+ */
+#if defined(__GNUC__) &&                                                       \
+	!(defined(__clang__) || defined(__llvm__) || defined(__INTEL_COMPILER) ||  \
+		defined(__ICC) || defined(__ECC) || defined(__ICL))
 #define __gcc_bad__ __extension__
 #else
 #define __gcc_bad__
@@ -96,8 +106,6 @@
 #define __nullptr__ nullptr
 #elif __has_keyword(__nullptr)
 #define __nullptr__ __nullptr
-#else
-#define __nullptr__ ((void *) 0)
 #endif /* __nullptr__ */
 
 #if __has_keyword(__typeof__)
@@ -108,15 +116,27 @@
 #define __typeof__(x) __typeof(x)
 #endif /* __typeof__ */
 
+#if __C23__
+#define _Alignof(value) alignof(value)
+#elif __C11__ || __has_keyword(_Alignof)
+#define _Alignof(value) _Alignof(value)
+#endif /* _Alignof */
+
+#if __C11__ || __has_keyword(_Generic)
+#define _Generic _Generic
+#endif /* _Generic */
+
 #if __has_warning("-Wnullability-extension") && __CLANG_LIKE__
 #pragma GCC diagnostic ignored "-Wnullability-extension"
 #endif
 
 #if !__has_keyword(_Nonnull)
+#undef _Nonnull /* TinyCC (& others?) define this out-of-the-box */
 #define _Nonnull
 #endif /* _Nonnull */
 
 #if !__has_keyword(_Nullable)
+#undef _Nullable /* TinyCC (& others?) define this out-of-the-box */
 #define _Nullable
 #endif /* _Nullable */
 

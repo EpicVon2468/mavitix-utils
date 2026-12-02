@@ -9,7 +9,7 @@ __EXT_CXX_BEGIN__
 
 #define EXIT_SUCCESS 0
 
-#define NULL __nullptr__
+#define NULL ((void *) 0)
 #include <internal/__size_t.h>
 #include <internal/__wchar_t.h>
 

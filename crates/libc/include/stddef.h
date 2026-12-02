@@ -13,11 +13,11 @@ __EXT_CXX_BEGIN__
 typedef long double max_align_t;
 #endif /* max_align_t */
 
-#ifdef __typeof__
-typedef __typeof__(nullptr) nullptr_t;
+#if defined(__typeof__) && defined(__nullptr__)
+typedef __typeof__(__nullptr__) nullptr_t;
 #endif /* nullptr_t */
 
-#define NULL __nullptr__
+#define NULL ((void *) 0)
 
 /*
  * Mavitix libc extension: `unreachable()` (or at least a stub) is provided for

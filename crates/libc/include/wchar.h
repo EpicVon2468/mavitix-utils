@@ -8,6 +8,6 @@ __EXT_CXX_BEGIN__
 #include <internal/__size_t.h>
 #include <internal/__wchar_t.h>
 
-#define NULL __nullptr__
+#define NULL ((void *) 0)
 
 __EXT_CXX_END__

@@ -46,7 +46,7 @@ __EXT_CXX_BEGIN__
 #define _XOPEN_SHM 1
 #define _XOPEN_UNIX 1
 
-#define NULL __nullptr__
+#define NULL ((void *) 0)
 
 #define _PC_LINK_MAX 0
 #define _PC_MAX_CANON 1

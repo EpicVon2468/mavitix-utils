@@ -1,0 +1,47 @@
+#pragma once
+#include <internal/__defs.h>
+
+/*
+ * No compiler I know of implements `__has_builtin` to return true for this
+ * type, but I'll leave this just in case.  It seems to be rather difficult to
+ * query for this specific feature, and it's probably a bit late to request
+ * standardisation.
+ * The following compilers definitely implement this type:
+ * - `clang` (`__clang__`)
+ * - `gcc` (`__GNUC__`)
+ * - `slimcc` (`__slimcc__`)
+ * - `tinycc` (`__TINYC__`)
+ * Clang can be queried with `__has_keyword` (AKA `!__is_identifier`), but
+ * `defined(__GNUC__)` cannot be used, as there is a long history of compilers
+ * pretending to be GCC when they aren't always fully compliant.
+ */
+#if (                                                                          \
+	__has_keyword(__builtin_va_list) || __has_builtin(__builtin_va_list) ||    \
+	defined(__slimcc__) || defined(__TINYC__)                                  \
+) && !defined(__MAVITIX_AVOID_BUILTINS)
+/* GCC doesn't provide `__is_identifier`, so this never passes for GCC. */
+typedef __builtin_va_list va_list;
+#elif __x86_64__
+/* System V x86-64 ABI */
+typedef struct __va_list {
+	unsigned int gp_offset;
+	unsigned int fp_offset;
+	void *overflow_arg_area;
+	void *reg_save_area;
+} va_list[1];
+#elif __aarch64__
+/*
+ * AArch64 Procedure Call Standard
+ * https://developer.arm.com/Additional%20Resources/ABI-Procedure%20Call%20Standard%20for%20the%20Arm%2064-bit%20Architecture
+ * https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst#1015definition-of-va_list
+ */
+typedef struct __va_list {
+	void *__stack;
+	void *__gr_top;
+	void *__vr_top;
+	int __gr_offs;
+	int __vr_offs;
+} va_list;
+#elif __riscv64__
+typedef void *va_list;
+#endif /* va_list */

@@ -4,7 +4,7 @@
 __EXT_CXX_BEGIN__
 
 #include <internal/__locale_t.h> /* locale_t */
-#define NULL __nullptr__
+#define NULL ((void *) 0)
 
 #define LC_CTYPE 0
 #define LC_NUMERIC 1

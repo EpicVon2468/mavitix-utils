@@ -12,6 +12,7 @@ __EXT_CXX_BEGIN__
 typedef void FILE;
 
 #define EOF -1
+#define NULL ((void *) 0)
 
 extern FILE *stdin;
 extern FILE *stdout;
