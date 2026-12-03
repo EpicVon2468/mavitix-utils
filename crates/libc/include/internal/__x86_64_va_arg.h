@@ -34,7 +34,7 @@
 #include <internal/__va_list.h>
 
 __RETURNS_NONNULL__ __PURE__ __INLINE__ static
-void *__va_arg_mem(struct __va_list *ap, const size_t size, const int align) {
+void *__va_arg_mem(va_list ap, const size_t size, const size_t align) {
 	void *ptr = ap->overflow_arg_area;
 	if (align > 8) {
 		ptr = (void *) (((size_t) ptr + 15) / 16 * 16);
@@ -44,7 +44,7 @@ void *__va_arg_mem(struct __va_list *ap, const size_t size, const int align) {
 }
 
 __RETURNS_NONNULL__ __PURE__ __INLINE__ static
-void *__va_arg_gp(struct __va_list *ap, const size_t size, const int align) {
+void *__va_arg_gp(va_list ap, const size_t size, const size_t align) {
 	if (ap->gp_offset >= 48) {
 		return __va_arg_mem(ap, size, align);
 	};
@@ -54,7 +54,7 @@ void *__va_arg_gp(struct __va_list *ap, const size_t size, const int align) {
 }
 
 __RETURNS_NONNULL__ __PURE__ __INLINE__ static
-void *__va_arg_fp(struct __va_list *ap, const size_t size, const int align) {
+void *__va_arg_fp(va_list ap, const size_t size, const size_t align) {
 	if (ap->fp_offset >= 176) {
 		return __va_arg_mem(ap, size, align);
 	};

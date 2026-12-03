@@ -72,7 +72,7 @@
 #endif /* __INCOMPAT_LIB_REDECL__ */
 
 /* This isn't actually used right now, but it's here for when it is. */
-#ifdef __OPTIMIZE__
+#if defined(__OPTIMIZE__) && !defined(__OPTIMISE__)
 #define __OPTIMISE__ __OPTIMIZE__
 #endif /* __OPTIMISE__ */
 

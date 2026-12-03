@@ -23,7 +23,7 @@
 typedef __builtin_va_list va_list;
 #elif __x86_64__
 /* System V x86-64 ABI */
-typedef struct __va_list {
+typedef struct {
 	unsigned int gp_offset;
 	unsigned int fp_offset;
 	void *overflow_arg_area;
