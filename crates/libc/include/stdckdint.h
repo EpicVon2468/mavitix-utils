@@ -1,6 +1,8 @@
 #pragma once
 #include <internal/__defs.h>
 
+__EXT_CXX_BEGIN__
+
 #define __STDC_VERSION_STDCKDINT_H__ 202311L
 
 #if __has_builtin(__builtin_add_overflow)
@@ -20,3 +22,5 @@
 #else
 /* #define ckd_mul(result, a, b) */
 #endif /* ckd_mul */
+
+__EXT_CXX_END__

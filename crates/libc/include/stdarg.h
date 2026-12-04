@@ -25,9 +25,7 @@ __EXT_CXX_BEGIN__
 	!defined(__MAVITIX_AVOID_BUILTINS)
 #define va_arg(ap, type) __builtin_va_arg(ap, type)
 #elif __x86_64__ && defined(_Generic) && defined(_Alignof)
-
 #include <internal/__x86_64_va_arg.h>
-
 #else
 /* #define va_arg(ap, type) */
 #endif /* va_arg */
@@ -38,9 +36,9 @@ __EXT_CXX_BEGIN__
 #else
 /*
  * None of the architectures supported specify to do anything here.
- * Still leave a scope in case someone uses this after an un-bracketed `if`.
+ * This is the most portable version of a no-op for callers.
  */
-#define va_end(ap) {}
+#define va_end(__ignored) ((void) 0)
 #endif /* va_end */
 
 #if (__has_builtin(__builtin_va_copy) || defined(__builtin_va_copy)) &&        \
@@ -48,7 +46,7 @@ __EXT_CXX_BEGIN__
 #define va_copy(dst, src) __builtin_va_copy(dst, src)
 #elif __x86_64__
 #define va_copy(dst, src) ((dst)[0] = (src)[0])
-#elif __aarch64__ || __riscv64__
+#else
 #define va_copy(dst, src) ((dst) = (src))
 #endif /* va_copy */
 

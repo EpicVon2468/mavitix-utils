@@ -341,6 +341,9 @@ fi
 "$RUSTC" $RUSTFLAGS src/internal/__checks.rs
 rm target/release/artefacts/__checks.o
 
+"$RUSTC" $RUSTFLAGS src/assert.rs
+OBJECT_FILES+=" target/release/artefacts/assert.o"
+
 "$RUSTC" $RUSTFLAGS src/stdio/printf.rs
 OBJECT_FILES+=" target/release/artefacts/printf.o"
 

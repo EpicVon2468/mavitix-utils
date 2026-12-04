@@ -89,7 +89,8 @@ AttributeMacros: [
     __PROTECTED__,
     __HIDDEN__,
     __WEAK__,
-    __NORETURN__
+    __NORETURN__,
+    __COLD__
 ]
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowAllArgumentsOnNextLine: false

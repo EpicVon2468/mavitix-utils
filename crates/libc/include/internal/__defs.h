@@ -2,10 +2,7 @@
 #include <internal/__checks.h>
 #include <internal/__lang_versions.h>
 
-#define __MAVITIX_LIBC__ 1
-
-#define _POSIX_C_SOURCE 202405L
-#define _XOPEN_SOURCE 800
+#include <features.h>
 
 #if !defined(__has_c_attribute)
 #define __has_c_attribute(x) 0
@@ -313,6 +310,14 @@
 #define __NORETURN__
 #endif /* __NORETURN__ */
 
+#if __has_attribute(cold)
+#define __COLD__ __attribute__((cold))
+#elif __has_attribute(__cold__)
+#define __COLD__ __attribute__((__cold__))
+#elif __C23__ && __has_c_attribute(gnu::cold)
+#define __COLD__ [[gnu::cold]]
+#endif /* __COLD__ */
+
 #if __C23__ && __has_c_attribute(clang::likely)
 #define _AttrLikely(x) (x) [[clang::likely]]
 #else
@@ -326,8 +331,8 @@
 #endif /* _AttrUnlikely */
 
 #if __has_builtin(__builtin_expect)
-#define __likely(x) _AttrLikely(__builtin_expect((x), 1))
-#define __unlikely(x) _AttrUnlikely(__builtin_expect((x), 0))
+#define __likely(x) _AttrLikely(__builtin_expect(x, 1))
+#define __unlikely(x) _AttrUnlikely(__builtin_expect(x, 0))
 #else
 #define __likely(x) _AttrLikely(x)
 #define __unlikely(x) _AttrUnlikely(x)

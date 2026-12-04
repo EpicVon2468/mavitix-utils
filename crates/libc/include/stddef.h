@@ -39,15 +39,8 @@ void __mavitix_immediate_abort(int);
 #if __has_builtin(__builtin_offsetof)
 #define offsetof(type, member_designator) __builtin_offsetof(type, member_designator)
 #else
-/*
- * Stub implementation; Pretends `0` is an instance of `type`, then takes the
- * address of `member_designator` as an offset from 0.
- * This never involves dereferencing a value, as all operations are performed on
- * the offsetted addresses.
- * See:
- * https://stackoverflow.com/questions/713963/why-does-this-implementation-of-offsetof-work
- */
-#define offsetof(type, member_designator) ((size_t) ( (char *)&((type *)(0))->member_designator - (char *)0 ))
+/* SysV i386 doc says this is fine :) */
+#define offsetof(type, member_designator) ((size_t) &(((type *) 0)->member_designator))
 #endif /* offsetof */
 
 __EXT_CXX_END__

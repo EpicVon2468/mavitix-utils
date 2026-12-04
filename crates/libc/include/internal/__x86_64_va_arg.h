@@ -33,7 +33,7 @@
 #include <internal/__size_t.h>
 #include <internal/__va_list.h>
 
-__RETURNS_NONNULL__ __PURE__ __INLINE__ static
+__RETURNS_NONNULL__ __MUST_USE__ __PURE__ __INLINE__ static
 void *__va_arg_mem(va_list ap, const size_t size, const size_t align) {
 	void *ptr = ap->overflow_arg_area;
 	if (align > 8) {
@@ -43,7 +43,7 @@ void *__va_arg_mem(va_list ap, const size_t size, const size_t align) {
 	return ptr;
 }
 
-__RETURNS_NONNULL__ __PURE__ __INLINE__ static
+__RETURNS_NONNULL__ __MUST_USE__ __PURE__ __INLINE__ static
 void *__va_arg_gp(va_list ap, const size_t size, const size_t align) {
 	if (ap->gp_offset >= 48) {
 		return __va_arg_mem(ap, size, align);
@@ -53,7 +53,7 @@ void *__va_arg_gp(va_list ap, const size_t size, const size_t align) {
 	return ptr;
 }
 
-__RETURNS_NONNULL__ __PURE__ __INLINE__ static
+__RETURNS_NONNULL__ __MUST_USE__ __PURE__ __INLINE__ static
 void *__va_arg_fp(va_list ap, const size_t size, const size_t align) {
 	if (ap->fp_offset >= 176) {
 		return __va_arg_mem(ap, size, align);
@@ -63,17 +63,8 @@ void *__va_arg_fp(va_list ap, const size_t size, const size_t align) {
 	return ptr;
 }
 
-#if __C23__
-#define __x86_64_va_arg_bool bool
-#elif __C99__
-#define __x86_64_va_arg_bool _Bool
-#else
-#define __x86_64_va_arg_bool int
-#endif
-
-#define va_arg(ap, type) *((type *) (_Generic( \
+#define __x86_64_va_arg(ap, type) _Generic( \
 	*((type *) 0), \
-	__x86_64_va_arg_bool: __va_arg_gp, \
 	signed char: __va_arg_gp, \
 	unsigned char: __va_arg_gp, \
 	signed short int: __va_arg_gp, \
@@ -88,4 +79,20 @@ void *__va_arg_fp(va_list ap, const size_t size, const size_t align) {
 	double: __va_arg_fp, \
 	long double: __va_arg_fp, \
 	default: __va_arg_mem \
+)
+
+#if __C23__
+#define __x86_64_va_arg_bool bool
+#elif __C99__
+#define __x86_64_va_arg_bool _Bool
+#endif
+
+#ifdef __x86_64_va_arg_bool
+#define va_arg(ap, type) *((type *) (_Generic( \
+	*((type *) 0), \
+	__x86_64_va_arg_bool: __va_arg_gp, \
+	default: __x86_64_va_arg(ap, type) \
 )(ap, sizeof(type), _Alignof(type))))
+#else
+#define va_arg(ap, type) *((type *) (__x86_64_va_arg(ap, type)(ap, sizeof(type), _Alignof(type))))
+#endif

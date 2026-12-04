@@ -43,5 +43,9 @@ typedef struct __va_list {
 	int __vr_offs;
 } va_list;
 #elif __riscv64__
+/*
+ * RISC-V ABIs Specification
+ * https://riscv-non-isa.github.io/riscv-elf-psabi-doc/
+ */
 typedef void *va_list;
 #endif /* va_list */

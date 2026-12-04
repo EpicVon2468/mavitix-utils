@@ -1,0 +1,23 @@
+#pragma once
+#include <internal/__defs.h>
+
+__EXT_CXX_BEGIN__
+
+#define __STDC_VERSION_ASSERT_H__ 202311L
+
+/* Mock glibc for compat */
+__NORETURN__ __COLD__ __NOTHROW__ extern
+void __assert_fail(
+	const char *const __restrict__ _Nonnull condition,
+	const char *const __restrict__ _Nonnull file,
+	const unsigned int line,
+	const char *const __restrict__ _Nonnull function
+);
+
+#ifdef NDEBUG
+#define assert(__ignored) ((void) 0)
+#else
+#define assert(condition) if (!(condition)) { __assert_fail(#condition, __FILE__, __LINE__, __func__); }
+#endif
+
+__EXT_CXX_END__
