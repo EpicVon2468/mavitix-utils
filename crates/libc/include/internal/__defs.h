@@ -17,7 +17,7 @@
 #endif /* __has_attribute */
 
 #if !defined(__has_builtin)
-#define __has_builtin(x) 0
+#define __has_builtin(x) defined(x)
 #endif /* __has_builtin */
 
 #if defined(__is_identifier) && !defined(__has_keyword)

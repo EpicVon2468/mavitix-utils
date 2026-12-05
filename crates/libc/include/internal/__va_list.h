@@ -2,10 +2,8 @@
 #include <internal/__defs.h>
 
 /*
- * No compiler I know of implements `__has_builtin` to return true for this
- * type, but I'll leave this just in case.  It seems to be rather difficult to
- * query for this specific feature, and it's probably a bit late to request
- * standardisation.
+ * It seems to be rather difficult to query for this specific feature, and it's
+ * probably a bit late to request standardisation of extension detection.
  * The following compilers definitely implement this type:
  * - `clang` (`__clang__`)
  * - `gcc` (`__GNUC__`)

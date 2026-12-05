@@ -36,7 +36,7 @@ void __mavitix_immediate_abort(int);
 #define unreachable() __mavitix_immediate_abort(70)
 #endif /* unreachable */
 
-#if __has_builtin(__builtin_offsetof)
+#if __has_builtin(__builtin_offsetof) && !defined(__MAVITIX_AVOID_BUILTINS)
 #define offsetof(type, member_designator) __builtin_offsetof(type, member_designator)
 #else
 /* SysV i386 doc says this is fine :) */
