@@ -45,6 +45,7 @@ __EXT_CXX_BEGIN__
 #define _POSIX2_SYMLINKS 1
 #define _XOPEN_SHM 1
 #define _XOPEN_UNIX 1
+#define _POSIX_VDISABLE 0
 
 #define NULL ((void *) 0)
 
@@ -141,9 +142,9 @@ gid_t getgid(void);
 __MUST_USE__ __NOTHROW__ extern
 gid_t getegid(void);
 
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __NOINLINE__ __NOTHROW__ extern
 long int pathconf(const char *_Nonnull path, int name);
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __NOINLINE__ __NOTHROW__ extern
 long int fpathconf(int fd, int name);
 
 __NOTHROW__ extern

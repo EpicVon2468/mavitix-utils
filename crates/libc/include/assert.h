@@ -17,7 +17,7 @@ void __assert_fail(
 #ifdef NDEBUG
 #define assert(__ignored) ((void) 0)
 #else
-#define assert(condition) if (!(condition)) { __assert_fail(#condition, __FILE__, __LINE__, __func__); }
+#define assert(condition) do { if __unlikely(!(condition)) { __assert_fail(#condition, __FILE__, __LINE__, __func__); }; } while (0)
 #endif
 
 __EXT_CXX_END__
