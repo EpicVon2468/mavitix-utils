@@ -411,6 +411,8 @@ OBJECT_FILES+=" target/release/artefacts/pathconf.o"
 OBJECT_FILES+=" target/release/artefacts/sync.o"
 "$RUSTC" $RUSTFLAGS src/unistd/fsync.rs
 OBJECT_FILES+=" target/release/artefacts/fsync.o"
+"$RUSTC" $RUSTFLAGS src/unistd/truncate.rs
+OBJECT_FILES+=" target/release/artefacts/truncate.o"
 
 "$RUSTC" $RUSTFLAGS src/locale/localeconv.rs
 OBJECT_FILES+=" target/release/artefacts/localeconv.o"

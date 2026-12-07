@@ -75,8 +75,8 @@ __EXT_CXX_BEGIN__
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 
-typedef unsigned int uid_t;
-typedef unsigned int gid_t;
+#include <internal/__id_t.h>
+#include <internal/__off_t.h>
 #include <internal/__size_t.h>
 #include <internal/__ssize_t.h>
 
@@ -156,6 +156,12 @@ __MUST_USE__ __NOTHROW__ extern
 int fsync(int fd);
 __MUST_USE__ __NOTHROW__ extern
 int fdatasync(int fd);
+
+__MUST_USE__ __NOTHROW__ extern
+int truncate(const char *_Nonnull path, off_t len);
+
+__MUST_USE__ __NOTHROW__ extern
+int ftruncate(int fd, off_t len);
 
 __NOTHROW__ extern
 long int syscall(long int number, ...);
