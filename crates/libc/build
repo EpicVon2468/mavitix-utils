@@ -376,6 +376,9 @@ OBJECT_FILES+=" target/release/artefacts/libc_version.o"
 "$RUSTC" $RUSTFLAGS src/mem/mem.rs
 OBJECT_FILES+=" target/release/artefacts/mem.o"
 
+"$RUSTC" $RUSTFLAGS src/fcntl/open.rs
+OBJECT_FILES+=" target/release/artefacts/open.o"
+
 "$RUSTC" $RUSTFLAGS src/str/memcpy.rs
 OBJECT_FILES+=" target/release/artefacts/memcpy.o"
 "$RUSTC" $RUSTFLAGS src/str/memmove.rs

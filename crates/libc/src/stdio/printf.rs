@@ -328,5 +328,6 @@ unsafe fn __mavitix_printf(fd: i32, mut fmt: *const u8, mut args: VaList<'_>) ->
 	if !buf.flush() {
 		return -1;
 	};
+	drop(args);
 	total as i32
 }
