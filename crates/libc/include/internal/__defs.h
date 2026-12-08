@@ -62,12 +62,6 @@
 #define __gcc_bad__
 #endif /* __gcc_bad__ */
 
-#if __has_warning("-Wincompatible-library-redeclaration") && __CLANG_LIKE__
-#define __INCOMPAT_LIB_REDECL__ 1
-#else
-#define __INCOMPAT_LIB_REDECL__ 0
-#endif /* __INCOMPAT_LIB_REDECL__ */
-
 /* This isn't actually used right now, but it's here for when it is. */
 #if defined(__OPTIMIZE__) && !defined(__OPTIMISE__)
 #define __OPTIMISE__ __OPTIMIZE__
@@ -123,7 +117,7 @@
 #define _Generic _Generic
 #endif /* _Generic */
 
-#if __has_warning("-Wnullability-extension") && __CLANG_LIKE__
+#if __has_warning("-Wnullability-extension")
 #pragma GCC diagnostic ignored "-Wnullability-extension"
 #endif
 
@@ -145,6 +139,8 @@
 
 #if __has_attribute(returns_nonnull)
 #define __RETURNS_NONNULL__ __attribute__((returns_nonnull))
+#elif __has_attribute(__returns_nonnull__)
+#define __RETURNS_NONNULL__ __attribute__((__returns_nonnull__))
 #elif __C23__ && __has_c_attribute(gnu::returns_nonnull)
 #define __RETURNS_NONNULL__ [[gnu::returns_nonnull]]
 #else
@@ -153,6 +149,8 @@
 
 #if __has_attribute(warn_unused_result)
 #define __MUST_USE__ __attribute__((warn_unused_result))
+#elif __has_attribute(__warn_unused_result__)
+#define __MUST_USE__ __attribute__((__warn_unused_result__))
 #elif __C23__ && __has_c_attribute(gnu::warn_unused_result)
 #define __MUST_USE__ [[gnu::warn_unused_result]]
 #elif __C23__ && __has_c_attribute(nodiscard)
@@ -215,6 +213,8 @@
 
 #if __has_attribute(nothrow)
 #define __NOTHROW__ __attribute__((nothrow))
+#elif __has_attribute(__nothrow__)
+#define __NOTHROW__ __attribute__((__nothrow__))
 #elif __C23__ && __has_c_attribute(gnu::nothrow)
 #define __NOTHROW__ [[gnu::nothrow]]
 #elif __has_declspec_attribute(nothrow)
@@ -225,6 +225,8 @@
 
 #if __has_attribute(used)
 #define __USED__ __attribute__((used))
+#elif __has_attribute(__used__)
+#define __USED__ __attribute__((__used__))
 #elif __C23__ && __has_c_attribute(gnu::used)
 #define __USED__ [[gnu::used]]
 #else
@@ -288,6 +290,8 @@
 
 #if __has_attribute(weak)
 #define __WEAK__ __attribute__((weak))
+#elif __has_attribute(__weak__)
+#define __WEAK__ __attribute__((__weak__))
 #elif __C23__ && __has_c_attribute(gnu::weak)
 #define __WEAK__ [[gnu::weak]]
 #else
@@ -318,6 +322,22 @@
 #define __COLD__ [[gnu::cold]]
 #endif /* __COLD__ */
 
+#if __has_attribute(no_sanitize_undefined)
+#define __NOUBSAN__ __attribute__((no_sanitize_undefined))
+#elif __has_attribute(__no_sanitize_undefined__)
+#define __NOUBSAN__ __attribute__((__no_sanitize_undefined__))
+#elif __has_attribute(no_sanitize)
+#define __NOUBSAN__ __attribute__((no_sanitize("undefined")))
+#elif __has_attribute(__no_sanitize__)
+#define __NOUBSAN__ __attribute__((__no_sanitize__("undefined")))
+#elif __C23__ && __has_c_attribute(clang::no_sanitize)
+#define __NOUBSAN__ [[clang::no_sanitize("undefined")]]
+#elif __C23__ && __has_c_attribute(gnu::no_sanitize)
+#define __NOUBSAN__ [[gnu::no_sanitize("undefined")]]
+#else
+#define __NOUBSAN__
+#endif /* __NOUBSAN__ */
+
 #if __C23__ && __has_c_attribute(clang::likely)
 #define _AttrLikely(x) (x) [[clang::likely]]
 #else
@@ -346,6 +366,5 @@
 
 typedef void (*__init_t)(void);
 typedef void (*__fini_t)(void);
-typedef int (*__main_t)(int argc, char **argv, char **envp);
 
 #endif

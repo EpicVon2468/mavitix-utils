@@ -100,7 +100,7 @@ char *getcwd(char *buf, size_t size);
 
 __UNAVAILABLE__("Use of `getwd` is strictly prohibited")
 __DEPRECATED__("Use of `getwd` is highly discouraged") __CONST__ __INLINE__
-__NOTHROW__ extern
+__NOTHROW__ static
 char *getwd(char *const) {
 	return __nullptr__;
 }
@@ -163,7 +163,7 @@ int truncate(const char *_Nonnull path, off_t len);
 __MUST_USE__ __NOTHROW__ extern
 int ftruncate(int fd, off_t len);
 
-__NOTHROW__ extern
+__MUST_USE__ __NOUBSAN__ __NOTHROW__ extern
 long int syscall(long int number, ...);
 
 __MUST_USE__ __NOTHROW__ extern

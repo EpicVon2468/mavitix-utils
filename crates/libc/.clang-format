@@ -90,7 +90,8 @@ AttributeMacros: [
     __HIDDEN__,
     __WEAK__,
     __NORETURN__,
-    __COLD__
+    __COLD__,
+    __NOUBSAN__
 ]
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowAllArgumentsOnNextLine: false

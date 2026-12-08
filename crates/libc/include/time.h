@@ -1,0 +1,15 @@
+#pragma once
+#include <internal/__defs.h>
+
+__EXT_CXX_BEGIN__
+
+#define __STDC_VERSION_TIME_H__ 202311L
+
+#define NULL ((void *) 0)
+
+#include <internal/__time_t.h>
+
+__NOTHROW__ extern
+time_t time(time_t *_Nullable dst);
+
+__EXT_CXX_END__

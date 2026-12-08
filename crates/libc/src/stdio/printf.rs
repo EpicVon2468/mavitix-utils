@@ -272,22 +272,37 @@ unsafe fn __mavitix_printf(fd: i32, mut fmt: *const u8, mut args: VaList<'_>) ->
 						}
 						continue;
 					},
-					b's' | b'p' => {
+					b'p' => {
 						total += buf.index;
 						if !buf.flush() {
 							return -1;
 						};
-						let mut arg: *const c_char = cfg_select! {
-							// Satiate miri
-							any(feature = "verbose-ub-checks", miri) => unsafe {
-								if ch == b's' {
-									args.next_arg::<*const c_char>()
-								} else {
-									args.next_arg::<*const c_void>() as *const c_char
-								}
-							},
-							_ => unsafe { args.next_arg::<*const c_char>() },
+						let mut arg: usize = unsafe { args.next_arg::<*const c_void>() } as usize;
+						let mut num_buf: [u8; 20] = [0; _];
+						let mut offset: usize = 0;
+						loop {
+							num_buf[offset] = (arg % 10) as u8 + b'0';
+							offset += 1;
+							arg /= 10;
+							if arg == 0 {
+								break;
+							};
+						}
+						loop {
+							offset -= 1;
+							push!(num_buf[offset]);
+							if offset == 0 {
+								break;
+							};
+						}
+						continue;
+					},
+					b's' => {
+						total += buf.index;
+						if !buf.flush() {
+							return -1;
 						};
+						let mut arg: *const c_char = unsafe { args.next_arg::<*const c_char>() };
 						let len: usize = if arg.is_null() {
 							arg = c"(null)".as_ptr();
 							6

@@ -5,7 +5,6 @@
 #include <elf.h>
 #include <locale.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sysexits.h>
 
 __LINKER_SYMBOL__(__preinit_array_start);
@@ -15,6 +14,20 @@ __LINKER_SYMBOL__(__init_array_end);
 __LINKER_SYMBOL__(__fini_array_start);
 __LINKER_SYMBOL__(__fini_array_end);
 
+extern
+int __mavitix_libc_init(
+	int argc,
+	char **argv,
+	const char *const *envp,
+	__fini_t fini,
+	__fini_t rtld_fini
+);
+static
+void __libc_init(__init_t init);
+extern
+void __libc_fini(int status, void *fini);
+
+// https://refspecs.linuxbase.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/baselib---libc-start-main-.html
 // Apparently `callback` is only allowed once.
 // Reasoning:
 // """
@@ -27,50 +40,30 @@ __LINKER_SYMBOL__(__fini_array_end);
 // """
 __CALLBACK__(main, argc, ubp_av, __) extern
 int __libc_start_main(
-	__main_t main,
-	int argc,
-	char **ubp_av,
-	__init_t init,
-	__fini_t fini,
-	__fini_t rtld_fini,
-	void (*stack_end)()
-);
-extern
-int __mavitix_libc_init(
-	int argc,
-	char **argv,
-	char **envp,
-	__fini_t fini,
-	__fini_t rtld_fini
-);
-static
-void __libc_init(__init_t init);
-extern
-void __libc_fini(int status, void *fini);
-
-// https://refspecs.linuxbase.org/LSB_5.0.0/LSB-Core-generic/LSB-Core-generic/baselib---libc-start-main-.html
-extern
-int __libc_start_main(
-	const __main_t main,
+	int (*const main)(
+		int argc,
+		char *argv[static argc + 1],
+		const char *const *envp
+	),
 	const int argc,
-	char **ubp_av,
+	char **const ubp_av,
 	const __init_t init,
 	const __fini_t fini,
 	const __fini_t rtld_fini,
 	// Evil fucking K&R function prototype
 	void (*const)()
 ) {
-	char **const envp = ubp_av + argc + 1;
+	const char *const *const envp = (const char *const *) (ubp_av + argc + 1);
 	if (!__mavitix_libc_init(argc, ubp_av, envp, fini, rtld_fini)) {
 		_Exit(EX_SOFTWARE);
 	};
-	const char *const localise = getenv("__MAVITIX_LOCALISE_ON_INIT");
-	if (localise != NULL && strcmp(localise, "1") == 0) {
+	const char *const _Nullable localise = getenv("__MAVITIX_LOCALISE_ON_INIT");
+	if (localise != nullptr && *localise == '1' && *(localise + 1) == '\0') {
 		setlocale(LC_ALL, "");
 	};
 	__libc_init(init);
 
-	if __likely (main != NULL) {
+	if __likely (main != nullptr) {
 		// SAFETY:
 		// Problem(s):
 		// - Dereferencing a null ptr is Undefined Behaviour.
@@ -94,7 +87,7 @@ void __libc_init(const __init_t init) {
 		while (index < size) {
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
 			void (*const fn_ptr)(void) = __preinit_array_start[index];
-			if __likely (fn_ptr != NULL) {
+			if __likely (fn_ptr != nullptr) {
 				// SAFETY:
 				// Problem(s):
 				// - Dereferencing a null ptr is Undefined Behaviour.
@@ -119,7 +112,7 @@ void __libc_init(const __init_t init) {
 		};
 	};
 
-	if __likely (init != NULL) {
+	if __likely (init != nullptr) {
 		// SAFETY:
 		// Problem(s):
 		// - Dereferencing a null ptr is Undefined Behaviour.
@@ -136,7 +129,7 @@ void __libc_init(const __init_t init) {
 		while (index < size) {
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
 			void (*const fn_ptr)(void) = __init_array_start[index];
-			if __likely (fn_ptr != NULL) {
+			if __likely (fn_ptr != nullptr) {
 				// SAFETY:
 				// Problem(s):
 				// - Dereferencing a null ptr is Undefined Behaviour.
@@ -170,7 +163,7 @@ void __libc_fini(const int, void *const fini_param) {
 	while (index-- > 0) {
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
 		void (*const fn_ptr)(void) = __fini_array_start[index];
-		if __likely (fn_ptr != NULL) {
+		if __likely (fn_ptr != nullptr) {
 			// SAFETY:
 			// Problem(s):
 			// - Dereferencing a null ptr is Undefined Behaviour.
@@ -193,7 +186,7 @@ void __libc_fini(const int, void *const fini_param) {
 #endif
 	};
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
-	if __likely (fini != NULL) {
+	if __likely (fini != nullptr) {
 		// SAFETY:
 		// Problem(s):
 		// - Dereferencing a null ptr is Undefined Behaviour.

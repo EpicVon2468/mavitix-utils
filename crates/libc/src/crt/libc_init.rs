@@ -17,7 +17,7 @@ pub mod rpmalloc;
 
 unsafe extern "C" {
 
-	pub static mut environ: *mut *mut c_char;
+	pub static mut environ: *const *const c_char;
 
 	pub safe fn __mavitix_libc__stdio_init() -> i32;
 	pub safe fn __mavitix_libc__stdio_fini() -> i32;
@@ -50,7 +50,7 @@ pub unsafe extern "C" fn __mavitix_getexecfn() -> *const c_char {
 pub unsafe extern "C" fn __mavitix_libc_init(
 	_argc: i32,
 	_argv: *mut *mut c_char,
-	envp: *mut *mut c_char,
+	envp: *const *const c_char,
 	fini: *mut ld_syms::fini,
 	rtld_fini: *mut ld_syms::fini,
 ) -> i32 {

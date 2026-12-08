@@ -37,7 +37,8 @@ int strncmp(
 	size_t len
 );
 
-#if __INCOMPAT_LIB_REDECL__ && __has_builtin(strerror)
+#if __has_warning("-Wincompatible-library-redeclaration") &&                   \
+	__has_builtin(strerror)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wincompatible-library-redeclaration"
 #endif
@@ -52,7 +53,8 @@ const char *strerror_l(int errnum, locale_t locale);
 __RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *__strerror_l(int errnum, locale_t locale);
 
-#if __INCOMPAT_LIB_REDECL__ && __has_builtin(strerror)
+#if __has_warning("-Wincompatible-library-redeclaration") &&                   \
+	__has_builtin(strerror)
 #pragma GCC diagnostic pop
 #endif
 

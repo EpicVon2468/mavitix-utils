@@ -5,26 +5,18 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-FILE *stdin = NULL;
-FILE *stdout = NULL;
-FILE *stderr = NULL;
+FILE *stdin = &(FILE) {
+	.fd = STDIN_FILENO,
+};
+FILE *stdout = &(FILE) {
+	.fd = STDOUT_FILENO,
+};
+FILE *stderr = &(FILE) {
+	.fd = STDERR_FILENO,
+};
 
 extern
 int __mavitix_libc__stdio_init(void) {
-	// FIXME:
-	// This isn't needed or normal, it's a temporary solution because I haven't
-	// implemented the `FILE` type yet.
-	// In reality, the three streams can just be initialised to the FILE type
-	// without any opening whatsoever.
-	if ((stdin = fdopen(STDIN_FILENO, "r")) == NULL) {
-		return false;
-	};
-	if ((stdout = fdopen(STDOUT_FILENO, "a")) == NULL) {
-		return false;
-	};
-	if ((stderr = fdopen(STDERR_FILENO, "a")) == NULL) {
-		return false;
-	};
 	return true;
 }
 

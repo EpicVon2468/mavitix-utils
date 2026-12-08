@@ -9,7 +9,7 @@ __EXT_CXX_BEGIN__
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 
-typedef void FILE;
+#include <internal/__file.h>
 
 #define EOF -1
 #define NULL ((void *) 0)
