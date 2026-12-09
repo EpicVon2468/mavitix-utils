@@ -96,6 +96,14 @@ struct f_owner_ex {
 	pid_t pid;
 };
 
+struct flock {
+	signed short int l_type;
+	signed short int l_whence;
+	off_t l_start;
+	off_t l_len;
+	off_t l_pid;
+};
+
 __MUST_USE__ __NOTHROW__ extern
 int creat(const char *_Nonnull path, mode_t mode);
 __MUST_USE__ __NOTHROW__ extern

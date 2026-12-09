@@ -15,7 +15,9 @@ pub const O_TRUNC: i32 = 0o1000;
 pub const O_TMPFILE: i32 = 0o20000000;
 pub const O_ASYNC: i32 = 0o20000;
 
+pub const F_GETFD: i32 = 1;
 pub const F_SETFD: i32 = 2;
+pub const F_GETFL: i32 = 3;
 pub const F_SETFL: i32 = 4;
 
 pub const FD_CLOEXEC: i32 = 1;
@@ -77,10 +79,18 @@ unsafe fn __mavitix_open(dirfd: i32, path: *const c_char, flags: i32, mut args: 
 		mode,
 	) as i32;
 
-	if flags & O_CLOEXEC != 0 && unsafe { fcntl(fd, F_SETFD, FD_CLOEXEC) } == -1 {
+	if flags & O_CLOEXEC != 0
+		&& let oldflags = unsafe { fcntl(fd, F_GETFD) }
+		&& oldflags & FD_CLOEXEC == 0
+		&& unsafe { fcntl(fd, F_SETFD, oldflags | FD_CLOEXEC) } == -1
+	{
 		return -1;
 	};
-	if flags & O_ASYNC != 0 && unsafe { fcntl(fd, F_SETFL, O_ASYNC) } == -1 {
+	if flags & O_ASYNC != 0
+		&& let oldflags = unsafe { fcntl(fd, F_GETFL) }
+		&& oldflags & O_ASYNC == 0
+		&& unsafe { fcntl(fd, F_SETFL, oldflags | O_ASYNC) } == -1
+	{
 		return -1;
 	};
 	return fd;

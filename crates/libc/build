@@ -348,6 +348,8 @@ OBJECT_FILES+=" target/release/artefacts/assert.o"
 OBJECT_FILES+=" target/release/artefacts/fileno.o"
 "$RUSTC" $RUSTFLAGS src/stdio/printf.rs
 OBJECT_FILES+=" target/release/artefacts/printf.o"
+"$RUSTC" $RUSTFLAGS src/stdio/fopen.rs
+OBJECT_FILES+=" target/release/artefacts/fopen.o"
 
 "$RUSTC" $RUSTFLAGS src/immediate_abort.rs
 OBJECT_FILES+=" target/release/artefacts/mavitix_immediate_abort.o"
@@ -394,6 +396,8 @@ OBJECT_FILES+=" target/release/artefacts/strerror.o"
 OBJECT_FILES+=" target/release/artefacts/read.o"
 "$RUSTC" $RUSTFLAGS src/unistd/write.rs
 OBJECT_FILES+=" target/release/artefacts/write.o"
+"$RUSTC" $RUSTFLAGS src/unistd/close.rs
+OBJECT_FILES+=" target/release/artefacts/close.o"
 "$RUSTC" $RUSTFLAGS src/unistd/rmdir.rs
 OBJECT_FILES+=" target/release/artefacts/rmdir.o"
 "$RUSTC" $RUSTFLAGS src/unistd/getcwd.rs

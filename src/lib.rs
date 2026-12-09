@@ -84,8 +84,7 @@ macro_rules! const_println {
 }
 
 pub unsafe fn malloc<T>(size: usize) -> Option<*mut T> {
-	// SAFETY: Callers manage returned memory.
-	let mem: *mut T = unsafe { raw_malloc(size * size_of::<T>()) } as *mut T;
+	let mem: *mut T = raw_malloc(size * size_of::<T>()) as *mut T;
 	if mem.is_null() { None } else { Some(mem) }
 }
 
@@ -111,7 +110,7 @@ macro_rules! unbuffer {
 unsafe extern "C" {
 
 	#[link_name = "malloc"]
-	pub fn raw_malloc(size: usize) -> *mut c_void;
+	pub safe fn raw_malloc(size: usize) -> *mut c_void;
 
 	#[link_name = "realloc"]
 	pub fn raw_realloc(ptr: *mut c_void, size: usize) -> *mut c_void;
