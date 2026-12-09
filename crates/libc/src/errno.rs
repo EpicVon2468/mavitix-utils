@@ -3,6 +3,8 @@
 #![crate_type = "cdylib"]
 #![feature(thread_local)]
 
+include!("rsinclude/global_asm.rs");
+
 #[thread_local]
 static mut MAVITIX_ERRNO: i32 = 0;
 
@@ -10,3 +12,5 @@ static mut MAVITIX_ERRNO: i32 = 0;
 pub extern "C" fn __errno_location() -> *mut i32 {
 	return &raw mut MAVITIX_ERRNO;
 }
+
+symbol_alias!(__errno_location, "__errno");

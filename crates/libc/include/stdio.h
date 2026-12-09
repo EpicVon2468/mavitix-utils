@@ -18,6 +18,28 @@ extern FILE *stdin;
 extern FILE *stdout;
 extern FILE *stderr;
 
+/*
+ * # Overview
+ * Returns the file descriptor associated with `stream`.
+ *
+ * # Standards
+ * - IEEE Std 1003.1 [POSIX.1]
+ *
+ * # Description
+ * Returns the file descriptor associated with `stream`.
+ *
+ * # Undefined Behaviour
+ * None.
+ *
+ * # Errors
+ * - EBADF; if `stream` is not associated with a file.
+ * - EBADF; if the file descriptor is invalid.
+ *
+ * # Notes
+ * This function mostly exists as `FILE` is an opaque struct; its layout cannot
+ * be relied upon by portable applications, therefore an API is required to
+ * expose internals such as the file descriptor.
+ */
 __NOTHROW__ extern
 int fileno(FILE *_Nonnull stream);
 

@@ -5,6 +5,41 @@ __EXT_CXX_BEGIN__
 
 #include <linux/errno.h>
 
+/*
+ * # Description
+ * Returns a pointer to the thread-local variable representing `errno`.
+ *
+ * # Standards
+ * - Linux Standard Base [ABANDONED SPEC]
+ *
+ * # Undefined Behaviour
+ * None.
+ *
+ * # Errors
+ * None.
+ *
+ * # Notes
+ * This is technically an implementation detail, and since LSB is abandoned
+ * there is no longer a spec to guarantee its presence; the primary reason this
+ * function still exists at all is because most Linux-based libc implementations
+ * use it for compatibility with one another, and non-C programming languages
+ * generally have to rely on it to access `errno`.
+ *
+ * For the aforementioned reasons, non-C programs that require portable access
+ * to `errno` should prefer creating their own `extern` FFI function in C that
+ * returns the result of the `errno` macro, then binding to that function from
+ * their code instead.
+ *
+ * ---------------------------------------
+ * | mavitix-libc   | `__errno_location` |
+ * | gnu-libc       | `__errno_location` |
+ * | musl-libc      | `__errno_location` |
+ * | bionic-libc    | `__errno`          |
+ * | redox-libc     | `__errno_location` |
+ * | mingw-w64-libc | `_errno`           |
+ * | ucrt-libc      | `_errno`           |
+ * ---------------------------------------
+ */
 __RETURNS_NONNULL__ __MUST_USE__ __CONST__ __NOTHROW__ extern
 int *__errno_location(void);
 
