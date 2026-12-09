@@ -30,17 +30,23 @@ __EXT_CXX_BEGIN__
  * returns the result of the `errno` macro, then binding to that function from
  * their code instead.
  *
- * ---------------------------------------
- * | mavitix-libc   | `__errno_location` |
- * | gnu-libc       | `__errno_location` |
- * | musl-libc      | `__errno_location` |
- * | bionic-libc    | `__errno`          |
- * | redox-libc     | `__errno_location` |
- * | mingw-w64-libc | `_errno`           |
- * | ucrt-libc      | `_errno`           |
- * ---------------------------------------
+ * As an extension, mavitix-libc provides `__errno` and `__llvm_libc_errno` as
+ * symbol aliases to `__errno_location` for compatibility; this extension is
+ * runtime-only, and not exposed in C headers.
+ *
+ * ----------------------------------------
+ * | mavitix-libc   | `__errno_location`  |
+ * | gnu-libc       | `__errno_location`  |
+ * | musl-libc      | `__errno_location`  |
+ * | bionic-libc    | `__errno`           |
+ * | llvm-libc      | `__llvm_libc_errno` |
+ * | managarm-libc  | `__errno_location`  |
+ * | redox-libc     | `__errno_location`  |
+ * | mingw-w64-libc | `_errno`            |
+ * | ucrt-libc      | `_errno`            |
+ * ----------------------------------------
  */
-__RETURNS_NONNULL__ __MUST_USE__ __CONST__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __NO_ALLOC__ __MUST_USE__ __CONST__ __NOTHROW__ extern
 int *__errno_location(void);
 
 #define errno (*__errno_location())

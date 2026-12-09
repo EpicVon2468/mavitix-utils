@@ -13,4 +13,5 @@ pub extern "C" fn __errno_location() -> *mut i32 {
 	return &raw mut MAVITIX_ERRNO;
 }
 
+symbol_alias!(__errno_location, "__llvm_libc_errno");
 symbol_alias!(__errno_location, "__errno");

@@ -92,9 +92,10 @@ const fn strerror_de(errnum: i32) -> *const c_char {
 const fn strerror_ja(errnum: i32) -> *const c_char {
 	return match errnum {
 		errno::EIO => c"入出力エラー",
-		// Not 100% certain about the end of this one.
+		errno::EFAULT => c"無効アドレス",
 		errno::EEXIST => c"ファイルあるです",
 		errno::ENOTTY => c"タイプライターではないです",
+		errno::ENOSYS => c"無効システムコール",
 		errno::EREMOTEIO => c"リモート入出力エラー",
 		_ => c"未知エラーコードです",
 	}

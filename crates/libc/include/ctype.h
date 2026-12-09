@@ -9,7 +9,21 @@ __EXT_CXX_BEGIN__
 
 #define EOF -1
 
-/* Classification */
+/*
+ * Locale in `ctype.h` by libc:
+ *
+ * ----------------------------
+ * | mavitix-libc   | ignored |
+ * | gnu-libc       | used    |
+ * | musl-libc      | ignored |
+ * | bionic-libc    | ignored |
+ * | llvm-libc      | ignored |
+ * | managarm-libc  | used    |
+ * | redox-libc     | ignored |
+ * | mingw-w64-libc | used    |
+ * | ucrt-libc      | used    |
+ * ----------------------------
+ */
 
 /*
  * # Overview
@@ -32,8 +46,7 @@ __EXT_CXX_BEGIN__
  * None.
  *
  * # Notes
- * `locale` is ignored in mavitix-libc, musl-libc, and bionic-libc.
- * The `__*_l` variant is only present for compatibility with glibc; avoid use.
+ * The `__isalnum_l` variant is only present for compatibility with gnu-libc.
  * This function is equivalent to `isalpha(ch) || isdigit(ch)`.
  */
 __NOTHROW__ extern
@@ -64,8 +77,7 @@ int __isalnum_l(int ch, locale_t locale);
  * None.
  *
  * # Notes
- * `locale` is ignored in mavitix-libc, musl-libc, and bionic-libc.
- * The `__*_l` variant is only present for compatibility with glibc; avoid use.
+ * The `__isalpha_l` variant is only present for compatibility with gnu-libc.
  */
 __NOTHROW__ extern
 int isalpha(int ch);
@@ -150,8 +162,6 @@ __NOTHROW__ extern
 int isascii_l(int ch, locale_t locale);
 __NOTHROW__ extern
 int __isascii_l(int ch, locale_t locale);
-
-/* Case mapping */
 
 __NOTHROW__ extern
 int tolower(int ch);

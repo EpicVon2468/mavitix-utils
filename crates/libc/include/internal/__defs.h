@@ -147,6 +147,24 @@
 #define __RETURNS_NONNULL__
 #endif /* __RETURNS_NONNULL__ */
 
+/*
+ * Future-proofing.
+ * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
+ */
+#define __PRE_N3322_RETURNS_NONNULL__ __RETURNS_NONNULL__
+
+#if __has_attribute(nonnull)
+#define __NULL_IS_UB__(...) __attribute__((nonnull(__VA_ARGS__)))
+#else
+#define __NULL_IS_UB__(...)
+#endif /* __NULL_IS_UB__ */
+
+/*
+ * Future-proofing.
+ * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
+ */
+#define __PRE_N3322_NULL_IS_UB__ __NULL_IS_UB__
+
 #if __has_attribute(warn_unused_result)
 #define __MUST_USE__ __attribute__((warn_unused_result))
 #elif __has_attribute(__warn_unused_result__)
@@ -158,6 +176,22 @@
 #else
 #define __MUST_USE__
 #endif /* __MUST_USE__ */
+
+#if __has_attribute(allocating)
+#define __MAY_ALLOC__ __attribute__((allocating))
+#elif __C23__ && __has_c_attribute(clang::allocating)
+#define __MAY_ALLOC__ [[clang::allocating]]
+#else
+#define __MAY_ALLOC__
+#endif /* __MAY_ALLOC__ */
+
+#if __has_attribute(nonallocating)
+#define __NO_ALLOC__ __attribute__((nonallocating))
+#elif __C23__ && __has_c_attribute(clang::nonallocating)
+#define __NO_ALLOC__ [[clang::nonallocating]]
+#else
+#define __NO_ALLOC__
+#endif /* __NO_ALLOC__ */
 
 #if __has_attribute(callback)
 #define __CALLBACK__(...) __attribute__((callback(__VA_ARGS__)))
