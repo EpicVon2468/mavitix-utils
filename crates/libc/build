@@ -166,31 +166,6 @@ case "$($CC --version | tr '[:upper:]' '[:lower:]')" in
 esac
 LD_TYPE="$($LD --version | tr '[:upper:]' '[:lower:]')"
 
-case "$CC_TYPE" in
-	"clang")
-		if command -v llvm-config >/dev/null 2>&1 && LLVM_GOLD="$(llvm-config --libdir)/LLVMgold.so" && test -f "$LLVM_GOLD"; then
-			LDFLAGS+=" -plugin $LLVM_GOLD -plugin-opt=O3"
-			ARFLAGS+=" --plugin $LLVM_GOLD"
-			RANLIBFLAGS+=" --plugin $LLVM_GOLD"
-		fi
-		unset LLVM_GOLD
-		;;
-	"gcc")
-		LIBLTO_PLUGIN="$($CC -print-prog-name=liblto_plugin.so)"
-		LTO_WRAPPER="$($CC -print-prog-name=lto-wrapper)"
-		if test -f "$LIBLTO_PLUGIN" && test -f "$LTO_WRAPPER"; then
-			if [ -z "$COLLECT_GCC" ]; then export COLLECT_GCC="$CC"; fi
-			if [ -z "$COLLECT_GCC_OPTIONS" ]; then export COLLECT_GCC_OPTIONS="$CFLAGS"; fi
-			LDFLAGS+=" -plugin $LIBLTO_PLUGIN -plugin-opt=$LTO_WRAPPER -plugin-opt=-fresolution=target/release/tmp/gcc.res"
-			ARFLAGS+=" --plugin $LIBLTO_PLUGIN"
-			RANLIBFLAGS+=" --plugin $LIBLTO_PLUGIN"
-		fi
-		unset LIBLTO_PLUGIN
-		;;
-	*)
-		;;
-esac
-
 # https://research.google/pubs/safe-icf-pointer-safe-and-unwinding-aware-identical-code-folding-in-gold/
 # https://sourceware.org/binutils/docs/ld.html
 LDFLAGS+=" -O3 --relax -nostdlib -z lazy -z relro -z memory-seal -z global -z text -z combreloc -z unique -z nodelete -z sectionheader -z initfirst --warn-rwx-segments --error-rwx-segments --warn-execstack --warn-execstack-objects --error-execstack --eh-frame-hdr --enable-new-dtags --build-id --demangle --gc-sections --enable-linker-version -Bsymbolic -Bsymbolic-functions"
@@ -294,7 +269,8 @@ OBJECT_FILES+=" target/release/artefacts/stdio__init.o"
 	target/release/artefacts/double_alloca_tmp.o \
 	target/release/artefacts/zmij.o \
 	-o target/release/artefacts/double_alloca.o
-OBJECT_FILES+=" target/release/artefacts/double_alloca.o"
+# Wild is producing invalid LTO encoding in a relocatable link, causing the whole process to fail.
+# OBJECT_FILES+=" target/release/artefacts/double_alloca.o"
 
 "$CC" $CFLAGS src/crt/start_main.c -c -o target/release/artefacts/start_main.o
 OBJECT_FILES+=" target/release/artefacts/start_main.o"
@@ -427,6 +403,31 @@ OBJECT_FILES+=" target/release/artefacts/truncate.o"
 OBJECT_FILES+=" target/release/artefacts/localeconv.o"
 "$RUSTC" $RUSTFLAGS src/locale/setlocale.rs
 OBJECT_FILES+=" target/release/artefacts/setlocale.o"
+
+case "$CC_TYPE" in
+	"clang")
+		if command -v llvm-config >/dev/null 2>&1 && LLVM_GOLD="$(llvm-config --libdir)/LLVMgold.so" && test -f "$LLVM_GOLD"; then
+			LDFLAGS+=" -plugin $LLVM_GOLD -plugin-opt=O3"
+			ARFLAGS+=" --plugin $LLVM_GOLD"
+			RANLIBFLAGS+=" --plugin $LLVM_GOLD"
+		fi
+		unset LLVM_GOLD
+		;;
+	"gcc")
+		LIBLTO_PLUGIN="$($CC -print-prog-name=liblto_plugin.so)"
+		LTO_WRAPPER="$($CC -print-prog-name=lto-wrapper)"
+		if test -f "$LIBLTO_PLUGIN" && test -f "$LTO_WRAPPER"; then
+			if [ -z "$COLLECT_GCC" ]; then export COLLECT_GCC="$CC"; fi
+			if [ -z "$COLLECT_GCC_OPTIONS" ]; then export COLLECT_GCC_OPTIONS="$CFLAGS"; fi
+			LDFLAGS+=" -plugin $LIBLTO_PLUGIN -plugin-opt=$LTO_WRAPPER -plugin-opt=-fresolution=target/release/tmp/gcc.res"
+			ARFLAGS+=" --plugin $LIBLTO_PLUGIN"
+			RANLIBFLAGS+=" --plugin $LIBLTO_PLUGIN"
+		fi
+		unset LIBLTO_PLUGIN
+		;;
+	*)
+		;;
+esac
 
 "$LD" $LDFLAGS \
 	-shared -soname libc.so.6 \
