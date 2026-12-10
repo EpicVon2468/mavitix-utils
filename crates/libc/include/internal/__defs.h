@@ -45,6 +45,32 @@
 #define __CLANG_LIKE__ 0
 #endif /* __CLANG_LIKE__ */
 
+#if defined(_FORTIFY_SOURCE) || defined(__MAVITIX_VERBOSE_UB_CHECKS)
+#define __MAVITIX_FORTIFY__ 1
+#else
+#define __MAVITIX_FORTIFY__ 0
+#endif /* __MAVITIX_FORTIFY__ */
+
+#if __has_warning("-Wunknown-pragmas")
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#endif
+#if __has_warning("-Wnullability-extension")
+#pragma GCC diagnostic ignored "-Wnullability-extension"
+#endif
+#if __has_warning("-Wgcc-compat")
+#pragma GCC diagnostic ignored "-Wgcc-compat"
+#endif
+#if __has_warning("-Walloc-size")
+#if __MAVITIX_FORTIFY__
+#pragma GCC diagnostic error "-Walloc-size"
+#else
+#pragma GCC diagnostic warning "-Walloc-size"
+#endif
+#endif
+#if __has_warning("-Wnonnull") && __MAVITIX_FORTIFY__
+#pragma GCC diagnostic error "-Wnonnull"
+#endif
+
 /*
  * # Pretends to be GCC
  * - [*] Clang
@@ -99,6 +125,12 @@
 #define __nullptr__ __nullptr
 #endif /* __nullptr__ */
 
+#ifdef __nullptr__
+#define __NULL__ __nullptr__
+#else
+#define __NULL__ ((void *) 0)
+#endif /* __NULL__ */
+
 #if __has_keyword(__typeof__)
 #define __typeof__(x) __typeof__(x)
 #elif __C23__
@@ -117,10 +149,6 @@
 #define _Generic _Generic
 #endif /* _Generic */
 
-#if __has_warning("-Wnullability-extension")
-#pragma GCC diagnostic ignored "-Wnullability-extension"
-#endif
-
 #if !__has_keyword(_Nonnull)
 #undef _Nonnull /* TinyCC (& others?) define this out-of-the-box */
 #define _Nonnull
@@ -130,6 +158,16 @@
 #undef _Nullable /* TinyCC (& others?) define this out-of-the-box */
 #define _Nullable
 #endif /* _Nullable */
+
+/*
+ * Future-proofing.
+ * In 2029, if N3322 & C2Y are ratified, then make this `_Nullable` in C2Y.
+ */
+#ifdef __MAVITIX_USE_N3322
+#define _PreN3322Nonnull _Nullable
+#else
+#define _PreN3322Nonnull _Nonnull
+#endif /* _PreN3322Nonnull */
 
 #if __C23__
 #define __auto_type auto
@@ -151,7 +189,11 @@
  * Future-proofing.
  * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
  */
+#ifdef __MAVITIX_USE_N3322
+#define __PRE_N3322_RETURNS_NONNULL__
+#else
 #define __PRE_N3322_RETURNS_NONNULL__ __RETURNS_NONNULL__
+#endif /* __PRE_N3322_RETURNS_NONNULL__ */
 
 #if __has_attribute(nonnull)
 #define __NULL_IS_UB__(...) __attribute__((nonnull(__VA_ARGS__)))
@@ -159,11 +201,25 @@
 #define __NULL_IS_UB__(...)
 #endif /* __NULL_IS_UB__ */
 
+#if __has_attribute(diagnose_if)
+#if __MAVITIX_FORTIFY__
+#define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", "error")))
+#else
+#define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", "warning")))
+#endif
+#else
+#define __UB_IF__(expr)
+#endif /* __UB_IF__ */
+
 /*
  * Future-proofing.
  * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
  */
+#ifdef __MAVITIX_USE_N3322
+#define __PRE_N3322_NULL_IS_UB__(...)
+#else
 #define __PRE_N3322_NULL_IS_UB__ __NULL_IS_UB__
+#endif /* __PRE_N3322_NULL_IS_UB__ */
 
 #if __has_attribute(warn_unused_result)
 #define __MUST_USE__ __attribute__((warn_unused_result))
@@ -177,21 +233,31 @@
 #define __MUST_USE__
 #endif /* __MUST_USE__ */
 
-#if __has_attribute(allocating)
-#define __MAY_ALLOC__ __attribute__((allocating))
-#elif __C23__ && __has_c_attribute(clang::allocating)
-#define __MAY_ALLOC__ [[clang::allocating]]
+#if __has_attribute(alloc_align)
+#define __ALLOC_ALIGN__(idx) __attribute__((alloc_align(idx)))
+#elif __C23__ && __has_c_attribute(gnu::alloc_align)
+#define __ALLOC_ALIGN__(idx)
 #else
-#define __MAY_ALLOC__
-#endif /* __MAY_ALLOC__ */
+#define __ALLOC_ALIGN__(idx)
+#endif /* __ALLOC_ALIGN */
 
-#if __has_attribute(nonallocating)
-#define __NO_ALLOC__ __attribute__((nonallocating))
-#elif __C23__ && __has_c_attribute(clang::nonallocating)
-#define __NO_ALLOC__ [[clang::nonallocating]]
+#if __has_attribute(alloc_size)
+#define __ALLOC_SIZE__(...) __attribute__((alloc_size(__VA_ARGS__)))
+#elif __C23__ && __has_c_attribute(gnu::alloc_size)
+#define __ALLOC_SIZE__(...) [[gnu::alloc_size(__VA_ARGS__)]]
 #else
-#define __NO_ALLOC__
-#endif /* __NO_ALLOC__ */
+#define __ALLOC_SIZE__(...)
+#endif /* __ALLOC_SIZE__ */
+
+#if __has_attribute(malloc)
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) __attribute__((malloc))
+#elif __C23__ && __has_c_attribute(gnu::malloc)
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) [[gnu::malloc]]
+#elif __has_declspec_attribute(restrict)
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) __declspec(restrict)
+#else
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__)
+#endif /* __ALLOCATOR__ */
 
 #if __has_attribute(callback)
 #define __CALLBACK__(...) __attribute__((callback(__VA_ARGS__)))

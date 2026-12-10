@@ -46,7 +46,7 @@ __EXT_CXX_BEGIN__
  * | ucrt-libc      | `_errno`            |
  * ----------------------------------------
  */
-__RETURNS_NONNULL__ __NO_ALLOC__ __MUST_USE__ __CONST__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __CONST__ __NOTHROW__ extern
 int *__errno_location(void);
 
 #define errno (*__errno_location())

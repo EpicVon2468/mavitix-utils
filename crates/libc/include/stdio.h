@@ -40,7 +40,7 @@ extern FILE *stderr;
  * be relied upon by portable applications, therefore an API is required to
  * expose internals such as the file descriptor.
  */
-__NULL_IS_UB__(1) __MUST_USE__ __NO_ALLOC__ __NOTHROW__ extern
+__NULL_IS_UB__(1) __MUST_USE__ __NOTHROW__ extern
 int fileno(FILE *_Nonnull stream);
 
 __NULL_IS_UB__(1) __NOTHROW__ extern
@@ -62,19 +62,19 @@ int fclose(FILE *_Nonnull stream);
 __NOTHROW__ extern
 int fflush(FILE *_Nullable stream);
 
-__NULL_IS_UB__(1, 2) __MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__NULL_IS_UB__(1, 2) __MUST_USE__ __NOTHROW__ extern
 FILE *fopen(
 	const char *__restrict__ _Nonnull filename,
 	const char *__restrict__ _Nonnull mode
 );
 
-__NULL_IS_UB__(2) __MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__NULL_IS_UB__(2) __MUST_USE__ __NOTHROW__ extern
 FILE *fdopen(int fd, const char *_Nonnull mode);
 
 #if !__C11__
 __UNAVAILABLE__("Use of `gets` is strictly prohibited")
 __DEPRECATED__("Use of `gets` is highly discouraged") __NULL_IS_UB__(1)
-__MUST_USE__ __NO_ALLOC__ __CONST__ __INLINE__ __NOTHROW__ static
+__MUST_USE__ __CONST__ __INLINE__ __NOTHROW__ static
 char *gets(char *const _Nonnull) {
 	return __nullptr__;
 }

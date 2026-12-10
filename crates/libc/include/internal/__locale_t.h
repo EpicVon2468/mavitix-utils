@@ -16,7 +16,7 @@ typedef enum __territory_t {
 	NZ,	  /* New Zealand */
 } __territory_t;
 
-typedef struct locale_t {
+typedef struct __locale_t {
 	__language_t language;
 	__territory_t territory;
 } *locale_t;

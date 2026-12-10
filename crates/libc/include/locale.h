@@ -78,6 +78,25 @@ locale_t uselocale(locale_t newloc);
  * TODO: May have to refactor `locale_t` given what this specification says.
  * https://pubs.opengroup.org/onlinepubs/9799919799/functions/getlocalename_l.html
  */
+/*
+ * # Description
+ * TODO
+ *
+ * # Standards
+ * - IEEE Std 1003.1 [POSIX.1]
+ *
+ * # Undefined Behaviour
+ * - `locobj` is an invalid pointer that is not `LC_GLOBAL_LOCALE`.
+ *
+ * # Errors
+ * None.
+ *
+ * # Notes
+ * Given that most libc implementations tend to confirm to C11/C17 and
+ * POSIX.1-2008, it is unclear whether implementations of this function exist in
+ * the wild.  Whilst it is apart of the POSIX.1-2024 specification, exercise
+ * caution when using in a portable application.
+ */
 __NOTHROW__ extern
 const char *getlocalename_l(int category, locale_t locobj);
 

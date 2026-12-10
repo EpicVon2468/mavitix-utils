@@ -8,23 +8,99 @@ __EXT_CXX_BEGIN__
 #include <internal/__locale_t.h>
 #include <internal/__size_t.h>
 
-__PRE_N3322_RETURNS_NONNULL__ __NO_ALLOC__ __NOTHROW__ extern
+__PRE_N3322_RETURNS_NONNULL__ __NOTHROW__ extern
 void *memcpy(
-	void *__restrict__ _Nonnull dst,
-	const void *__restrict__ _Nonnull src,
+	void *__restrict__ _PreN3322Nonnull dst,
+	const void *__restrict__ _PreN3322Nonnull src,
 	size_t len
-);
+) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
 
-__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __NO_ALLOC__
+__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __NOTHROW__ extern
+void *memmove(
+	void *_PreN3322Nonnull dst,
+	const void *_PreN3322Nonnull src,
+	size_t len
+) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
+
+__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1) __NOTHROW__ extern
+/* clang-format off */
+void *memset(
+	void *_PreN3322Nonnull dst,
+	int value,
+	size_t len
+) __UB_IF__(len > 0 && dst == __NULL__);
+/* clang-format on */
+
+__RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __NOTHROW__ extern
+/* clang-format off */
+char *strcpy(
+	char *__restrict__ _Nonnull dst,
+	const char *__restrict__ _Nonnull src
+) __UB_IF__(dst == __NULL__ || src == __NULL__);
+/* clang-format on */
+
+__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__
 __NOTHROW__ extern
-void *memmove(void *_Nonnull dst, const void *_Nonnull src, size_t len);
+char *strncpy(
+	char *__restrict__ _PreN3322Nonnull dst,
+	const char *__restrict__ _PreN3322Nonnull src,
+	size_t len
+) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
 
-__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1) __NO_ALLOC__
-__NOTHROW__ extern
-void *memset(void *_Nonnull dst, int value, size_t len);
+__NULL_IS_UB__(1) __MUST_USE__ __NOTHROW__ extern
+char *strdup(const char *_Nonnull str) __UB_IF__(str == __NULL__);
 
-__NULL_IS_UB__(1) __MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
-char *strdup(const char *_Nonnull str);
+__PRE_N3322_NULL_IS_UB__(1) __MUST_USE__ __NOTHROW__ extern
+/* clang-format off */
+char *strndup(
+    const char *_PreN3322Nonnull str,
+    size_t len
+) __UB_IF__(len > 0 && str == __NULL__);
+/* clang-format on */
+
+#include <alloca.h>
+
+#if __CLANG_LIKE__
+#define strdupa(str) (__extension__ ({ \
+	const char *const __src__ = (str); \
+	strcpy(alloca(strlen(__src__) + 1), __src__); \
+}))
+#else
+/*
+ * This evaluates `str` twice, which could cause issues for effectful
+ * expressions.  Unfortunately, it's also the only way to implement this without
+ * GNU statement expressions.
+ */
+#define strdupa(str) (strcpy(alloca(strlen(src) + 1), src))
+#endif /* strdupa */
+
+/*
+ * # Description
+ * TODO
+ *
+ * # Standards
+ * - GNU
+ *
+ * # Undefined Behaviour
+ * TODO
+ *
+ * # Errors
+ * None.
+ *
+ * # Notes
+ * This is non-portable, and relies on the hard-to-detect GNU statement
+ * expression extension.  This macro does not seem possible to implement without
+ * GNU statement expressions.
+ */
+#if __CLANG_LIKE__
+#define strndupa(str, len) (__extension__ ({ \
+	const char *const __src__ = (str); \
+	const size_t __len__ = (len); \
+	char *const __dst__ = alloca(__len__ + 1); \
+	__dst__[__len__] = 0; \
+	strncpy(__dst__, __src__, __len__); \
+}))
+#endif /* strndupa */
 
 /*
  * # Description
@@ -50,19 +126,23 @@ char *strdup(const char *_Nonnull str);
  * convert a naïve byte-by-byte `strlen` implementation into vectorised
  * instructions.
  */
-__NULL_IS_UB__(1) __MUST_USE__ __NO_ALLOC__ __PURE__ __NOTHROW__ extern
-size_t strlen(const char *_Nonnull str);
+__NULL_IS_UB__(1) __MUST_USE__ __PURE__ __NOTHROW__ extern
+size_t strlen(const char *_Nonnull str) __UB_IF__(str == __NULL__);
 
-__MUST_USE__ __NO_ALLOC__ __PURE__ __NOTHROW__ extern
-int strcmp(const char *_Nonnull first, const char *_Nonnull second);
-
-__PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __NO_ALLOC__ __PURE__
-__NOTHROW__ extern
-int strncmp(
+__MUST_USE__ __PURE__ __NOTHROW__ extern
+/* clang-format off */
+int strcmp(
 	const char *_Nonnull first,
-	const char *_Nonnull second,
+	const char *_Nonnull second
+) __UB_IF__(first == __NULL__ || second == __NULL__);
+/* clang-format on */
+
+__PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __PURE__ __NOTHROW__ extern
+int strncmp(
+	const char *_PreN3322Nonnull first,
+	const char *_PreN3322Nonnull second,
 	size_t len
-);
+) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__));
 
 #if __has_warning("-Wincompatible-library-redeclaration") &&                   \
 	__has_builtin(strerror)
@@ -71,11 +151,11 @@ int strncmp(
 #endif
 
 /* "The array pointed to shall not be modified by the program." */
-__RETURNS_NONNULL__ __MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *strerror(int errnum);
-__RETURNS_NONNULL__ __MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *strerror_l(int errnum, locale_t locale);
-__RETURNS_NONNULL__ __MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
 const char *__strerror_l(int errnum, locale_t locale);
 
 #if __has_warning("-Wincompatible-library-redeclaration") &&                   \
@@ -83,9 +163,9 @@ const char *__strerror_l(int errnum, locale_t locale);
 #pragma GCC diagnostic pop
 #endif
 
-__MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 const char *strerrorname_np(int errnum);
-__MUST_USE__ __MAY_ALLOC__ __NOTHROW__ extern
+__MUST_USE__ __NOTHROW__ extern
 const char *strerrordesc_np(int errnum);
 
 __EXT_CXX_END__
