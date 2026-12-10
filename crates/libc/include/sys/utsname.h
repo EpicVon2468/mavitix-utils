@@ -18,7 +18,25 @@ struct utsname {
 	char domainname[_SYS_NMLN];
 };
 
-__NULL_IS_UB__(1) __MUST_USE__ __NOTHROW__ extern
-int uname(struct utsname *_Nonnull name);
+/*
+ * # Description
+ * TODO
+ *
+ * # Standards
+ * - IEEE Std 1003.1 [POSIX.1]
+ *
+ * # Undefined Behaviour
+ * None.
+ *
+ * # Errors
+ * - `EFAULT` if `dst` is invalid.
+ *
+ * # Notes
+ * The `domainname` field is a GNU extension.
+ * The size of each field is not defined by spec, and `_SYS_NMLN` is not
+ * guaranteed to be the name of the define (if any) used for the field sizes.
+ */
+__MUST_USE__ __NOTHROW__ extern
+int uname(struct utsname *_Nonnull dst);
 
 __EXT_CXX_END__
