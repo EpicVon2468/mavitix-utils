@@ -81,22 +81,18 @@ __EXT_CXX_BEGIN__
 #include <internal/__ssize_t.h>
 
 __MUST_USE__ __WR__(2, 3) __NOTHROW__ extern
-/* clang-format off */
 ssize_t read(
-	int fd,
-	const void *_Nonnull buf,
-	size_t len
-) __ERR_IF__("EFAULT", buf == __NULL__) __ERR_IF__("EBADF", fd == -1);
-/* clang-format on */
+	int fd,				/* fd: i32 */
+	void *_Nonnull dst, /* dst: *mut u8 */
+	size_t len			/* len: usize */
+) __ERR_IF__("EFAULT", dst == __NULL__) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __RD__(2, 3) __NOTHROW__ extern
-/* clang-format off */
 ssize_t write(
-	int fd,
-	const void *_Nonnull buf,
-	size_t len
-) __ERR_IF__("EFAULT", buf == __NULL__) __ERR_IF__("EBADF", fd == -1);
-/* clang-format on */
+	int fd,					  /* fd: i32 */
+	const void *_Nonnull src, /* buf: *const u8 */
+	size_t len				  /* len: usize */
+) __ERR_IF__("EFAULT", src == __NULL__) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
 int close(int fd);
@@ -116,54 +112,48 @@ __NOTHROW__ extern
 char *getwd(char *buf);
 
 __MUST_USE__ __NOTHROW__ extern
-int isatty(int fd);
+int isatty(int fd) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
-char *ttyname(int fd);
+char *ttyname(int fd) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
-/* clang-format off */
 int symlink(
-	const char *_Nonnull target,
-	const char *_Nonnull linkpath
+	const char *_Nonnull target,  /* target: *const c_char */
+	const char *_Nonnull linkpath /* linkpath: *const c_char */
 ) __ERR_IF__("EFAULT", target == __NULL__ || linkpath == __NULL__);
-/* clang-format on */
 
 __MUST_USE__ __RD__(1) __RD__(3) __NOTHROW__ extern
 int symlinkat(
-	const char *_Nonnull target,
-	int newdirfd,
-	const char *_Nonnull linkpath
+	const char *_Nonnull target,  /* target: *const c_char */
+	int newdirfd,				  /* newdirfd: i32 */
+	const char *_Nonnull linkpath /* linkpath: *const c_char */
 ) __ERR_IF__("EFAULT", target == __NULL__ || linkpath == __NULL__);
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
-/* clang-format off */
 int link(
-	const char *_Nonnull oldpath,
-	const char *_Nonnull newpath
+	const char *_Nonnull oldpath, /* oldpath: *const c_char */
+	const char *_Nonnull newpath  /* newpath: *const c_char */
 ) __ERR_IF__("EFAULT", oldpath == __NULL__ || newpath == __NULL__);
-/* clang-format on */
 
 __MUST_USE__ __RD__(2) __RD__(4) __NOTHROW__ extern
 int linkat(
-	int oldfd,
-	const char *_Nonnull oldpath,
-	int newfd,
-	const char *_Nonnull newpath,
-	int flags
+	int oldfd,					  /* oldfd: i32 */
+	const char *_Nonnull oldpath, /* oldpath: *const c_char */
+	int newfd,					  /* newfd: i32 */
+	const char *_Nonnull newpath, /* newpath: *const c_char */
+	int flags					  /* flags: i32 */
 ) __ERR_IF__("EFAULT", oldpath == __NULL__ || newpath == __NULL__);
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
 int unlink(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
 
 __MUST_USE__ __RD__(2) __NOTHROW__ extern
-/* clang-format off */
 int unlinkat(
-	int fd,
-	const char *_Nonnull path,
-	int flags
+	int fd,					   /* fd: i32 */
+	const char *_Nonnull path, /* path: *const c_char */
+	int flags				   /* flags: i32 */
 ) __ERR_IF__("EFAULT", path == __NULL__) __ERR_IF__("EBADF", fd == -1);
-/* clang-format on */
 
 __MUST_USE__ __NOTHROW__ extern
 uid_t getuid(void);
@@ -176,12 +166,10 @@ __MUST_USE__ __NOTHROW__ extern
 gid_t getegid(void);
 
 __MUST_USE__ __RD__(1) __NOINLINE__ __NOTHROW__ extern
-/* clang-format off */
 long int pathconf(
-	const char *_Nonnull path,
-	int name
+	const char *_Nonnull path, /* path: *const c_char */
+	int name				   /* name: i32 */
 ) __ERR_IF__("EINVAL", path == __NULL__);
-/* clang-format on */
 
 __MUST_USE__ __NOINLINE__ __NOTHROW__ extern
 long int fpathconf(int fd, int name) __ERR_IF__("EBADF", fd == -1);
@@ -197,12 +185,10 @@ __MUST_USE__ __NOTHROW__ extern
 int fdatasync(int fd) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
-/* clang-format off */
 int truncate(
-	const char *_Nonnull path,
-	off_t len
+	const char *_Nonnull path, /* path: *const c_char */
+	off_t len				   /* len: i64 */
 ) __ERR_IF__("EFAULT", path == __NULL__);
-/* clang-format on */
 
 __MUST_USE__ __NOTHROW__ extern
 int ftruncate(int fd, off_t len) __ERR_IF__("EBADF", fd == -1);

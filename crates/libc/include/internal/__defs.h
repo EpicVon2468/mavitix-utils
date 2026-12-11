@@ -45,12 +45,6 @@
 #define __CLANG_LIKE__ 0
 #endif /* __CLANG_LIKE__ */
 
-#if defined(_FORTIFY_SOURCE) || defined(__MAVITIX_VERBOSE_UB_CHECKS)
-#define __MAVITIX_FORTIFY__ 1
-#else
-#define __MAVITIX_FORTIFY__ 0
-#endif /* __MAVITIX_FORTIFY__ */
-
 #if __has_warning("-Wunknown-pragmas")
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
@@ -61,13 +55,13 @@
 #pragma GCC diagnostic ignored "-Wgcc-compat"
 #endif
 #if __has_warning("-Walloc-size")
-#if __MAVITIX_FORTIFY__
+#if defined(_FORTIFY_SOURCE)
 #pragma GCC diagnostic error "-Walloc-size"
 #else
 #pragma GCC diagnostic warning "-Walloc-size"
 #endif
 #endif
-#if __has_warning("-Wnonnull") && __MAVITIX_FORTIFY__
+#if __has_warning("-Wnonnull") && defined(_FORTIFY_SOURCE)
 #pragma GCC diagnostic error "-Wnonnull"
 #endif
 
@@ -202,7 +196,7 @@
 #endif /* __NULL_IS_UB__ */
 
 #if __has_attribute(diagnose_if)
-#if __MAVITIX_FORTIFY__
+#if defined(_FORTIFY_SOURCE) || defined(__MAVITIX_VERBOSE_UB_CHECKS)
 #define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", "error")))
 #else
 #define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", "warning")))
@@ -212,7 +206,7 @@
 #endif /* __UB_IF__ */
 
 #if __has_attribute(diagnose_if)
-#if __MAVITIX_FORTIFY__
+#if defined(_FORTIFY_SOURCE)
 #define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", "error")))
 #else
 #define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", "warning")))
