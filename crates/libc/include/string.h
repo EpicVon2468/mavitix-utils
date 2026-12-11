@@ -56,8 +56,8 @@ char *strdup(const char *_Nonnull str) __UB_IF__(str == __NULL__);
 __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__ __RD__(1, 2) __NOTHROW__ extern
 /* clang-format off */
 char *strndup(
-    const char *_PreN3322Nonnull str,
-    size_t len
+	const char *_PreN3322Nonnull str,
+	size_t len
 ) __UB_IF__(len > 0 && str == __NULL__);
 /* clang-format on */
 

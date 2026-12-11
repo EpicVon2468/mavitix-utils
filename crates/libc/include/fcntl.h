@@ -105,21 +105,60 @@ struct flock {
 };
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
-int creat(const char *_Nonnull path, mode_t mode);
-__MUST_USE__ __RD__(1) __NOTHROW__ extern
-int creat64(const char *_Nonnull path, mode_t mode);
+/* clang-format off */
+int creat(
+	const char *_Nonnull path,
+	mode_t mode
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
-int open(const char *_Nonnull path, int flags, ...);
+/* clang-format off */
+int creat64(
+	const char *_Nonnull path,
+	mode_t mode
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
+
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
-int open64(const char *_Nonnull path, int flags, ...);
+/* clang-format off */
+int open(
+	const char *_Nonnull path,
+	int flags,
+	...
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
+
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
+/* clang-format off */
+int open64(
+	const char *_Nonnull path,
+	int flags,
+	...
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
 
 __MUST_USE__ __RD__(2) __NOTHROW__ extern
-int openat(int fd, const char *_Nonnull path, int flags, ...);
+/* clang-format off */
+int openat(
+	int fd,
+	const char *_Nonnull path,
+	int flags,
+	...
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
+
 __MUST_USE__ __RD__(2) __NOTHROW__ extern
-int openat64(int fd, const char *_Nonnull path, int flags, ...);
+/* clang-format off */
+int openat64(
+	int fd,
+	const char *_Nonnull path,
+	int flags,
+	...
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
 
 __MUST_USE__ __NOTHROW__ extern
-int fcntl(int fd, int op, ...);
+int fcntl(int fd, int op, ...) __ERR_IF__("EBADF", fd == -1);
 __MUST_USE__ __NOTHROW__ extern
-int fcntl64(int fd, int op, ...);
+int fcntl64(int fd, int op, ...) __ERR_IF__("EBADF", fd == -1);
