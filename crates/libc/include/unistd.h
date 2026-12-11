@@ -80,17 +80,29 @@ __EXT_CXX_BEGIN__
 #include <internal/__size_t.h>
 #include <internal/__ssize_t.h>
 
-__MUST_USE__ __NOTHROW__ extern
-ssize_t read(int fd, const void *buf, size_t len);
+__MUST_USE__ __WR__(2, 3) __NOTHROW__ extern
+/* clang-format off */
+ssize_t read(
+    int fd,
+    const void *_Nonnull buf,
+    size_t len
+) __ERR_IF__("EFAULT", buf == __NULL__) __ERR_IF__("EBADF", fd == -1);
+/* clang-format on */
 
-__MUST_USE__ __NOTHROW__ extern
-ssize_t write(int fd, const void *buf, size_t len);
+__MUST_USE__ __RD__(2, 3) __NOTHROW__ extern
+/* clang-format off */
+ssize_t write(
+    int fd,
+    const void *_Nonnull buf,
+    size_t len
+) __ERR_IF__("EFAULT", buf == __NULL__) __ERR_IF__("EBADF", fd == -1);
+/* clang-format on */
 
 __MUST_USE__ __NOTHROW__ extern
 int close(int fd);
 
 __MUST_USE__ __NOTHROW__ extern
-int rmdir(const char *_Nonnull path);
+int rmdir(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
 
 __NORETURN__ extern
 void _exit(int status);
@@ -99,11 +111,9 @@ __MUST_USE__ __NOTHROW__ extern
 char *getcwd(char *buf, size_t size);
 
 __UNAVAILABLE__("Use of `getwd` is strictly prohibited")
-__DEPRECATED__("Use of `getwd` is highly discouraged") __CONST__ __INLINE__
-__NOTHROW__ static
-char *getwd(char *const) {
-	return __nullptr__;
-}
+__DEPRECATED__("Use of `getwd` is highly discouraged") __CONST__
+__NOTHROW__ extern
+char *getwd(char *buf);
 
 __MUST_USE__ __NOTHROW__ extern
 int isatty(int fd);
@@ -111,26 +121,49 @@ int isatty(int fd);
 __MUST_USE__ __NOTHROW__ extern
 char *ttyname(int fd);
 
-__MUST_USE__ __NOTHROW__ extern
-int symlink(const char *target, const char *linkpath);
-__MUST_USE__ __NOTHROW__ extern
-int symlinkat(const char *target, int newdirfd, const char *linkpath);
+__MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
+/* clang-format off */
+int symlink(
+    const char *_Nonnull target,
+    const char *_Nonnull linkpath
+) __ERR_IF__("EFAULT", target == __NULL__ || linkpath == __NULL__);
+/* clang-format on */
 
-__MUST_USE__ __NOTHROW__ extern
-int link(const char *oldpath, const char *newpath);
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(1) __RD__(3) __NOTHROW__ extern
+int symlinkat(
+	const char *_Nonnull target,
+	int newdirfd,
+	const char *_Nonnull linkpath
+) __ERR_IF__("EFAULT", target == __NULL__ || linkpath == __NULL__);
+
+__MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
+/* clang-format off */
+int link(
+    const char *_Nonnull oldpath,
+    const char *_Nonnull newpath
+) __ERR_IF__("EFAULT", oldpath == __NULL__ || newpath == __NULL__);
+/* clang-format on */
+
+__MUST_USE__ __RD__(2) __RD__(4) __NOTHROW__ extern
 int linkat(
 	int oldfd,
-	const char *oldpath,
+	const char *_Nonnull oldpath,
 	int newfd,
-	const char *newpath,
+	const char *_Nonnull newpath,
 	int flags
-);
+) __ERR_IF__("EFAULT", oldpath == __NULL__ || newpath == __NULL__);
 
-__MUST_USE__ __NOTHROW__ extern
-int unlink(const char *path);
-__MUST_USE__ __NOTHROW__ extern
-int unlinkat(int fd, const char *path, int flags);
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
+int unlink(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
+
+__MUST_USE__ __RD__(2) __NOTHROW__ extern
+/* clang-format off */
+int unlinkat(
+    int fd,
+    const char *_Nonnull path,
+    int flags
+) __ERR_IF__("EFAULT", path == __NULL__) __ERR_IF__("EBADF", fd == -1);
+/* clang-format on */
 
 __MUST_USE__ __NOTHROW__ extern
 uid_t getuid(void);
@@ -142,26 +175,37 @@ gid_t getgid(void);
 __MUST_USE__ __NOTHROW__ extern
 gid_t getegid(void);
 
+__MUST_USE__ __RD__(1) __NOINLINE__ __NOTHROW__ extern
+/* clang-format off */
+long int pathconf(
+    const char *_Nonnull path,
+    int name
+) __ERR_IF__("EINVAL", path == __NULL__);
+/* clang-format on */
+
 __MUST_USE__ __NOINLINE__ __NOTHROW__ extern
-long int pathconf(const char *_Nonnull path, int name);
-__MUST_USE__ __NOINLINE__ __NOTHROW__ extern
-long int fpathconf(int fd, int name);
+long int fpathconf(int fd, int name) __ERR_IF__("EBADF", fd == -1);
 
 __NOTHROW__ extern
 void sync(void);
 __MUST_USE__ __NOTHROW__ extern
-int syncfs(int fd);
+int syncfs(int fd) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
-int fsync(int fd);
+int fsync(int fd) __ERR_IF__("EBADF", fd == -1);
 __MUST_USE__ __NOTHROW__ extern
-int fdatasync(int fd);
+int fdatasync(int fd) __ERR_IF__("EBADF", fd == -1);
+
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
+/* clang-format off */
+int truncate(
+    const char *_Nonnull path,
+    off_t len
+) __ERR_IF__("EFAULT", path == __NULL__);
+/* clang-format on */
 
 __MUST_USE__ __NOTHROW__ extern
-int truncate(const char *_Nonnull path, off_t len);
-
-__MUST_USE__ __NOTHROW__ extern
-int ftruncate(int fd, off_t len);
+int ftruncate(int fd, off_t len) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOUBSAN__ __NOTHROW__ extern
 long int syscall(long int number, ...);

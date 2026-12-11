@@ -3,6 +3,7 @@
 
 #if !defined(__is_identifier)
 #define __is_identifier(x) 0
+#define __TMP_IS_IDENT__
 #endif
 
 #define __MAVITIX_LIBC__ 1
@@ -47,3 +48,7 @@ typedef double _Float32x;
 typedef long double _Float64x;
 #endif /* _Float64x */
 /* Spec says _Float128x is optional */
+
+#ifdef __TMP_IS_IDENT__
+#undef __is_identifier
+#endif

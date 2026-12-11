@@ -8,21 +8,23 @@ __EXT_CXX_BEGIN__
 #include <internal/__locale_t.h>
 #include <internal/__size_t.h>
 
-__PRE_N3322_RETURNS_NONNULL__ __NOTHROW__ extern
+__PRE_N3322_RET_NONNULL__ __RD__(2, 3) __WR__(1, 3) __NOTHROW__ extern
 void *memcpy(
 	void *__restrict__ _PreN3322Nonnull dst,
 	const void *__restrict__ _PreN3322Nonnull src,
 	size_t len
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
 
-__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __NOTHROW__ extern
+__PRE_N3322_RET_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __RD_WR__(1)
+__RD_WR__(2) __NOTHROW__ extern
 void *memmove(
 	void *_PreN3322Nonnull dst,
 	const void *_PreN3322Nonnull src,
 	size_t len
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
 
-__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1) __NOTHROW__ extern
+__PRE_N3322_RET_NONNULL__ __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3)
+__NOTHROW__ extern
 /* clang-format off */
 void *memset(
 	void *_PreN3322Nonnull dst,
@@ -31,7 +33,8 @@ void *memset(
 ) __UB_IF__(len > 0 && dst == __NULL__);
 /* clang-format on */
 
-__RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __NOTHROW__ extern
+__RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1) __WR__(2)
+__NOTHROW__ extern
 /* clang-format off */
 char *strcpy(
 	char *__restrict__ _Nonnull dst,
@@ -39,18 +42,18 @@ char *strcpy(
 ) __UB_IF__(dst == __NULL__ || src == __NULL__);
 /* clang-format on */
 
-__PRE_N3322_RETURNS_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__
-__NOTHROW__ extern
+__PRE_N3322_RET_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__
+__RD__(2, 3) __WR__(1, 3) __NOTHROW__ extern
 char *strncpy(
 	char *__restrict__ _PreN3322Nonnull dst,
 	const char *__restrict__ _PreN3322Nonnull src,
 	size_t len
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
 
-__NULL_IS_UB__(1) __MUST_USE__ __NOTHROW__ extern
+__NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __NOTHROW__ extern
 char *strdup(const char *_Nonnull str) __UB_IF__(str == __NULL__);
 
-__PRE_N3322_NULL_IS_UB__(1) __MUST_USE__ __NOTHROW__ extern
+__PRE_N3322_NULL_IS_UB__(1) __MUST_USE__ __RD__(1, 2) __NOTHROW__ extern
 /* clang-format off */
 char *strndup(
     const char *_PreN3322Nonnull str,
@@ -126,10 +129,10 @@ char *strndup(
  * convert a naïve byte-by-byte `strlen` implementation into vectorised
  * instructions.
  */
-__NULL_IS_UB__(1) __MUST_USE__ __PURE__ __NOTHROW__ extern
+__NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __PURE__ __NOTHROW__ extern
 size_t strlen(const char *_Nonnull str) __UB_IF__(str == __NULL__);
 
-__MUST_USE__ __PURE__ __NOTHROW__ extern
+__NULL_IS_UB__(1, 2) __RD__(1) __RD__(2) __PURE__ __NOTHROW__ extern
 /* clang-format off */
 int strcmp(
 	const char *_Nonnull first,
@@ -137,7 +140,8 @@ int strcmp(
 ) __UB_IF__(first == __NULL__ || second == __NULL__);
 /* clang-format on */
 
-__PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __PURE__ __NOTHROW__ extern
+__PRE_N3322_NULL_IS_UB__(1, 2) __RD__(1) __RD__(2) __MUST_USE__ __PURE__
+__NOTHROW__ extern
 int strncmp(
 	const char *_PreN3322Nonnull first,
 	const char *_PreN3322Nonnull second,

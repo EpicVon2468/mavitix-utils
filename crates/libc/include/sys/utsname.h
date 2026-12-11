@@ -36,7 +36,7 @@ struct utsname {
  * The size of each field is not defined by spec, and `_SYS_NMLN` is not
  * guaranteed to be the name of the define (if any) used for the field sizes.
  */
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __WR__(1) __NOTHROW__ extern
 int uname(struct utsname *_Nonnull dst);
 
 __EXT_CXX_END__

@@ -190,10 +190,10 @@
  * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
  */
 #ifdef __MAVITIX_USE_N3322
-#define __PRE_N3322_RETURNS_NONNULL__
+#define __PRE_N3322_RET_NONNULL__
 #else
-#define __PRE_N3322_RETURNS_NONNULL__ __RETURNS_NONNULL__
-#endif /* __PRE_N3322_RETURNS_NONNULL__ */
+#define __PRE_N3322_RET_NONNULL__ __RETURNS_NONNULL__
+#endif /* __PRE_N3322_RET_NONNULL__ */
 
 #if __has_attribute(nonnull)
 #define __NULL_IS_UB__(...) __attribute__((nonnull(__VA_ARGS__)))
@@ -210,6 +210,16 @@
 #else
 #define __UB_IF__(expr)
 #endif /* __UB_IF__ */
+
+#if __has_attribute(diagnose_if)
+#if __MAVITIX_FORTIFY__
+#define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", "error")))
+#else
+#define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", "warning")))
+#endif
+#else
+#define __ERR_IF__(errnum, expr)
+#endif /* __ERR_IF__ */
 
 /*
  * Future-proofing.
@@ -232,6 +242,24 @@
 #else
 #define __MUST_USE__
 #endif /* __MUST_USE__ */
+
+#if __has_attribute(access)
+#define __RD__(...) __attribute__((access(read_only, __VA_ARGS__)))
+#define __WR__(...) __attribute__((access(write_only, __VA_ARGS__)))
+#define __RD_WR__(...) __attribute__((access(read_write, __VA_ARGS__)))
+#elif __has_attribute(__access__)
+#define __RD__(...) __attribute__((__access__(read_only, __VA_ARGS__)))
+#define __WR__(...) __attribute__((__access__(write_only, __VA_ARGS__)))
+#define __RD_WR__(...) __attribute__((__access__(read_write, __VA_ARGS__)))
+#elif __C23__ && __has_c_attribute(gnu::access)
+#define __RD__(...) [[gnu::access(read_only, __VA_ARGS__)]]
+#define __WR__(...) [[gnu::access(write_only, __VA_ARGS__)]]
+#define __RD_WR__(...) [[gnu::access(read_write, __VA_ARGS__)]]
+#else
+#define __RD__(...)
+#define __WR__(...)
+#define __RD_WR__(...)
+#endif /* __RD_ONLY__ & __WR_ONLY__ & __RD_WR__ */
 
 #if __has_attribute(alloc_align)
 #define __ALLOC_ALIGN__(idx) __attribute__((alloc_align(idx)))

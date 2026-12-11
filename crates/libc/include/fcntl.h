@@ -104,19 +104,19 @@ struct flock {
 	off_t l_pid;
 };
 
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
 int creat(const char *_Nonnull path, mode_t mode);
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
 int creat64(const char *_Nonnull path, mode_t mode);
 
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
 int open(const char *_Nonnull path, int flags, ...);
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
 int open64(const char *_Nonnull path, int flags, ...);
 
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(2) __NOTHROW__ extern
 int openat(int fd, const char *_Nonnull path, int flags, ...);
-__MUST_USE__ __NOTHROW__ extern
+__MUST_USE__ __RD__(2) __NOTHROW__ extern
 int openat64(int fd, const char *_Nonnull path, int flags, ...);
 
 __MUST_USE__ __NOTHROW__ extern

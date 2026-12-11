@@ -76,11 +76,15 @@ SpaceBeforeSquareBrackets: false
 SpaceInEmptyBraces: Never
 AttributeMacros: [
     __RETURNS_NONNULL__,
-    __PRE_N3322_RETURNS_NONNULL__,
+    __PRE_N3322_RET_NONNULL__,
     __NULL_IS_UB__,
     __PRE_N3322_NULL_IS_UB__,
     __UB_IF__,
+    __ERR_IF__,
     __MUST_USE__,
+    __RD__,
+    __WR__,
+    __RD_WR__,
     __ALLOC_ALIGN__,
     __ALLOC_SIZE__,
     __ALLOCATOR__,
