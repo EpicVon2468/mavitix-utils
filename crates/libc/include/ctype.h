@@ -12,17 +12,19 @@ __EXT_CXX_BEGIN__
 /*
  * Locale in `ctype.h` by libc:
  *
- * ----------------------------
- * | mavitix-libc   | ignored |
- * | gnu-libc       | used    |
- * | musl-libc      | ignored |
- * | bionic-libc    | ignored |
- * | llvm-libc      | ignored |
- * | managarm-libc  | used    |
- * | redox-libc     | ignored |
- * | mingw-w64-libc | used    |
- * | ucrt-libc      | used    |
- * ----------------------------
+ * -------------------------------
+ * | mavitix-libc      | ignored |
+ * | gnu-libc          | used    |
+ * | musl-libc         | ignored |
+ * | bionic-libc       | ignored |
+ * | llvm-libc         | ignored |
+ * | managarm-libc     | used    |
+ * | redox-libc        | ignored |
+ * | cosmopolitan-libc | ignored |
+ * | apple-libc        | used    |
+ * | mingw-w64-libc    | used    |
+ * | ucrt-libc         | used    |
+ * -------------------------------
  */
 
 /*

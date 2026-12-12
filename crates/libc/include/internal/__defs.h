@@ -113,10 +113,10 @@
 
 #if __has_keyword(__nullptr__)
 #define __nullptr__ __nullptr__
-#elif __C23__
-#define __nullptr__ nullptr
 #elif __has_keyword(__nullptr)
 #define __nullptr__ __nullptr
+#elif __C23__
+#define __nullptr__ nullptr
 #endif /* __nullptr__ */
 
 #ifdef __nullptr__
@@ -127,10 +127,10 @@
 
 #if __has_keyword(__typeof__)
 #define __typeof__(x) __typeof__(x)
-#elif __C23__
-#define __typeof__(x) typeof(x)
 #elif __has_keyword(__typeof)
 #define __typeof__(x) __typeof(x)
+#elif __C23__
+#define __typeof__(x) typeof(x)
 #endif /* __typeof__ */
 
 #if __C23__
@@ -169,12 +169,10 @@
 #define __auto_type __auto_type
 #endif /* __auto_type */
 
-#if __has_attribute(returns_nonnull)
-#define __RETURNS_NONNULL__ __attribute__((returns_nonnull))
-#elif __has_attribute(__returns_nonnull__)
+#if __has_attribute(__returns_nonnull__)
 #define __RETURNS_NONNULL__ __attribute__((__returns_nonnull__))
-#elif __C23__ && __has_c_attribute(gnu::returns_nonnull)
-#define __RETURNS_NONNULL__ [[gnu::returns_nonnull]]
+#elif __C23__ && __has_c_attribute(__gnu__::__returns_nonnull__)
+#define __RETURNS_NONNULL__ [[__gnu__::__returns_nonnull__]]
 #else
 #define __RETURNS_NONNULL__
 #endif /* __RETURNS_NONNULL__ */
@@ -189,8 +187,8 @@
 #define __PRE_N3322_RET_NONNULL__ __RETURNS_NONNULL__
 #endif /* __PRE_N3322_RET_NONNULL__ */
 
-#if __has_attribute(nonnull)
-#define __NULL_IS_UB__(...) __attribute__((nonnull(__VA_ARGS__)))
+#if __has_attribute(__nonnull__)
+#define __NULL_IS_UB__(...) __attribute__((__nonnull__(__VA_ARGS__)))
 #else
 #define __NULL_IS_UB__(...)
 #endif /* __NULL_IS_UB__ */
@@ -199,25 +197,25 @@
 #define __UB_IF_LVL__ "error"
 #else
 #define __UB_IF_LVL__ "warning"
-#endif
+#endif /* __UB_IF_LVL__ */
 #if defined(_FORTIFY_SOURCE)
 #define __IMP_IF_LVL__ "error"
 #define __ERR_IF_LVL__ "error"
 #else
 #define __IMP_IF_LVL__ "warning"
 #define __ERR_IF_LVL__ "warning"
-#endif
+#endif /* __IMP_IF_LVL__ & __ERR_IF_LVL__ */
 #if defined(_FORTIFY_SOURCE) && _FORTIFY_SOURCE + 0 >= 3
 #define __RDT_IF_LVL__ "error"
 #else
 #define __RDT_IF_LVL__ "warning"
-#endif
+#endif /* __RDT_IF_LVL__ */
 
-#if __has_attribute(diagnose_if)
-#define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", __UB_IF_LVL__)))
-#define __IMP_IF__(expr) __attribute__((diagnose_if(expr, "implementation-defined behaviour precondition met: `" #expr "`", __IMP_IF_LVL__)))
-#define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", __ERR_IF_LVL__)))
-#define __RDT_IF__(expr) __attribute__((diagnose_if(expr, "redundant call precondition met: `" #expr "`", __RDT_IF_LVL__)))
+#if __has_attribute(__diagnose_if__)
+#define __UB_IF__(expr) __attribute__((__diagnose_if__(expr, "undefined behaviour precondition met: `" #expr "`", __UB_IF_LVL__)))
+#define __IMP_IF__(expr) __attribute__((__diagnose_if__(expr, "implementation-defined behaviour precondition met: `" #expr "`", __IMP_IF_LVL__)))
+#define __ERR_IF__(errnum, expr) __attribute__((__diagnose_if__(expr, "errno `" errnum "` precondition met: `" #expr "`", __ERR_IF_LVL__)))
+#define __RDT_IF__(expr) __attribute__((__diagnose_if__(expr, "redundant call precondition met: `" #expr "`", __RDT_IF_LVL__)))
 #else
 #define __UB_IF__(expr)
 #define __IMP_IF__(expr)
@@ -235,30 +233,24 @@
 #define __PRE_N3322_NULL_IS_UB__ __NULL_IS_UB__
 #endif /* __PRE_N3322_NULL_IS_UB__ */
 
-#if __has_attribute(warn_unused_result)
-#define __MUST_USE__ __attribute__((warn_unused_result))
-#elif __has_attribute(__warn_unused_result__)
+#if __has_attribute(__warn_unused_result__)
 #define __MUST_USE__ __attribute__((__warn_unused_result__))
-#elif __C23__ && __has_c_attribute(gnu::warn_unused_result)
-#define __MUST_USE__ [[gnu::warn_unused_result]]
-#elif __C23__ && __has_c_attribute(nodiscard)
-#define __MUST_USE__ [[nodiscard]]
+#elif __C23__ && __has_c_attribute(__gnu__::__warn_unused_result__)
+#define __MUST_USE__ [[__gnu__::__warn_unused_result__]]
+#elif __C23__ && __has_c_attribute(__nodiscard__)
+#define __MUST_USE__ [[__nodiscard__]]
 #else
 #define __MUST_USE__
 #endif /* __MUST_USE__ */
 
-#if __has_attribute(access)
-#define __RD__(...) __attribute__((access(read_only, __VA_ARGS__)))
-#define __WR__(...) __attribute__((access(write_only, __VA_ARGS__)))
-#define __RD_WR__(...) __attribute__((access(read_write, __VA_ARGS__)))
-#elif __has_attribute(__access__)
-#define __RD__(...) __attribute__((__access__(read_only, __VA_ARGS__)))
-#define __WR__(...) __attribute__((__access__(write_only, __VA_ARGS__)))
-#define __RD_WR__(...) __attribute__((__access__(read_write, __VA_ARGS__)))
-#elif __C23__ && __has_c_attribute(gnu::access)
-#define __RD__(...) [[gnu::access(read_only, __VA_ARGS__)]]
-#define __WR__(...) [[gnu::access(write_only, __VA_ARGS__)]]
-#define __RD_WR__(...) [[gnu::access(read_write, __VA_ARGS__)]]
+#if __has_attribute(__access__)
+#define __RD__(...) __attribute__((__access__(__read_only__, __VA_ARGS__)))
+#define __WR__(...) __attribute__((__access__(__write_only__, __VA_ARGS__)))
+#define __RD_WR__(...) __attribute__((__access__(__read_write__, __VA_ARGS__)))
+#elif __C23__ && __has_c_attribute(__gnu__::__access__)
+#define __RD__(...) [[__gnu__::__access__(__read_only__, __VA_ARGS__)]]
+#define __WR__(...) [[__gnu__::__access__(__write_only__, __VA_ARGS__)]]
+#define __RD_WR__(...) [[__gnu__::__access__(__read_write__, __VA_ARGS__)]]
 #else
 #define __RD__(...)
 #define __WR__(...)
@@ -266,218 +258,207 @@
 #endif /* __RD_ONLY__ & __WR_ONLY__ & __RD_WR__ */
 
 #if __has_attribute(alloc_align)
-#define __ALLOC_ALIGN__(idx) __attribute__((alloc_align(idx)))
-#elif __C23__ && __has_c_attribute(gnu::alloc_align)
-#define __ALLOC_ALIGN__(idx)
+#define __ALLOC_ALIGN__(idx) __attribute__((__alloc_align__(idx)))
+#elif __C23__ && __has_c_attribute(__gnu__::__alloc_align__)
+#define __ALLOC_ALIGN__(idx) [[__gnu__::__alloc_align__(idx)]]
 #else
 #define __ALLOC_ALIGN__(idx)
 #endif /* __ALLOC_ALIGN */
 
-#if __has_attribute(alloc_size)
-#define __ALLOC_SIZE__(...) __attribute__((alloc_size(__VA_ARGS__)))
-#elif __C23__ && __has_c_attribute(gnu::alloc_size)
-#define __ALLOC_SIZE__(...) [[gnu::alloc_size(__VA_ARGS__)]]
+#if __has_attribute(__alloc_size__)
+#define __ALLOC_SIZE__(...) __attribute__((__alloc_size__(__VA_ARGS__)))
+#elif __C23__ && __has_c_attribute(__gnu__::__alloc_size__)
+#define __ALLOC_SIZE__(...) [[__gnu__::__alloc_size__(__VA_ARGS__)]]
 #else
 #define __ALLOC_SIZE__(...)
 #endif /* __ALLOC_SIZE__ */
 
-#if __has_attribute(malloc)
-#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) __attribute__((malloc))
-#elif __C23__ && __has_c_attribute(gnu::malloc)
-#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) [[gnu::malloc]]
-#elif __has_declspec_attribute(restrict)
-#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) __declspec(restrict)
+#if __has_attribute(__malloc__)
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) __attribute__((__malloc__))
+#elif __C23__ && __has_c_attribute(__gnu__::__malloc__)
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) [[__gnu__::__malloc__]]
+#elif __has_declspec_attribute(__restrict__)
+#define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__) __declspec(__restrict__)
 #else
 #define __ALLOCATOR__(...) __ALLOC_SIZE__(__VA_ARGS__)
 #endif /* __ALLOCATOR__ */
 
-#if __has_attribute(callback)
-#define __CALLBACK__(...) __attribute__((callback(__VA_ARGS__)))
-#elif __C23__ && __has_c_attribute(clang::callback)
-#define __CALLBACK__(...) [[clang::callback(__VA_ARGS__)]]
+#if __has_attribute(__callback__)
+#define __CALLBACK__(...) __attribute__((__callback__(__VA_ARGS__)))
+#elif __C23__ && __has_c_attribute(_Clang::__callback__)
+#define __CALLBACK__(...) [[_Clang::__callback__(__VA_ARGS__)]]
 #else
 #define __CALLBACK__(...)
 #endif /* __CALLBACK__ */
 
-#if __has_attribute(unavailable)
-#if __has_extension(attribute_unavailable_with_message)
-#define __UNAVAILABLE__(x) __attribute__((unavailable(x)))
+#if __has_attribute(__unavailable__)
+#if __has_extension(__attribute_unavailable_with_message__)
+#define __UNAVAILABLE__(x) __attribute__((__unavailable__(x)))
 #else
-#define __UNAVAILABLE__(x) __attribute__((unavailable))
-#endif /* __attribute__((unavailable)) */
-#elif __C23__ && __has_c_attribute(clang::unavailable)
-#if __has_extension(attribute_unavailable_with_message)
-#define __UNAVAILABLE__(x) [[clang::unavailable(x)]]
+#define __UNAVAILABLE__(x) __attribute__((__unavailable__))
+#endif /* __attribute__((__unavailable__)) */
+#elif __C23__ && __has_c_attribute(_Clang::__unavailable__)
+#if __has_extension(__attribute_unavailable_with_message__)
+#define __UNAVAILABLE__(x) [[_Clang::__unavailable__(x)]]
 #else
-#define __UNAVAILABLE__(x) [[clang::unavailable]]
-#endif /* [[clang::unavailable]] */
+#define __UNAVAILABLE__(x) [[_Clang::__unavailable__]]
+#endif /* [[_Clang::__unavailable__]] */
 #else
 #define __UNAVAILABLE__(x)
 #endif /* __UNAVAILABLE__ */
 
-#if __has_attribute(deprecated)
-#if __has_extension(attribute_deprecated_with_message)
-#define __DEPRECATED__(x) __attribute__((deprecated(x)))
+#if __has_attribute(__deprecated__)
+#if __has_extension(__attribute_deprecated_with_message__)
+#define __DEPRECATED__(x) __attribute__((__deprecated__(x)))
 #else
-#define __DEPRECATED__(x) __attribute__((deprecated))
-#endif /* __attribute__((deprecated)) */
-#elif __C23__ && __has_c_attribute(gnu::deprecated)
-#if __has_extension(attribute_deprecated_with_message)
-#define __DEPRECATED__(x) [[gnu::deprecated(x)]]
+#define __DEPRECATED__(x) __attribute__((__deprecated__))
+#endif /* __attribute__((__deprecated__)) */
+#elif __C23__ && __has_c_attribute(__gnu__::__deprecated__)
+#if __has_extension(__attribute_deprecated_with_message__)
+#define __DEPRECATED__(x) [[__gnu__::__deprecated__(x)]]
 #else
-#define __DEPRECATED__(x) [[gnu::deprecated]]
-#endif /* [[gnu::deprecated]] */
-#elif __C23__ && __has_c_attribute(deprecated)
-#if __has_extension(attribute_deprecated_with_message)
-#define __DEPRECATED__(x) [[deprecated(x)]]
+#define __DEPRECATED__(x) [[__gnu__::__deprecated__]]
+#endif /* [[__gnu__::__deprecated__]] */
+#elif __C23__ && __has_c_attribute(__deprecated__)
+#if __has_extension(__attribute_deprecated_with_message__)
+#define __DEPRECATED__(x) [[__deprecated__(x)]]
 #else
-#define __DEPRECATED__(x) [[deprecated]]
-#endif /* [[deprecated]] */
-#elif __has_declspec_attribute(deprecated)
-#if __has_extension(attribute_deprecated_with_message)
-#define __DEPRECATED__(x) __declspec(deprecated(x))
+#define __DEPRECATED__(x) [[__deprecated__]]
+#endif /* [[__deprecated__]] */
+#elif __has_declspec_attribute(__deprecated__)
+#if __has_extension(__attribute_deprecated_with_message__)
+#define __DEPRECATED__(x) __declspec(__deprecated__(x))
 #else
-#define __DEPRECATED__(x) __declspec(deprecated)
-#endif /* __declspec(deprecated) */
+#define __DEPRECATED__(x) __declspec(__deprecated__)
+#endif /* __declspec(__deprecated__) */
 #else
 #define __DEPRECATED__(x)
 #endif /* __DEPRECATED__ */
 
-#if __has_attribute(nothrow)
-#define __NOTHROW__ __attribute__((nothrow))
-#elif __has_attribute(__nothrow__)
+#if __has_attribute(__nothrow__)
 #define __NOTHROW__ __attribute__((__nothrow__))
-#elif __C23__ && __has_c_attribute(gnu::nothrow)
-#define __NOTHROW__ [[gnu::nothrow]]
-#elif __has_declspec_attribute(nothrow)
-#define __NOTHROW__ __declspec(nothrow)
+#elif __C23__ && __has_c_attribute(__gnu__::__nothrow__)
+#define __NOTHROW__ [[__gnu__::__nothrow__]]
+#elif __has_declspec_attribute(__nothrow__)
+#define __NOTHROW__ __declspec(__nothrow__)
 #else
 #define __NOTHROW__
 #endif /* __NOTHROW__ */
 
-#if __has_attribute(used)
-#define __USED__ __attribute__((used))
-#elif __has_attribute(__used__)
+#if __has_attribute(__used__)
 #define __USED__ __attribute__((__used__))
-#elif __C23__ && __has_c_attribute(gnu::used)
-#define __USED__ [[gnu::used]]
+#elif __C23__ && __has_c_attribute(__gnu__::__used__)
+#define __USED__ [[__gnu__::__used__]]
 #else
 #define __USED__
 #endif /* __USED__ */
 
-#if __has_attribute(const)
-#define __CONST__ __attribute__((const))
-#elif __has_attribute(__const)
-#define __CONST__ __attribute__((__const))
-#elif __C23__ && __has_c_attribute(gnu::const)
-#define __CONST__ [[gnu::const]]
-#elif __C23__ && __has_c_attribute(gnu::__const)
-#define __CONST__ [[gnu::__const]]
-#else
+#if __has_attribute(__const__)
+#define __CONST__ __attribute__((__const__))
+#elif __C23__ && __has_c_attribute(__gnu__::__const__)
+#define __CONST__ [[__gnu__::__const__]]
 #define __CONST__
 #endif /* __CONST__ */
 
-#if __C11__ || defined(__cplusplus) || __has_keyword(inline)
-#define __INLINE__ inline
-#elif __has_keyword(__inline__)
+#if __has_keyword(__inline__)
 #define __INLINE__ __inline__
 #elif __has_keyword(__inline)
 #define __INLINE__ __inline
+#elif __C11__ || defined(__cplusplus) || __has_keyword(inline)
+#define __INLINE__ inline
 #else
 #define __INLINE__
 #endif /* __INLINE__ */
 
-#if __has_attribute(noinline)
-#define __NOINLINE__ __attribute__((noinline))
-#elif __C23__ && __has_c_attribute(clang::noinline)
-#define __NOINLINE__ [[clang::noinline]]
-#elif __C23__ && __has_c_attribute(gnu::noinline)
-#define __NOINLINE__ [[gnu::noinline]]
-#elif __C23__ && __has_c_attribute(msvc::noinline)
-#define __NOINLINE__ [[msvc::noinline]]
-#elif __has_declspec_attribute(noinline)
-#define __NOINLINE__ __declspec(noinline)
+#if __has_attribute(__noinline__)
+#define __NOINLINE__ __attribute__((__noinline__))
+#elif __C23__ && __has_c_attribute(_Clang::__noinline__)
+#define __NOINLINE__ [[_Clang::__noinline__]]
+#elif __C23__ && __has_c_attribute(__gnu__::__noinline__)
+#define __NOINLINE__ [[__gnu__::__noinline__]]
+#elif __C23__ && __has_c_attribute(msvc::__noinline__)
+#define __NOINLINE__ [[msvc::__noinline__]]
+#elif __has_declspec_attribute(__noinline__)
+#define __NOINLINE__ __declspec(__noinline__)
+#elif __has_keyword(__noinline__)
+#define __NOINLINE__ __noinline__
 #else
 #define __NOINLINE__
 #endif /* __NOINLINE__ */
 
-#if __has_attribute(pure)
-#define __PURE__ __attribute__((pure))
-#elif __C23__ && __has_c_attribute(gnu::pure)
-#define __PURE__ [[gnu::pure]]
+#if __has_attribute(__pure__)
+#define __PURE__ __attribute__((__pure__))
+#elif __C23__ && __has_c_attribute(__gnu__::__pure__)
+#define __PURE__ [[__gnu__::__pure__]]
 #else
 #define __PURE__
 #endif /* __PURE__ */
 
-#if __has_attribute(visibility)
-#define __PROTECTED__ __attribute__((visibility("protected")))
-#define __HIDDEN__ __attribute__((visibility("hidden")))
-#elif __C23__ && __has_c_attribute(gnu::visibility)
-#define __PROTECTED__ [[gnu::visibility("protected")]]
-#define __HIDDEN__ [[gnu::visibility("hidden")]]
+#if __has_attribute(__visibility__)
+#define __PROTECTED__ __attribute__((__visibility__("protected")))
+#define __HIDDEN__ __attribute__((__visibility__("hidden")))
+#elif __C23__ && __has_c_attribute(__gnu__::__visibility__)
+#define __PROTECTED__ [[__gnu__::__visibility__("protected")]]
+#define __HIDDEN__ [[__gnu__::__visibility__("hidden")]]
 #else
 #define __PROTECTED__
 #define __HIDDEN__
 #endif /* __PROTECTED__ & __HIDDEN__ */
 
-#if __has_attribute(weak)
-#define __WEAK__ __attribute__((weak))
+#if __has_attribute(__weak_import__)
+#define __WEAK__ __attribute__((__weak_import__))
 #elif __has_attribute(__weak__)
 #define __WEAK__ __attribute__((__weak__))
-#elif __C23__ && __has_c_attribute(gnu::weak)
-#define __WEAK__ [[gnu::weak]]
+#elif __C23__ && __has_c_attribute(_Clang::__weak_import__)
+#define __WEAK__ [[_Clang::__weak_import__]]
+#elif __C23__ && __has_c_attribute(__gnu__::__weak__)
+#define __WEAK__ [[__gnu__::__weak__]]
 #else
 #define __WEAK__
 #endif /* __WEAK__ */
 
-#if __has_attribute(noreturn)
-#define __NORETURN__ __attribute__((noreturn))
-#elif __C23__ && __has_c_attribute(gnu::noreturn)
-#define __NORETURN__ [[gnu::noreturn]]
-#elif __C23__ && __has_c_attribute(noreturn)
-#define __NORETURN__ [[noreturn]]
+#if __has_attribute(__noreturn__)
+#define __NORETURN__ __attribute__((__noreturn__))
+#elif __C23__ && __has_c_attribute(__gnu__::__noreturn__)
+#define __NORETURN__ [[__gnu__::__noreturn__]]
+#elif __C23__ && __has_c_attribute(__noreturn__)
+#define __NORETURN__ [[__noreturn__]]
 #elif __C23__ && __has_c_attribute(_Noreturn)
 #define __NORETURN__ [[_Noreturn]]
-#elif __has_declspec_attribute(noreturn)
-#define __NORETURN__ __declspec(noreturn)
+#elif __has_declspec_attribute(__noreturn__)
+#define __NORETURN__ __declspec(__noreturn__)
 #elif __C11__ || __has_keyword(_Noreturn)
 #define __NORETURN__ _Noreturn
 #else
 #define __NORETURN__
 #endif /* __NORETURN__ */
 
-#if __has_attribute(cold)
-#define __COLD__ __attribute__((cold))
-#elif __has_attribute(__cold__)
+#if __has_attribute(__cold__)
 #define __COLD__ __attribute__((__cold__))
-#elif __C23__ && __has_c_attribute(gnu::cold)
-#define __COLD__ [[gnu::cold]]
+#elif __C23__ && __has_c_attribute(__gnu__::__cold__)
+#define __COLD__ [[__gnu__::__cold__]]
 #endif /* __COLD__ */
 
-#if __has_attribute(no_sanitize_undefined)
-#define __NOUBSAN__ __attribute__((no_sanitize_undefined))
-#elif __has_attribute(__no_sanitize_undefined__)
+#if __has_attribute(__no_sanitize_undefined__)
 #define __NOUBSAN__ __attribute__((__no_sanitize_undefined__))
-#elif __has_attribute(no_sanitize)
-#define __NOUBSAN__ __attribute__((no_sanitize("undefined")))
 #elif __has_attribute(__no_sanitize__)
 #define __NOUBSAN__ __attribute__((__no_sanitize__("undefined")))
-#elif __C23__ && __has_c_attribute(clang::no_sanitize)
-#define __NOUBSAN__ [[clang::no_sanitize("undefined")]]
-#elif __C23__ && __has_c_attribute(gnu::no_sanitize)
-#define __NOUBSAN__ [[gnu::no_sanitize("undefined")]]
+#elif __C23__ && __has_c_attribute(_Clang::__no_sanitize__)
+#define __NOUBSAN__ [[_Clang::__no_sanitize__("undefined")]]
+#elif __C23__ && __has_c_attribute(__gnu__::__no_sanitize__)
+#define __NOUBSAN__ [[__gnu__::__no_sanitize__("undefined")]]
 #else
 #define __NOUBSAN__
 #endif /* __NOUBSAN__ */
 
-#if __C23__ && __has_c_attribute(clang::likely)
-#define _AttrLikely(x) (x) [[clang::likely]]
+#if __C23__ && __has_c_attribute(_Clang::__likely__)
+#define _AttrLikely(x) (x) [[_Clang::__likely__]]
 #else
 #define _AttrLikely(x) (x)
 #endif /* _AttrLikely */
 
-#if __C23__ && __has_c_attribute(clang::unlikely)
-#define _AttrUnlikely(x) (x) [[clang::unlikely]]
+#if __C23__ && __has_c_attribute(_Clang::__unlikely__)
+#define _AttrUnlikely(x) (x) [[_Clang::__unlikely__]]
 #else
 #define _AttrUnlikely(x) (x)
 #endif /* _AttrUnlikely */

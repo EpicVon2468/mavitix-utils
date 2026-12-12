@@ -15,3 +15,4 @@ pub extern "C" fn __errno_location() -> *mut i32 {
 
 symbol_alias!(__errno_location, "__llvm_libc_errno");
 symbol_alias!(__errno_location, "__errno");
+symbol_alias!(__errno_location, "__error");

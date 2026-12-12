@@ -13,7 +13,8 @@ void *memcpy(
 	void *__restrict__ _PreN3322Nonnull dst,	   /* dst: *mut u8 */
 	const void *__restrict__ _PreN3322Nonnull src, /* src: *const u8 */
 	size_t len									   /* len: usize */
-) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
+) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
+__RDT_IF__(len == 0);
 
 __PRE_N3322_RET_NONNULL__ __PRE_N3322_NULL_IS_UB__(1, 2) __RD_WR__(1)
 __RD_WR__(2) __NOTHROW__ extern
@@ -21,7 +22,8 @@ void *memmove(
 	void *_PreN3322Nonnull dst,		  /* dst: *mut u8 */
 	const void *_PreN3322Nonnull src, /* src: *const u8 */
 	size_t len						  /* len: usize */
-) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
+) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
+__RDT_IF__(len == 0);
 
 __PRE_N3322_RET_NONNULL__ __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3)
 __NOTHROW__ extern
@@ -29,7 +31,17 @@ void *memset(
 	void *_PreN3322Nonnull dst, /* dst: *mut u8 */
 	int value,					/* value: u8 */
 	size_t len					/* len: usize */
-) __UB_IF__(len > 0 && dst == __NULL__);
+) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
+
+__PRE_N3322_RET_NONNULL__ __PRE_N3322_NULL_IS_UB__(1)
+__PRE_N3322_NULL_IS_UB__(2) __MUST_USE__ __RD__(1, 3) __RD__(2, 3) __PURE__
+__NOTHROW__ extern
+int memcmp(
+	const void *_PreN3322Nonnull first,
+	const void *_PreN3322Nonnull second,
+	size_t len
+) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
+__RDT_IF__(len == 0);
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1) __WR__(2)
 __NOTHROW__ extern
@@ -44,7 +56,8 @@ char *strncpy(
 	char *__restrict__ _PreN3322Nonnull dst,	   /* dst: *mut c_char */
 	const char *__restrict__ _PreN3322Nonnull src, /* src: *const c_char */
 	size_t len									   /* len: usize */
-) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__));
+) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
+__RDT_IF__(len == 0);
 
 __NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __NOTHROW__ extern
 char *strdup(const char *_Nonnull str) __UB_IF__(str == __NULL__);
@@ -53,7 +66,7 @@ __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__ __RD__(1, 2) __NOTHROW__ extern
 char *strndup(
 	const char *_PreN3322Nonnull str, /* r#str: *const c_char */
 	size_t len						  /* len: usize */
-) __UB_IF__(len > 0 && str == __NULL__);
+) __UB_IF__(len > 0 && str == __NULL__) __RDT_IF__(len == 0);
 
 #include <alloca.h>
 
@@ -138,7 +151,8 @@ int strncmp(
 	const char *_PreN3322Nonnull first,	 /* first: *const c_char */
 	const char *_PreN3322Nonnull second, /* second: *const c_char */
 	size_t len							 /* len: usize */
-) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__));
+) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
+__RDT_IF__(len == 0);
 
 #if __has_warning("-Wincompatible-library-redeclaration") &&                   \
 	__has_builtin(strerror)
