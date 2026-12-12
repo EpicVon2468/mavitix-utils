@@ -14,28 +14,44 @@ __EXT_CXX_BEGIN__
 #include <internal/__wchar_t.h>
 
 __MUST_USE__ __ALLOCATOR__(1) __NOTHROW__ extern
-void *malloc(size_t size) __UB_IF__(size == 0);
+void *malloc(size_t size) __IMP_IF__(size == 0);
 
 __MUST_USE__ __ALLOCATOR__(1, 2) __NOTHROW__ extern
-void *calloc(size_t num, size_t size) __UB_IF__(size == 0);
+void *calloc(size_t num, size_t size) __IMP_IF__(size == 0);
 
 __MUST_USE__ __ALLOCATOR__(2) __NOTHROW__ extern
-void *realloc(void *_Nullable ptr, size_t size) __UB_IF__(size == 0);
+void *realloc(
+	void *_Nullable ptr, /* ptr: *mut c_void */
+	size_t size			 /* size: usize */
+) __UB_IF__(ptr == __NULL__ && size == 0)
+__IMP_IF__(ptr != __NULL__ && size == 0);
 
 __MUST_USE__ __ALLOC_ALIGN__(1) __ALLOCATOR__(2) __NOTHROW__ extern
-void *aligned_alloc(size_t align, size_t size) __UB_IF__(size == 0);
+void *aligned_alloc(size_t align, size_t size) __IMP_IF__(size == 0);
+
+__MUST_USE__ __WR__(1) __NOTHROW__ extern
+int posix_memalign(
+	void *_Nullable *_Nonnull memptr, /* memptr: *mut *mut c_void */
+	size_t align,					  /* align: usize */
+	size_t size						  /* size: usize */
+) __IMP_IF__(size == 0);
 
 __NOTHROW__ extern
-int posix_memalign(void **memptr, size_t align, size_t size);
+void free(void *_Nullable ptr) __RDT_IF__(ptr == __NULL__);
 
 __NOTHROW__ extern
-void free(void *_Nullable ptr);
+void free_sized(
+	void *_Nullable ptr, /* ptr: *mut c_void */
+	size_t size			 /* size: usize */
+) __UB_IF__(ptr == __NULL__ && size != 0) __RDT_IF__(ptr == __NULL__);
 
 __NOTHROW__ extern
-void free_sized(void *ptr, size_t size);
-
-__NOTHROW__ extern
-void free_aligned_sized(void *ptr, size_t align, size_t size);
+void free_aligned_sized(
+	void *_Nullable ptr, /* ptr: *mut c_void */
+	size_t align,		 /* align: usize */
+	size_t size			 /* size: usize */
+) __UB_IF__(ptr == __NULL__ && (align != 0 || size != 0))
+__RDT_IF__(ptr == __NULL__);
 
 __NORETURN__ extern
 void abort(void);
@@ -47,19 +63,26 @@ __NORETURN__ extern
 void _Exit(int status);
 
 /* "The string pointed to shall not be modified by the program" */
-__MUST_USE__ __NOTHROW__ extern
-const char *getenv(const char *name);
+__NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __NOTHROW__ extern
+const char *getenv(const char *_Nonnull name) __UB_IF__(name == __NULL__);
 
-__NOTHROW__ extern
-int setenv(const char *name, const char *value, int overwrite);
+__MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
+int setenv(
+	const char *_Nonnull name, /* name: *const c_char */
+	const char *value,		   /* value: *const c_char */
+	int overwrite			   /* overwrite: i32 */
+) __ERR_IF__("EINVAL", name == __NULL__ || *name == 0);
 
-__NOTHROW__ extern
-int unsetenv(const char *name);
+__MUST_USE__ __RD__(1) __NOTHROW__ extern
+int unsetenv(
+	const char *_Nonnull name /* name: *const c_char */
+) __UB_IF__(name == __NULL__) __ERR_IF__("EINVAL", *name == 0);
 
+__MUST_USE__ __RD__(1) __RD_WR__(2) __CALLBACK__(fn, __, usr_ptr)
 __NOTHROW__ extern
-int on_exit(void (*fn)(int status, void *usr_ptr), void *usr_ptr);
+int on_exit(void (*_Nonnull fn)(int status, void *usr_ptr), void *usr_ptr);
 
-__NOTHROW__ extern
-int atexit(void (*fn)(void));
+__MUST_USE__ __CALLBACK__(fn) __NOTHROW__ extern
+int atexit(void (*_Nonnull fn)(void));
 
 __EXT_CXX_END__

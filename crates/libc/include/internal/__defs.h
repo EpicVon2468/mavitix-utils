@@ -195,25 +195,35 @@
 #define __NULL_IS_UB__(...)
 #endif /* __NULL_IS_UB__ */
 
-#if __has_attribute(diagnose_if)
 #if defined(_FORTIFY_SOURCE) || defined(__MAVITIX_VERBOSE_UB_CHECKS)
-#define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", "error")))
+#define __UB_IF_LVL__ "error"
 #else
-#define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", "warning")))
+#define __UB_IF_LVL__ "warning"
 #endif
+#if defined(_FORTIFY_SOURCE)
+#define __IMP_IF_LVL__ "error"
+#define __ERR_IF_LVL__ "error"
 #else
-#define __UB_IF__(expr)
-#endif /* __UB_IF__ */
+#define __IMP_IF_LVL__ "warning"
+#define __ERR_IF_LVL__ "warning"
+#endif
+#if defined(_FORTIFY_SOURCE) && _FORTIFY_SOURCE + 0 >= 3
+#define __RDT_IF_LVL__ "error"
+#else
+#define __RDT_IF_LVL__ "warning"
+#endif
 
 #if __has_attribute(diagnose_if)
-#if defined(_FORTIFY_SOURCE)
-#define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", "error")))
+#define __UB_IF__(expr) __attribute__((diagnose_if(expr, "undefined behaviour precondition met: `" #expr "`", __UB_IF_LVL__)))
+#define __IMP_IF__(expr) __attribute__((diagnose_if(expr, "implementation-defined behaviour precondition met: `" #expr "`", __IMP_IF_LVL__)))
+#define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", __ERR_IF_LVL__)))
+#define __RDT_IF__(expr) __attribute__((diagnose_if(expr, "redundant call precondition met: `" #expr "`", __RDT_IF_LVL__)))
 #else
-#define __ERR_IF__(errnum, expr) __attribute__((diagnose_if(expr, "errno `" errnum "` precondition met: `" #expr "`", "warning")))
-#endif
-#else
+#define __UB_IF__(expr)
+#define __IMP_IF__(expr)
 #define __ERR_IF__(errnum, expr)
-#endif /* __ERR_IF__ */
+#define __RDT_IF__(expr)
+#endif /* __UB_IF__ & __IMP_IF__ & __ERR_IF__ & __RDT_IF__ */
 
 /*
  * Future-proofing.

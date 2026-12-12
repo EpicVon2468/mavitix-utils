@@ -85,17 +85,19 @@ ssize_t read(
 	int fd,				/* fd: i32 */
 	void *_Nonnull dst, /* dst: *mut u8 */
 	size_t len			/* len: usize */
-) __ERR_IF__("EFAULT", dst == __NULL__) __ERR_IF__("EBADF", fd == -1);
+) __IMP_IF__(len > __SSIZE_MAX__) __ERR_IF__("EFAULT", dst == __NULL__)
+__ERR_IF__("EBADF", fd == -1) __RDT_IF__(len == 0);
 
 __MUST_USE__ __RD__(2, 3) __NOTHROW__ extern
 ssize_t write(
 	int fd,					  /* fd: i32 */
 	const void *_Nonnull src, /* buf: *const u8 */
 	size_t len				  /* len: usize */
-) __ERR_IF__("EFAULT", src == __NULL__) __ERR_IF__("EBADF", fd == -1);
+) __IMP_IF__(len > __SSIZE_MAX__) __ERR_IF__("EFAULT", src == __NULL__)
+__ERR_IF__("EBADF", fd == -1) __RDT_IF__(len == 0);
 
 __MUST_USE__ __NOTHROW__ extern
-int close(int fd);
+int close(int fd) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
 int rmdir(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
@@ -104,12 +106,15 @@ __NORETURN__ extern
 void _exit(int status);
 
 __MUST_USE__ __NOTHROW__ extern
-char *getcwd(char *buf, size_t size);
+char *getcwd(
+	char *buf,	/* buf: *mut c_char */
+	size_t size /* size: usize */
+) __ERR_IF__("EINVAL", buf != __NULL__ && size == 0);
 
 __UNAVAILABLE__("Use of `getwd` is strictly prohibited")
 __DEPRECATED__("Use of `getwd` is highly discouraged") __CONST__
 __NOTHROW__ extern
-char *getwd(char *buf);
+char *getwd(char *buf) __ERR_IF__("EINVAL", buf == __NULL__);
 
 __MUST_USE__ __NOTHROW__ extern
 int isatty(int fd) __ERR_IF__("EBADF", fd == -1);
@@ -194,7 +199,7 @@ __MUST_USE__ __NOTHROW__ extern
 int ftruncate(int fd, off_t len) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOUBSAN__ __NOTHROW__ extern
-long int syscall(long int number, ...);
+long int syscall(long int number, ...) __ERR_IF__("ENOSYS", number < 0);
 
 __MUST_USE__ __NOTHROW__ extern
 int getopt(int argc, char *const argv[], const char *optstr);
