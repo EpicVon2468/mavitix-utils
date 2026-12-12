@@ -338,6 +338,8 @@ OBJECT_FILES+=" target/release/artefacts/_exit.o"
 
 "$RUSTC" $RUSTFLAGS src/sys/utsname.rs
 OBJECT_FILES+=" target/release/artefacts/utsname.o"
+"$RUSTC" $RUSTFLAGS src/sys/sendfile.rs
+OBJECT_FILES+=" target/release/artefacts/sendfile.o"
 
 "$RUSTC" $RUSTFLAGS src/ctype/classification.rs
 OBJECT_FILES+=" target/release/artefacts/classification.o"
