@@ -1,10 +1,11 @@
 #![no_std]
 #![crate_name = "rmdir"]
 #![crate_type = "cdylib"]
-#![feature(likely_unlikely, ffi_const)]
+#![cfg_attr(target_arch = "x86_64", feature(likely_unlikely, ffi_const))]
 
 use core::ffi::c_char;
 
+#[cfg(target_arch = "x86_64")]
 include!("../rsinclude/syscall.rs");
 
 unsafe extern "C" {

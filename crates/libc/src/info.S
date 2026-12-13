@@ -1,5 +1,3 @@
-.intel_syntax noprefix
-
 .file "info.s"
 
 .section .rodata, "", @progbits

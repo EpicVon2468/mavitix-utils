@@ -34,8 +34,8 @@ void *memset(
 	size_t len					/* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
 
-__PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2)
-__MUST_USE__ __RD__(1, 3) __RD__(2, 3) __PURE__ __NOTHROW__ extern
+__N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1, 3)
+__RD__(2, 3) __PURE__ __NOTHROW__ extern
 int memcmp(
 	const void *_PreN3322Nonnull first,
 	const void *_PreN3322Nonnull second,
@@ -44,7 +44,7 @@ int memcmp(
 __RDT_IF__(len == 0);
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2)
-__RD__(1) __WR__(2) __NOTHROW__ extern
+__RD__(2) __WR__(1) __NOTHROW__ extern
 char *strcpy(
 	char *__restrict__ _Nonnull dst,	  /* dst: *mut c_char */
 	const char *__restrict__ _Nonnull src /* src: *const c_char */

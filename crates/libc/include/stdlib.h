@@ -78,8 +78,7 @@ int unsetenv(
 	const char *_Nonnull name /* name: *const c_char */
 ) __UB_IF__(name == __NULL__) __ERR_IF__("EINVAL", *name == 0);
 
-__MUST_USE__ __RD__(1) __RD_WR__(2) __CALLBACK__(fn, __, usr_ptr)
-__NOTHROW__ extern
+__MUST_USE__ __RD_WR__(2) __CALLBACK__(fn, __, usr_ptr) __NOTHROW__ extern
 int on_exit(
 	void (*_Nonnull fn)(int status, void *_Nullable usr_ptr),
 	void *_Nullable usr_ptr

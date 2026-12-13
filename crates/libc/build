@@ -222,13 +222,14 @@ esac
 
 unset OBJECT_FILES
 
-ASFLAGS+=" -mnaked-reg --warn -mrelax-relocations=yes --divide"
+ASFLAGS+=" --warn -mrelax-relocations=yes"
 ASFLAGS+=" -gdwarf-5 -g --gsframe --gsframe-3 --gdwarf-cie-version=4"
 
 architecture="$(uname -m | sed -e 's/x86_64/x86-64/g')"
 
 if [ "$architecture" = "x86-64" ]; then
-	ASFLAGS+=" --64 -O2 -mintel64 -msyntax=intel -mmnemonic=intel -mx86-used-note=yes"
+	ASFLAGS+=" --64 -O2 -mnaked-reg -mintel64 -msyntax=intel -mmnemonic=intel -mx86-used-note=yes"
+	CFLAGS+=" -m64"
 fi
 
 "$AS" $ASFLAGS "src/crt/crt1_$architecture.S" -o target/release/artefacts/crt1.o
@@ -241,9 +242,9 @@ OBJECT_FILES+=" target/release/artefacts/info.o"
 # https://doc.rust-lang.org/nightly/unstable-book/compiler-flags/cf-protection.html
 CFLAGS+=" -fcf-protection -fno-fast-math"
 CFLAGS+=" -nostdlib -nostartfiles -nodefaultlibs -nolibc -ffreestanding"
-CFLAGS+=" -isysteminclude -isystemsrc/stdio/zmij -std=c23 -O3 -m64 -march=native -mtune=native -fPIC"
+CFLAGS+=" -isysteminclude -isystemsrc/stdio/zmij -std=c23 -O3 -march=native -mtune=native -fPIC"
 CFLAGS+=" -g -g3 -gdwarf-5 -gdwarf64 -fdebug-types-section"
-CFLAGS+=" -Wpedantic -Wextra -Wall -Werror -Wundef -Wtrigraphs -Wunknown-pragmas -Wno-error=unused-parameter -Wno-error=unused-variable -Wzero-as-null-pointer-constant -D__MAVITIX_FORBID_CXX"
+CFLAGS+=" -Wpedantic -Wextra -Wall -Werror -Wundef -Wtrigraphs -Wunknown-pragmas -Wno-error=unused-parameter -Wno-error=unused-variable -D__MAVITIX_FORBID_CXX"
 case "$CC_TYPE" in
 	"clang")
 		CFLAGS+=" -Wno-error=#warnings -Wno-error=unused-command-line-argument"
