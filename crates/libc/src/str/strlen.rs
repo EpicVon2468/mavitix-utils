@@ -112,8 +112,8 @@ cfg_select! {
 		#[unsafe(no_mangle)]
 		pub unsafe extern "C" fn strlen(r#str: *const c_char) -> usize {
 			use core::arch::aarch64::{
-				uint8x16_t,
-				vceqq_u8,
+				uint8x16_t as __simd_ivec,
+				vceqq_u8 as __cmpeq_epi8,
 				vdupq_n_u8,
 				vget_lane_u64,
 				vld1q_u8,
@@ -122,10 +122,17 @@ cfg_select! {
 				vshrn_n_u16,
 			};
 
-			const NEG_BITS: isize = -16_isize;
-			const POS_BITS: isize = 15_isize;
-
 			type __mask = u64;
+
+			#[inline(always)]
+			unsafe fn __setzero_si() -> __simd_ivec {
+				unsafe { vdupq_n_u8(0) }
+			}
+
+			#[inline(always)]
+			unsafe fn __loadu_si(input: *mut __simd_ivec) -> __simd_ivec {
+				unsafe { vld1q_u8(input as *mut u8) }
+			}
 
 			// https://learn.arm.com/learning-paths/cross-platform/vectorization-comparison/
 			// https://learn.arm.com/learning-paths/cross-platform/simd-on-rust/simd-on-rust-part1/
@@ -133,32 +140,35 @@ cfg_select! {
 			// https://stackoverflow.com/questions/74722950/convert-vector-compare-mask-into-bit-mask-in-aarch64-simd-or-arm-neon
 			// https://developer.arm.com/community/arm-community-blogs/b/servers-and-cloud-computing-blog/posts/porting-x86-vector-bitmask-optimizations-to-arm-neon
 			#[inline(always)]
-			unsafe fn __movemask_epu8(byte_mask: uint8x16_t) -> __mask {
+			unsafe fn __movemask_epi8(mask: __simd_ivec) -> __mask {
 				unsafe {
 					vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(vreinterpretq_u16_u8(
-						byte_mask,
+						mask,
 					)))) as __mask
 				}
 			}
 
-			// FIXME: Something about alignment is very broken here, and causing failures.
-			let zeroed_vector: uint8x16_t = unsafe { vdupq_n_u8(0) };
-			let mut vector: *mut uint8x16_t = (r#str as isize & NEG_BITS) as *mut uint8x16_t;
-			let skew: isize = r#str as isize & POS_BITS;
+			const NEG_BITS: isize = -16_isize;
+			const POS_BITS: isize = 15_isize;
+
+			let zeroed_vector: __simd_ivec = unsafe { __setzero_si() };
+			let mut vector: *mut __simd_ivec = (r#str as isize & NEG_BITS) as *mut __simd_ivec;
+			let skew: isize = (r#str as isize & POS_BITS) << 2;
 			let mut mask: __mask =
-				unsafe { __movemask_epu8(vceqq_u8(vld1q_u8(vector as *mut u8), zeroed_vector)) };
+				unsafe { __movemask_epi8(__cmpeq_epi8(__loadu_si(vector), zeroed_vector)) }
+					as __mask;
 			mask >>= skew;
 			mask <<= skew;
 			while mask == 0 {
 				mask = unsafe {
-					__movemask_epu8(vceqq_u8(
-						vld1q_u8({
+					__movemask_epi8(__cmpeq_epi8(
+						__loadu_si({
 							vector = vector.add(1);
-							vector as *mut u8
+							vector
 						}),
 						zeroed_vector,
 					))
-				};
+				} as __mask;
 			}
 			unsafe {
 				(vector as *const c_char)
