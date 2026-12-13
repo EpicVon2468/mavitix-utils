@@ -91,13 +91,30 @@ pub unsafe extern "C" fn printf(fmt: *const c_char, args: ...) -> i32 {
 }
 
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn vprintf(fmt: *const c_char, ap: VaList<'_>) -> i32 {
+	const STDOUT_FILENO: i32 = 1;
+
+	unsafe { __mavitix_printf(STDOUT_FILENO, fmt as *const u8, ap) }
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn fprintf(stream: *mut FILE, fmt: *const c_char, args: ...) -> i32 {
 	unsafe { __mavitix_printf(fileno(stream), fmt as *const u8, args) }
 }
 
 #[unsafe(no_mangle)]
+pub unsafe extern "C" fn vfprintf(stream: *mut FILE, fmt: *const c_char, ap: VaList<'_>) -> i32 {
+	unsafe { __mavitix_printf(fileno(stream), fmt as *const u8, ap) }
+}
+
+#[unsafe(no_mangle)]
 pub unsafe extern "C" fn dprintf(fd: i32, fmt: *const c_char, args: ...) -> i32 {
 	unsafe { __mavitix_printf(fd, fmt as *const u8, args) }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vdprintf(fd: i32, fmt: *const c_char, ap: VaList<'_>) -> i32 {
+	unsafe { __mavitix_printf(fd, fmt as *const u8, ap) }
 }
 
 macro_rules! einval {

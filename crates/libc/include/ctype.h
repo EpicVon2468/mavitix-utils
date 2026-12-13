@@ -21,9 +21,12 @@ __EXT_CXX_BEGIN__
  * | managarm-libc     | used    |
  * | redox-libc        | ignored |
  * | cosmopolitan-libc | ignored |
+ * | bsd-libc          | ignored |
  * | apple-libc        | used    |
  * | mingw-w64-libc    | used    |
  * | ucrt-libc         | used    |
+ * | newlib-libc       | used    |
+ * | kernel-libc       | ignored |
  * -------------------------------
  */
 

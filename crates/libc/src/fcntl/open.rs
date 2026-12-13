@@ -49,8 +49,8 @@ pub unsafe extern "C" fn open(path: *const c_char, flags: i32, args: ...) -> i32
 symbol_alias!(open, "open64");
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn openat(fd: i32, path: *const c_char, flags: i32, args: ...) -> i32 {
-	unsafe { __mavitix_open(fd, path, flags, args) }
+pub unsafe extern "C" fn openat(dirfd: i32, path: *const c_char, flags: i32, args: ...) -> i32 {
+	unsafe { __mavitix_open(dirfd, path, flags, args) }
 }
 
 symbol_alias!(openat, "openat64");

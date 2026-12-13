@@ -10,6 +10,7 @@ __EXT_CXX_BEGIN__
 #define STDERR_FILENO 2
 
 #include <internal/__file.h>
+#include <internal/__va_list.h>
 
 #define EOF -1
 #define NULL ((void *) 0)
@@ -43,8 +44,17 @@ extern FILE *stderr;
 __NULL_IS_UB__(1) __RD__(1) __MUST_USE__ __NOTHROW__ extern
 int fileno(FILE *_Nonnull stream);
 
+#if __has_warning("-Wincompatible-library-redeclaration") &&                   \
+	(__has_builtin(vprintf) || __has_builtin(vfprintf) ||                      \
+		__has_builtin(vdprintf))
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wincompatible-library-redeclaration"
+#endif
+
 __NULL_IS_UB__(1) __RD__(1) __NOTHROW__ extern
 int printf(const char *__restrict__ _Nonnull fmt, ...);
+__NULL_IS_UB__(1) __RD__(1) __NOTHROW__ extern
+int vprintf(const char *__restrict__ _Nonnull fmt, va_list ap);
 
 __NULL_IS_UB__(1, 2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
 int fprintf(
@@ -52,9 +62,31 @@ int fprintf(
 	const char *__restrict__ _Nonnull fmt,
 	...
 );
+__NULL_IS_UB__(1, 2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
+int vfprintf(
+	FILE *__restrict__ _Nonnull stream,
+	const char *__restrict__ _Nonnull fmt,
+	va_list ap
+);
 
 __NULL_IS_UB__(2) __RD__(2) __NOTHROW__ extern
-int dprintf(int fd, const char *__restrict__ _Nonnull fmt, ...);
+int dprintf(
+	int fd __USE_HDL__(__FD_TAG__),
+	const char *__restrict__ _Nonnull fmt,
+	...
+);
+__NULL_IS_UB__(2) __RD__(2) __NOTHROW__ extern
+int vdprintf(
+	int fd __USE_HDL__(__FD_TAG__),
+	const char *__restrict__ _Nonnull fmt,
+	va_list ap
+);
+
+#if __has_warning("-Wincompatible-library-redeclaration") &&                   \
+	(__has_builtin(vprintf) || __has_builtin(vfprintf) ||                      \
+		__has_builtin(vdprintf))
+#pragma GCC diagnostic pop
+#endif
 
 __NULL_IS_UB__(1) __NOTHROW__ extern
 int fclose(FILE *_Nonnull stream);
@@ -69,10 +101,14 @@ FILE *fopen(
 );
 
 __NULL_IS_UB__(2) __MUST_USE__ __RD__(2) __NOTHROW__ extern
-FILE *fdopen(int fd, const char *_Nonnull mode);
+FILE *fdopen(
+	/* "Release" in the sense that the returned stream manages the lifetime. */
+	int fd __RLS_HDL__(__FD_TAG__), /* fd: i32 */
+	const char *_Nonnull mode		/* mode: *const c_char */
+) __ERR_IF__("EBADF", fd == -1);
 
 #if !__C11__
-__UNAVAILABLE__("Use of `gets` is strictly prohibited")
+__UNSAFE_BUF_USE__ __UNAVAILABLE__("Use of `gets` is strictly prohibited")
 __DEPRECATED__("Use of `gets` is highly discouraged") __NULL_IS_UB__(1)
 __MUST_USE__ __WR__(1) __NOTHROW__ extern
 char *gets(char *_Nonnull);

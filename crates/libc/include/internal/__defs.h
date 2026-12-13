@@ -87,6 +87,8 @@
 #define __OPTIMISE__ __OPTIMIZE__
 #endif /* __OPTIMISE__ */
 
+#define __FD_TAG__ "__file_descriptor__"
+
 /*
  * The "complicated" relationship between libc++ and libc [paraphrased]:
  * 1. Currently, libc++'s <cstddef> includes libc++'s own <stddef.h>.
@@ -187,11 +189,62 @@
 #define __PRE_N3322_RET_NONNULL__ __RETURNS_NONNULL__
 #endif /* __PRE_N3322_RET_NONNULL__ */
 
+#if __has_attribute(__nonnull_if_nonzero__)
+#define __NULL_NONZERO_IS_UB__(...) __attribute__((__nonnull_if_nonzero__(__VA_ARGS__)))
+#else
+#define __NULL_NONZERO_IS_UB__(...)
+#endif /* __NULL_NONZERO_IS_UB__ */
+
+#define __N3322_UB__ __NULL_NONZERO_IS_UB__(1, 3) __NULL_NONZERO_IS_UB__(2, 3)
+
 #if __has_attribute(__nonnull__)
 #define __NULL_IS_UB__(...) __attribute__((__nonnull__(__VA_ARGS__)))
 #else
 #define __NULL_IS_UB__(...)
 #endif /* __NULL_IS_UB__ */
+
+/*
+ * Future-proofing.
+ * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
+ * TODO: Phase this out when Clang supports `__nonnull_if_nonzero__`.
+ */
+#ifdef __MAVITIX_USE_N3322
+#define __PRE_N3322_NULL_IS_UB__(...)
+#else
+#define __PRE_N3322_NULL_IS_UB__ __NULL_IS_UB__
+#endif /* __PRE_N3322_NULL_IS_UB__ */
+
+#if __has_attribute(__unsafe_buffer_usage__)
+#define __UNSAFE_BUF_USE__ __attribute__((__unsafe_buffer_usage__))
+#elif __C23__ && __has_c_attribute(_Clang::__unsafe_buffer_usage__)
+#define __UNSAFE_BUF_USE__ [[_Clang::__unsafe_buffer_usage__]]
+#else
+#define __UNSAFE_BUF_USE__
+#endif /* __UNSAFE_BUF_USE__ */
+
+#if __has_attribute(__acquire_handle__)
+#define __ACQ_HDL__(tag) __attribute__((__acquire_handle__(tag)))
+#elif __C23__ && __has_c_attribute(_Clang::__acquire_handle__)
+#define __ACQ_HDL__(tag) [[_Clang::__acquire_handle__(tag)]]
+#else
+#define __ACQ_HDL__(__ignored)
+#endif /* __ACQ_HDL__ */
+
+#if __has_attribute(__use_handle__)
+#define __USE_HDL__(tag) __attribute__((__use_handle__(tag)))
+#elif __C23__ && __has_c_attribute(_Clang::__use_handle__)
+#define __USE_HDL__(tag) [[_Clang::__use_handle__(tag)]]
+#else
+#define __USE_HDL__(__ignored)
+#endif /* __USE_HDL__ */
+
+#if __has_attribute(__release_handle__)
+#define __RLS_HDL__(tag) __attribute__((__release_handle__(tag)))
+#elif __C23__ && __has_c_attribute(_Clang::__release_handle__)
+#define __RLS_HDL__(tag) [[_Clang::__release_handle__(tag)]]
+#else
+#define __RLS_HDL__(__ignored)
+#endif /* __RLS_HDL__ */
 
 #if defined(_FORTIFY_SOURCE) || defined(__MAVITIX_VERBOSE_UB_CHECKS)
 #define __UB_IF_LVL__ "error"
@@ -217,21 +270,11 @@
 #define __ERR_IF__(errnum, expr) __attribute__((__diagnose_if__(expr, "errno `" errnum "` precondition met: `" #expr "`", __ERR_IF_LVL__)))
 #define __RDT_IF__(expr) __attribute__((__diagnose_if__(expr, "redundant call precondition met: `" #expr "`", __RDT_IF_LVL__)))
 #else
-#define __UB_IF__(expr)
-#define __IMP_IF__(expr)
-#define __ERR_IF__(errnum, expr)
-#define __RDT_IF__(expr)
+#define __UB_IF__(__ignored)
+#define __IMP_IF__(__ignored)
+#define __ERR_IF__(__ignored_0, __ignored_1)
+#define __RDT_IF__(__ignored)
 #endif /* __UB_IF__ & __IMP_IF__ & __ERR_IF__ & __RDT_IF__ */
-
-/*
- * Future-proofing.
- * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
- */
-#ifdef __MAVITIX_USE_N3322
-#define __PRE_N3322_NULL_IS_UB__(...)
-#else
-#define __PRE_N3322_NULL_IS_UB__ __NULL_IS_UB__
-#endif /* __PRE_N3322_NULL_IS_UB__ */
 
 #if __has_attribute(__warn_unused_result__)
 #define __MUST_USE__ __attribute__((__warn_unused_result__))
@@ -242,6 +285,20 @@
 #else
 #define __MUST_USE__
 #endif /* __MUST_USE__ */
+
+#if __has_attribute(__nonstring__)
+#define __NONSTR__ __attribute__((__nonstring__))
+#elif __C23__ && __has_c_attribute(__gnu__::__nonstring__)
+#define __NONSTR__ [[__gnu__::__nonstring__]]
+#else
+#define __NONSTR__
+#endif /* __NONSTR__ */
+
+#if __has_attribute(__null_terminated_string_arg__)
+#define __STR__(idx) __attribute__((__null_terminated_string_arg__(idx)))
+#else
+#define __STR__(__ignored)
+#endif /* __STR__ */
 
 #if __has_attribute(__access__)
 #define __RD__(...) __attribute__((__access__(__read_only__, __VA_ARGS__)))
@@ -262,7 +319,7 @@
 #elif __C23__ && __has_c_attribute(__gnu__::__alloc_align__)
 #define __ALLOC_ALIGN__(idx) [[__gnu__::__alloc_align__(idx)]]
 #else
-#define __ALLOC_ALIGN__(idx)
+#define __ALLOC_ALIGN__(__ignored)
 #endif /* __ALLOC_ALIGN */
 
 #if __has_attribute(__alloc_size__)
@@ -293,46 +350,46 @@
 
 #if __has_attribute(__unavailable__)
 #if __has_extension(__attribute_unavailable_with_message__)
-#define __UNAVAILABLE__(x) __attribute__((__unavailable__(x)))
+#define __UNAVAILABLE__(msg) __attribute__((__unavailable__(msg)))
 #else
-#define __UNAVAILABLE__(x) __attribute__((__unavailable__))
+#define __UNAVAILABLE__(__ignored) __attribute__((__unavailable__))
 #endif /* __attribute__((__unavailable__)) */
 #elif __C23__ && __has_c_attribute(_Clang::__unavailable__)
 #if __has_extension(__attribute_unavailable_with_message__)
-#define __UNAVAILABLE__(x) [[_Clang::__unavailable__(x)]]
+#define __UNAVAILABLE__(msg) [[_Clang::__unavailable__(msg)]]
 #else
-#define __UNAVAILABLE__(x) [[_Clang::__unavailable__]]
+#define __UNAVAILABLE__(__ignored) [[_Clang::__unavailable__]]
 #endif /* [[_Clang::__unavailable__]] */
 #else
-#define __UNAVAILABLE__(x)
+#define __UNAVAILABLE__(__ignored)
 #endif /* __UNAVAILABLE__ */
 
 #if __has_attribute(__deprecated__)
 #if __has_extension(__attribute_deprecated_with_message__)
-#define __DEPRECATED__(x) __attribute__((__deprecated__(x)))
+#define __DEPRECATED__(msg) __attribute__((__deprecated__(msg)))
 #else
-#define __DEPRECATED__(x) __attribute__((__deprecated__))
+#define __DEPRECATED__(__ignored) __attribute__((__deprecated__))
 #endif /* __attribute__((__deprecated__)) */
 #elif __C23__ && __has_c_attribute(__gnu__::__deprecated__)
 #if __has_extension(__attribute_deprecated_with_message__)
-#define __DEPRECATED__(x) [[__gnu__::__deprecated__(x)]]
+#define __DEPRECATED__(msg) [[__gnu__::__deprecated__(msg)]]
 #else
-#define __DEPRECATED__(x) [[__gnu__::__deprecated__]]
+#define __DEPRECATED__(__ignored) [[__gnu__::__deprecated__]]
 #endif /* [[__gnu__::__deprecated__]] */
 #elif __C23__ && __has_c_attribute(__deprecated__)
 #if __has_extension(__attribute_deprecated_with_message__)
-#define __DEPRECATED__(x) [[__deprecated__(x)]]
+#define __DEPRECATED__(msg) [[__deprecated__(msg)]]
 #else
-#define __DEPRECATED__(x) [[__deprecated__]]
+#define __DEPRECATED__(__ignored) [[__deprecated__]]
 #endif /* [[__deprecated__]] */
 #elif __has_declspec_attribute(__deprecated__)
 #if __has_extension(__attribute_deprecated_with_message__)
-#define __DEPRECATED__(x) __declspec(__deprecated__(x))
+#define __DEPRECATED__(msg) __declspec(__deprecated__(msg))
 #else
-#define __DEPRECATED__(x) __declspec(__deprecated__)
+#define __DEPRECATED__(__ignored) __declspec(__deprecated__)
 #endif /* __declspec(__deprecated__) */
 #else
-#define __DEPRECATED__(x)
+#define __DEPRECATED__(__ignored)
 #endif /* __DEPRECATED__ */
 
 #if __has_attribute(__nothrow__)
@@ -451,24 +508,34 @@
 #define __NOUBSAN__
 #endif /* __NOUBSAN__ */
 
-#if __C23__ && __has_c_attribute(_Clang::__likely__)
-#define _AttrLikely(x) (x) [[_Clang::__likely__]]
+#if __has_attribute(__flag_enum__)
+#define __FLAG_ENUM__ __attribute__((__flag_enum__))
+#elif __C23__ && __has_c_attribute(_Clang::__flag_enum__)
+#define __FLAG_ENUM__ [[_Clang::__flag_enum__]]
+#elif __C23__ && __has_c_attribute(__gnu__::__flag_enum__)
+#define __FLAG_ENUM__ [[__gnu__::__flag_enum__]]
 #else
-#define _AttrLikely(x) (x)
+#define __FLAG_ENUM__
+#endif /* __FLAG_ENUM__ */
+
+#if __C23__ && __has_c_attribute(_Clang::__likely__)
+#define _AttrLikely(expr) (expr) [[_Clang::__likely__]]
+#else
+#define _AttrLikely(expr) (expr)
 #endif /* _AttrLikely */
 
 #if __C23__ && __has_c_attribute(_Clang::__unlikely__)
-#define _AttrUnlikely(x) (x) [[_Clang::__unlikely__]]
+#define _AttrUnlikely(expr) (expr) [[_Clang::__unlikely__]]
 #else
-#define _AttrUnlikely(x) (x)
+#define _AttrUnlikely(expr) (expr)
 #endif /* _AttrUnlikely */
 
 #if __has_builtin(__builtin_expect)
-#define __likely(x) _AttrLikely(__builtin_expect(x, 1))
-#define __unlikely(x) _AttrUnlikely(__builtin_expect(x, 0))
+#define __likely(expr) _AttrLikely(__builtin_expect(expr, 1))
+#define __unlikely(expr) _AttrUnlikely(__builtin_expect(expr, 0))
 #else
-#define __likely(x) _AttrLikely(x)
-#define __unlikely(x) _AttrUnlikely(x)
+#define __likely(expr) _AttrLikely(expr)
+#define __unlikely(expr) _AttrUnlikely(expr)
 #endif /* __likely & __unlikely */
 
 #ifdef __MAVITIX_INTERNAL__

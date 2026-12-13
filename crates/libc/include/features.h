@@ -37,7 +37,10 @@ typedef long double _Float80;
 #if __aarch64__ || __riscv64__ || (__x86_64__ && defined(__ANDROID__))
 typedef long double _Float128;
 #elif __x86_64__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpedantic"
 typedef __float128 _Float128;
+#pragma GCC diagnostic pop
 #endif
 #endif /* _Float128 */
 

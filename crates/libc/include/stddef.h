@@ -9,8 +9,11 @@ __EXT_CXX_BEGIN__
 #include <internal/__size_t.h>
 #include <internal/__wchar_t.h>
 
-#if __C11__
-typedef long double max_align_t;
+#if __C99__
+typedef struct {
+	signed long long int __max_align_pad_0;
+	long double __max_align_pad_1;
+} max_align_t;
 #endif /* max_align_t */
 
 #if defined(__typeof__) && defined(__nullptr__)

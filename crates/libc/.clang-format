@@ -77,13 +77,21 @@ SpaceInEmptyBraces: Never
 AttributeMacros: [
     __RETURNS_NONNULL__,
     __PRE_N3322_RET_NONNULL__,
+    __NULL_NONZERO_IS_UB__,
+    __N3322_UB__,
     __NULL_IS_UB__,
     __PRE_N3322_NULL_IS_UB__,
+    __UNSAFE_BUF_USE__,
+    __ACQ_HDL__,
+    __USE_HDL__,
+    __RLS_HDL__,
     __UB_IF__,
     __IMP_IF__,
     __ERR_IF__,
     __RDT_IF__,
     __MUST_USE__,
+    __NONSTR__,
+    __STR__,
     __RD__,
     __WR__,
     __RD_WR__,
@@ -104,7 +112,8 @@ AttributeMacros: [
     __WEAK__,
     __NORETURN__,
     __COLD__,
-    __NOUBSAN__
+    __NOUBSAN__,
+    __FLAG_ENUM__
 ]
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowAllArgumentsOnNextLine: false

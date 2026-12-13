@@ -43,9 +43,12 @@ __EXT_CXX_BEGIN__
  * | managarm-libc     | `__errno_location`  |
  * | redox-libc        | `__errno_location`  |
  * | cosmopolitan-libc | `__errno_location`  |
+ * | bsd-libc          | `__errno`           |
  * | apple-libc        | `__error`           |
  * | mingw-w64-libc    | `_errno`            |
  * | ucrt-libc         | `_errno`            |
+ * | newlib-libc       | `__errno`           |
+ * | kernel-libc       | [non-applicable]    |
  * -------------------------------------------
  */
 __RETURNS_NONNULL__ __MUST_USE__ __CONST__ __NOTHROW__ extern

@@ -80,7 +80,10 @@ int unsetenv(
 
 __MUST_USE__ __RD__(1) __RD_WR__(2) __CALLBACK__(fn, __, usr_ptr)
 __NOTHROW__ extern
-int on_exit(void (*_Nonnull fn)(int status, void *usr_ptr), void *usr_ptr);
+int on_exit(
+	void (*_Nonnull fn)(int status, void *_Nullable usr_ptr),
+	void *_Nullable usr_ptr
+);
 
 __MUST_USE__ __CALLBACK__(fn) __NOTHROW__ extern
 int atexit(void (*_Nonnull fn)(void));

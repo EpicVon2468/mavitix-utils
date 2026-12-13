@@ -104,49 +104,58 @@ struct flock {
 	off_t l_pid;
 };
 
-__MUST_USE__ __RD__(1) __NOTHROW__ extern
+__ACQ_HDL__(__FD_TAG__) __MUST_USE__ __STR__(1) __RD__(1) __NOTHROW__ extern
 int creat(
 	const char *_Nonnull path, /* path: *const c_char */
 	mode_t mode				   /* mode: u32 */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
-__MUST_USE__ __RD__(1) __NOTHROW__ extern
+__ACQ_HDL__(__FD_TAG__) __MUST_USE__ __STR__(1) __RD__(1) __NOTHROW__ extern
 int creat64(
 	const char *_Nonnull path, /* path: *const c_char */
 	mode_t mode				   /* mode: u32 */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
-__MUST_USE__ __RD__(1) __NOTHROW__ extern
+__ACQ_HDL__(__FD_TAG__) __MUST_USE__ __STR__(1) __RD__(1) __NOTHROW__ extern
 int open(
 	const char *_Nonnull path, /* path: *const c_char */
 	int flags,				   /* flags: i32 */
 	...						   /* ... */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
-__MUST_USE__ __RD__(1) __NOTHROW__ extern
+__ACQ_HDL__(__FD_TAG__) __MUST_USE__ __STR__(1) __RD__(1) __NOTHROW__ extern
 int open64(
 	const char *_Nonnull path, /* path: *const c_char */
 	int flags,				   /* flags: i32 */
 	...						   /* ... */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
-__MUST_USE__ __RD__(2) __NOTHROW__ extern
+__ACQ_HDL__(__FD_TAG__) __MUST_USE__ __STR__(2) __RD__(2) __NOTHROW__ extern
 int openat(
-	int fd,					   /* fd: i32 */
+	int dirfd,				   /* dirfd: i32 */
 	const char *_Nonnull path, /* path: *const c_char */
 	int flags,				   /* flags: i32 */
 	...						   /* ... */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
-__MUST_USE__ __RD__(2) __NOTHROW__ extern
+__ACQ_HDL__(__FD_TAG__) __MUST_USE__ __STR__(2) __RD__(2) __NOTHROW__ extern
 int openat64(
-	int fd,					   /* fd: i32 */
+	int dirfd,				   /* dirfd: i32 */
 	const char *_Nonnull path, /* path: *const c_char */
 	int flags,				   /* flags: i32 */
 	...						   /* ... */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
 __MUST_USE__ __NOTHROW__ extern
-int fcntl(int fd, int op, ...) __ERR_IF__("EBADF", fd == -1);
+int fcntl(
+	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
+	int op,							/* op: i32 */
+	...								/* ... */
+) __ERR_IF__("EBADF", fd == -1);
+
 __MUST_USE__ __NOTHROW__ extern
-int fcntl64(int fd, int op, ...) __ERR_IF__("EBADF", fd == -1);
+int fcntl64(
+	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
+	int op,							/* op: i32 */
+	...								/* ... */
+) __ERR_IF__("EBADF", fd == -1);

@@ -82,22 +82,22 @@ __EXT_CXX_BEGIN__
 
 __MUST_USE__ __WR__(2, 3) __NOTHROW__ extern
 ssize_t read(
-	int fd,				/* fd: i32 */
-	void *_Nonnull dst, /* dst: *mut u8 */
-	size_t len			/* len: usize */
+	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
+	void *_Nonnull dst,				/* dst: *mut u8 */
+	size_t len						/* len: usize */
 ) __IMP_IF__(len > __SSIZE_MAX__) __ERR_IF__("EFAULT", dst == __NULL__)
 __ERR_IF__("EBADF", fd == -1) __RDT_IF__(len == 0);
 
 __MUST_USE__ __RD__(2, 3) __NOTHROW__ extern
 ssize_t write(
-	int fd,					  /* fd: i32 */
-	const void *_Nonnull src, /* buf: *const u8 */
-	size_t len				  /* len: usize */
+	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
+	const void *_Nonnull src,		/* buf: *const u8 */
+	size_t len						/* len: usize */
 ) __IMP_IF__(len > __SSIZE_MAX__) __ERR_IF__("EFAULT", src == __NULL__)
 __ERR_IF__("EBADF", fd == -1) __RDT_IF__(len == 0);
 
 __MUST_USE__ __NOTHROW__ extern
-int close(int fd) __ERR_IF__("EBADF", fd == -1);
+int close(int fd __RLS_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
 int rmdir(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
@@ -111,16 +111,16 @@ char *getcwd(
 	size_t size /* size: usize */
 ) __ERR_IF__("EINVAL", buf != __NULL__ && size == 0);
 
-__UNAVAILABLE__("Use of `getwd` is strictly prohibited")
+__UNSAFE_BUF_USE__ __UNAVAILABLE__("Use of `getwd` is strictly prohibited")
 __DEPRECATED__("Use of `getwd` is highly discouraged") __CONST__
 __NOTHROW__ extern
-char *getwd(char *buf) __ERR_IF__("EINVAL", buf == __NULL__);
+char *getwd(char *_Nonnull buf) __ERR_IF__("EINVAL", buf == __NULL__);
 
 __MUST_USE__ __NOTHROW__ extern
-int isatty(int fd) __ERR_IF__("EBADF", fd == -1);
+int isatty(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
-char *ttyname(int fd) __ERR_IF__("EBADF", fd == -1);
+char *ttyname(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
 int symlink(

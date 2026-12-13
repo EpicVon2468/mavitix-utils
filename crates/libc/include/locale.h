@@ -31,7 +31,7 @@ __EXT_CXX_BEGIN__
  * For the above reasons, `setlocale`'s function prototype has been
  * modified to return `const char *` instead of `char *`.
  */
-__NOTHROW__ extern
+__STR__(2) __NOTHROW__ extern
 const char *setlocale(int category, const char *_Nullable locale);
 
 /* ABI compat */
@@ -65,7 +65,7 @@ struct lconv {
 __RETURNS_NONNULL__ __NOTHROW__ extern
 const struct lconv *localeconv(void);
 
-__NOTHROW__ extern
+__STR__(2) __NOTHROW__ extern
 locale_t newlocale(int category_mask, const char *locale, locale_t base);
 
 __NOTHROW__ extern
