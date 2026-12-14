@@ -140,6 +140,7 @@ cfg_select! {
 							},
 						};
 
+						// TODO: Test setting this to `u16`.
 						type __mask = u32;
 
 						const NEG_BITS: isize = -16;
@@ -233,6 +234,52 @@ cfg_select! {
 				(vector as *const c_char)
 					.add(mask.trailing_zeros() as usize >> BIT_OFF)
 					.offset_from_unsigned(r#str)
+			}
+		}
+	},
+	all(target_arch = "x86", target_feature = "sse") => {
+		#[unsafe(no_mangle)]
+		pub unsafe extern "C" fn strlen(r#str: *const c_char) -> usize {
+			use core::{arch::asm, hint::unreachable_unchecked};
+
+			// FIXME: Segfault
+			unsafe {
+				asm!(
+					"mov ecx, edi", // let mut vector@ecx: *mut __m64 = r#str as *mut __m64;
+					"and ecx, {neg_bits}", // vector@ecx = (vector@ecx as isize & NEG_BITS) as *mut __m64;
+					"mov edx, edi", // let mut skew@edx: isize = r#str as isize;
+					"and edx, {pos_bits}", // skew = skew & POS_BITS;
+					"pxor mm0, mm0", // let mut tmp@mm0: __m64 = _mm_setzero_si64();
+					"pcmpeqb mm0, MMWORD PTR [ecx]", // _mm_cmpeq_pi8(&mut tmp@mm0, *vector@ecx);
+					// FIXME: This is sse(v1) only, need an pure mmx equivalent.
+					"pmovmskb eax, mm0", // let mut mask@eax: u32 = _mm_movemask_pi8(tmp@mm0);
+					"mov cl, dl",
+					"shr eax, cl",
+					"shr eax, cl",
+					// "shr eax, edx", // mask@eax >>= skew@edx;
+					// "shl eax, edx", // mask@eax <<= skew@edx;
+					"test eax, eax", // mask@eax == 0
+					"jne 3f", // if mask@eax != 0 { goto loop_end; };
+					"2:", // loop_start:
+					"add ecx, {__m64_size}", // vector@ecx.add(1)
+					"pxor mm0, mm0", // tmp@mm0 = _mm_setzero_si64();
+					"pcmpeqb mm0, MMWORD PTR [ecx]", // _mm_cmpeq_pi8(&mut tmp@mm0, *vector@ecx);
+					// FIXME: This is sse(v1) only, need an pure mmx equivalent.
+					"pmovmskb eax, mm0", // mask@eax = _mm_movemask_pi8(tmp@mm0);
+					"test eax, eax", // mask@eax == 0
+					"je 2b", // if mask@eax == 0 { goto loop_start; };
+					"3:", // loop_end:
+					"bsf eax, eax", // mask.trailing_zeros() as usize
+					"add eax, ecx", // + vector as usize
+					"sub eax, edi", // offset_from_unsigned(r#str)
+					"ret",
+					in("edi") r#str,
+					neg_bits = const -8_isize,
+					pos_bits = const 7_isize,
+					__m64_size = const 8,
+					options(readonly),
+				);
+				unreachable_unchecked();
 			}
 		}
 	},
