@@ -85,9 +85,9 @@ cfg_select! {
 							return mask as __mask;
 						}
 
-						const NEG_BITS: isize = -64;
-						const POS_BITS: isize = 63;
-						const BIT_OFF: isize = 0;
+						const NEG_BYTES: isize = -64;
+						const POS_BYTES: isize = 63;
+						const SHIFT: isize = 0;
 					},
 					target_feature = "avx2" => {
 						cfg_select! {
@@ -113,9 +113,9 @@ cfg_select! {
 
 						type __mask = u32;
 
-						const NEG_BITS: isize = -32;
-						const POS_BITS: isize = 31;
-						const BIT_OFF: isize = 0;
+						const NEG_BYTES: isize = -32;
+						const POS_BYTES: isize = 31;
+						const SHIFT: isize = 0;
 					},
 					// sse2 is x86-64-v1, and optionally supported on i386.
 					target_feature = "sse2" => {
@@ -143,9 +143,9 @@ cfg_select! {
 						// TODO: Test setting this to `u16`.
 						type __mask = u32;
 
-						const NEG_BITS: isize = -16;
-						const POS_BITS: isize = 15;
-						const BIT_OFF: isize = 0;
+						const NEG_BYTES: isize = -16;
+						const POS_BYTES: isize = 15;
+						const SHIFT: isize = 0;
 					},
 				},
 				any(target_arch = "aarch64", target_arch = "arm") => cfg_select! {
@@ -204,16 +204,16 @@ cfg_select! {
 							}
 						}
 
-						const NEG_BITS: isize = -16;
-						const POS_BITS: isize = 15;
-						const BIT_OFF: isize = 2;
+						const NEG_BYTES: isize = -16;
+						const POS_BYTES: isize = 15;
+						const SHIFT: isize = 2;
 					},
 				},
 			};
 
 			let zeroed_vector: __simd_ivec = unsafe { __setzero_si() };
-			let mut vector: *mut __simd_ivec = (r#str as isize & NEG_BITS) as *mut __simd_ivec;
-			let skew: isize = (r#str as isize & POS_BITS) << BIT_OFF;
+			let mut vector: *mut __simd_ivec = (r#str as isize & NEG_BYTES) as *mut __simd_ivec;
+			let skew: isize = (r#str as isize & POS_BYTES) << SHIFT;
 			let mut mask: __mask =
 				unsafe { __movemask_epi8(__cmpeq_epi8(__loadu_si(vector), zeroed_vector)) }
 					as __mask;
@@ -232,7 +232,7 @@ cfg_select! {
 			}
 			unsafe {
 				(vector as *const c_char)
-					.add(mask.trailing_zeros() as usize >> BIT_OFF)
+					.add(mask.trailing_zeros() as usize >> SHIFT)
 					.offset_from_unsigned(r#str)
 			}
 		}
