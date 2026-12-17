@@ -29,7 +29,7 @@ struct utsname {
  * None.
  *
  * # Errors
- * - `EFAULT` if `dst` is invalid.
+ * - `EFAULT` if `dst` is an invalid handle.
  *
  * # Notes
  * The `domainname` field is a GNU extension.

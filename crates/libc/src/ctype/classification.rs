@@ -136,7 +136,7 @@ alias_locale!(isxdigit);
 
 #[unsafe(no_mangle)]
 pub extern "C" fn isascii(ch: i32) -> i32 {
-	(ch < 0x80) as i32
+	((ch as u32) < 0x80) as i32
 }
 
 alias_locale!(isascii);

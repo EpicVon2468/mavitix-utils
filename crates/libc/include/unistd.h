@@ -198,6 +198,27 @@ int truncate(
 __MUST_USE__ __NOTHROW__ extern
 int ftruncate(int fd, off_t len) __ERR_IF__("EBADF", fd == -1);
 
+/*
+ * # Description
+ * Invokes the system call specified by `number`.
+ *
+ * # Standards
+ * None.
+ *
+ * # Undefined Behaviour
+ * Always; see Notes.
+ *
+ * # Errors
+ * - `ENOSYS` if the requested syscall is not implemented.
+ * Other errors are determined by the syscall being made.
+ *
+ * # Notes
+ * The lack of a length parameter for the variadic parameters necessitates that
+ * implementations must invoke undefined behaviour and read random bytes from
+ * registers or the stack when implementing this function.  On Linux, the kernel
+ * simply ignores the other parameters, but undefined behaviour is still invoked
+ * in userspace regardless.
+ */
 __MUST_USE__ __NOUBSAN__ __NOTHROW__ extern
 long int syscall(long int number, ...) __ERR_IF__("ENOSYS", number < 0);
 

@@ -280,7 +280,7 @@ cfg_select! {
 					options(readonly),
 				);
 				unreachable_unchecked();
-			}
+			};
 		}
 	},
 	_ => {

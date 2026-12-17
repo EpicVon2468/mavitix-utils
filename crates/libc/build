@@ -353,6 +353,14 @@ OBJECT_FILES+=" target/release/artefacts/_exit.o"
 OBJECT_FILES+=" target/release/artefacts/utsname.o"
 "$RUSTC" $RUSTFLAGS src/sys/sendfile.rs
 OBJECT_FILES+=" target/release/artefacts/sendfile.o"
+"$RUSTC" $RUSTFLAGS src/sys/mman/mmap.rs
+OBJECT_FILES+=" target/release/artefacts/mmap.o"
+"$RUSTC" $RUSTFLAGS src/sys/mman/pkey.rs
+OBJECT_FILES+=" target/release/artefacts/pkey.o"
+"$RUSTC" $RUSTFLAGS src/sys/mman/mprotect.rs
+OBJECT_FILES+=" target/release/artefacts/mprotect.o"
+"$RUSTC" $RUSTFLAGS src/sys/mman/msync.rs
+OBJECT_FILES+=" target/release/artefacts/msync.o"
 
 "$RUSTC" $RUSTFLAGS src/ctype/classification.rs
 OBJECT_FILES+=" target/release/artefacts/classification.o"

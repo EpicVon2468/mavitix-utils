@@ -82,7 +82,7 @@ char *strndup(
  * expressions.  Unfortunately, it's also the only way to implement this without
  * GNU statement expressions.
  */
-#define strdupa(str) (strcpy(alloca(strlen(src) + 1), src))
+#define strdupa(str) (strcpy(alloca(strlen(str) + 1), str))
 #endif /* strdupa */
 
 /*

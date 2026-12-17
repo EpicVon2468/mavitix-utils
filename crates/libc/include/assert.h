@@ -6,7 +6,7 @@ __EXT_CXX_BEGIN__
 #define __STDC_VERSION_ASSERT_H__ 202311L
 
 /* Mock glibc for compat */
-__NORETURN__ __COLD__ __NOTHROW__ extern
+__NORETURN__ __STR__(1) __STR__(2) __STR__(4) __COLD__ __NOTHROW__ extern
 void __assert_fail(
 	const char *const __restrict__ _Nonnull condition,
 	const char *const __restrict__ _Nonnull file,

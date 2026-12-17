@@ -81,6 +81,7 @@ void *__va_arg_fp(va_list ap, const size_t size, const size_t align) {
 	default: __va_arg_mem \
 )
 
+#undef __x86_64_va_arg_bool
 #if __C23__
 #define __x86_64_va_arg_bool bool
 #elif __C99__

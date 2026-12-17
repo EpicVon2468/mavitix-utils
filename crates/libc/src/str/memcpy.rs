@@ -244,7 +244,13 @@ unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut
 			target_arch = "x86" => unsafe { __mmx_cpy(dst.add(len), src.add(len)) },
 			// As a fallback, if there's no SIMD, just copy via `u64` chunks.
 			// SAFETY: This function is always called with the pointers on an aligned boundary.
-			_ => unsafe { *(dst.add(len) as *mut u64) = *(src.add(len) as *const u64) },
+			_ => unsafe {
+				*(dst.add(len) as *mut u64) = cfg_select! {
+					// This is actively broken only when running under Miri.
+					miri => core::ptr::read_unaligned(src.add(len) as *const u64),
+					not(miri) => *(src.add(len) as *const u64),
+				};
+			},
 		};
 	}
 }

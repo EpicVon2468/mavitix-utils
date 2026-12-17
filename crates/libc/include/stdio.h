@@ -51,31 +51,31 @@ int fileno(FILE *_Nonnull stream);
 #pragma GCC diagnostic ignored "-Wincompatible-library-redeclaration"
 #endif
 
-__NULL_IS_UB__(1) __RD__(1) __NOTHROW__ extern
+__NULL_IS_UB__(1) __STR__(1) __RD__(1) __NOTHROW__ extern
 int printf(const char *__restrict__ _Nonnull fmt, ...);
-__NULL_IS_UB__(1) __RD__(1) __NOTHROW__ extern
+__NULL_IS_UB__(1) __STR__(1) __RD__(1) __NOTHROW__ extern
 int vprintf(const char *__restrict__ _Nonnull fmt, va_list ap);
 
-__NULL_IS_UB__(1, 2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
+__NULL_IS_UB__(1, 2) __STR__(2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
 int fprintf(
 	FILE *__restrict__ _Nonnull stream,
 	const char *__restrict__ _Nonnull fmt,
 	...
 );
-__NULL_IS_UB__(1, 2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
+__NULL_IS_UB__(1, 2) __STR__(2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
 int vfprintf(
 	FILE *__restrict__ _Nonnull stream,
 	const char *__restrict__ _Nonnull fmt,
 	va_list ap
 );
 
-__NULL_IS_UB__(2) __RD__(2) __NOTHROW__ extern
+__NULL_IS_UB__(2) __STR__(2) __RD__(2) __NOTHROW__ extern
 int dprintf(
 	int fd __USE_HDL__(__FD_TAG__),
 	const char *__restrict__ _Nonnull fmt,
 	...
 );
-__NULL_IS_UB__(2) __RD__(2) __NOTHROW__ extern
+__NULL_IS_UB__(2) __STR__(2) __RD__(2) __NOTHROW__ extern
 int vdprintf(
 	int fd __USE_HDL__(__FD_TAG__),
 	const char *__restrict__ _Nonnull fmt,
@@ -94,13 +94,14 @@ int fclose(FILE *_Nonnull stream);
 __NOTHROW__ extern
 int fflush(FILE *_Nullable stream);
 
-__NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
+__NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2) __RD__(1) __RD__(2)
+__NOTHROW__ extern
 FILE *fopen(
 	const char *__restrict__ _Nonnull filename,
 	const char *__restrict__ _Nonnull mode
 );
 
-__NULL_IS_UB__(2) __MUST_USE__ __RD__(2) __NOTHROW__ extern
+__NULL_IS_UB__(2) __MUST_USE__ __STR__(2) __RD__(2) __NOTHROW__ extern
 FILE *fdopen(
 	/* "Release" in the sense that the returned stream manages the lifetime. */
 	int fd __RLS_HDL__(__FD_TAG__), /* fd: i32 */

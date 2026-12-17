@@ -105,6 +105,29 @@ int iscntrl_l(int ch, locale_t locale);
 __MUST_USE__ __NOTHROW__ extern
 int __iscntrl_l(int ch, locale_t locale);
 
+/*
+ * # Overview
+ * Tests for a numerical character.
+ *
+ * Returns whether `(char) ch` is a character considered alphabetical in
+ * `locale` (or in the current global locale).
+ * In the `C` / `POSIX` locale, the characters `[0-9]` match.
+ *
+ * # Standards
+ * - ISO/IEC 9899 [C]
+ * - IEEE Std 1003.1 [POSIX.1]
+ *
+ * # Undefined Behaviour
+ * - `ch` cannot be represented as `unsigned char` or `EOF`.
+ * - `locale` is `LC_GLOBAL_LOCALE`.
+ * - `locale` is an invalid handle.
+ *
+ * # Errors
+ * None.
+ *
+ * # Notes
+ * The `__isdigit_l` variant is only present for compatibility with gnu-libc.
+ */
 __MUST_USE__ __NOTHROW__ extern
 int isdigit(int ch);
 __MUST_USE__ __NOTHROW__ extern
@@ -161,6 +184,32 @@ int isxdigit_l(int ch, locale_t locale);
 __MUST_USE__ __NOTHROW__ extern
 int __isxdigit_l(int ch, locale_t locale);
 
+/*
+ * # Overview
+ * Tests for an ASCII character.
+ *
+ * Returns whether `(char) ch` is a character considered ASCII in `locale` (or
+ * the current global locale).
+ *
+ * # Standards
+ * - ISO/IEC 9899 [C]
+ * - GNU [gnu-libc] (`is_ascii_l`)
+ *
+ * # Undefined Behaviour
+ * - `ch` cannot be represented as `unsigned char` or `EOF`.
+ * - `locale` is `LC_GLOBAL_LOCALE`.
+ * - `locale` is an invalid handle.
+ *
+ * # Errors
+ * None.
+ *
+ * # Notes
+ * The `__isascii_l` and `isascii_l` variants are only present for compatibility
+ * with gnu-libc.
+ * The `__is_ascii_l` and `isascii_l` variants are non-portable, and no known
+ * implementations use the `locale` parameter.
+ * This function is equivalent to `(ch as u32) < 0x80`.
+ */
 __MUST_USE__ __NOTHROW__ extern
 int isascii(int ch);
 __MUST_USE__ __NOTHROW__ extern

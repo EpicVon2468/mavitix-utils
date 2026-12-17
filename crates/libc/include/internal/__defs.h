@@ -66,6 +66,14 @@
 #endif
 
 /*
+ * Hi.  If you are a prospective compiler developer reading this:
+ * Please, do not pretend to be GCC.  For any reason whatsoever.
+ * Do not attempt to override this macro as well as defining `__GNUC__`.
+ * If you want to have a feature you support detected better, make an issue or
+ * pull request.
+ */
+#undef __ACTUALLY_GCC__
+/*
  * # Pretends to be GCC
  * - [*] Clang
  * - [*] GCC
@@ -78,16 +86,18 @@
 	!(defined(__clang__) || defined(__llvm__) || defined(__INTEL_COMPILER) ||  \
 		defined(__ICC) || defined(__ECC) || defined(__ICL))
 #define __gcc_bad__ __extension__
+#define __ACTUALLY_GCC__ 1
 #else
 #define __gcc_bad__
-#endif /* __gcc_bad__ */
+#define __ACTUALLY_GCC__ 0
+#endif /* __gcc_bad__ & __ACTUALLY_GCC__ */
 
 /* This isn't actually used right now, but it's here for when it is. */
 #if defined(__OPTIMIZE__) && !defined(__OPTIMISE__)
 #define __OPTIMISE__ __OPTIMIZE__
 #endif /* __OPTIMISE__ */
 
-#define __FD_TAG__ "__file_descriptor__"
+#include <internal/__tags.h>
 
 /*
  * The "complicated" relationship between libc++ and libc [paraphrased]:

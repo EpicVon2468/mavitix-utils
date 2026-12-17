@@ -24,32 +24,40 @@
 #define __STDC_IEC_60559_DFP__ 202311L
 #endif
 
-#if __is_identifier(_Float32)
+#if __is_identifier(_Float32) ||                                               \
+	!(defined(__SIZEOF_FLOAT32__) || defined(__FLOAT32__))
 typedef float _Float32;
 #endif /* _Float32 */
-#if __is_identifier(_Float64)
+
+#if __is_identifier(_Float64) ||                                               \
+	!(defined(__SIZEOF_FLOAT64__) || defined(__FLOAT64__))
 typedef double _Float64;
 #endif /* _Float64 */
-#if __is_identifier(_Float80) && __x86_64__ && !defined(__ANDROID__)
+
+#if (                                                                          \
+	__is_identifier(_Float80) ||                                               \
+	!(defined(__SIZEOF_FLOAT80__) || defined(__FLOAT80__))                     \
+) && __x86_64__ &&                                                             \
+	!defined(__ANDROID__)
 typedef long double _Float80;
 #endif /* _Float80 */
-#if __is_identifier(_Float128)
+
+#if __is_identifier(_Float128) || !__ACTUALLY_GCC__
 #if __aarch64__ || __riscv64__ || (__x86_64__ && defined(__ANDROID__))
 typedef long double _Float128;
-#elif __x86_64__
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wpedantic"
+#elif __x86_64__ && (defined(__FLOAT128__) || defined(__SIZEOF_FLOAT128__))
 typedef __float128 _Float128;
-#pragma GCC diagnostic pop
 #endif
 #endif /* _Float128 */
 
 #if __is_identifier(_Float32x)
 typedef double _Float32x;
 #endif /* _Float32x */
+
 #if __is_identifier(_Float64x)
 typedef long double _Float64x;
 #endif /* _Float64x */
+
 /* Spec says _Float128x is optional */
 
 #ifdef __TMP_IS_IDENT__
