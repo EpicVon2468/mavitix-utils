@@ -161,6 +161,12 @@ pub unsafe extern "C" fn memset(dst: *mut u8, value: i32, len: usize) -> *mut u8
 }
 
 #[inline(never)]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn memset_explicit(dst: *mut u8, value: i32, len: usize) -> *mut u8 {
+	return unsafe { memset(dst, value, len) };
+}
+
+#[inline(never)]
 unsafe fn __aligned_memset(dst: *mut u8, value: largest_simd_vector, mut len: usize) -> *mut u8 {
 	loop {
 		if len < 16 {

@@ -7,6 +7,7 @@
 #define __C11__ 0
 #define __C17__ 0
 #define __C23__ 0
+#define __C2Y__ 0
 
 #if defined(__STDC__) || defined(__STDC_VERSION__)
 #undef __C89__
@@ -53,5 +54,10 @@
 #undef __C23__
 #define __C23__ 1
 #endif /* C23 */
+
+#if __STDC_VERSION__ > 202311L
+#undef __C2Y__
+#define __C2Y__ 1
+#endif /* C2Y */
 
 #endif /* __STDC_VERSION__ */

@@ -386,6 +386,8 @@ OBJECT_FILES+=" target/release/artefacts/memcpy.o"
 OBJECT_FILES+=" target/release/artefacts/memmove.o"
 "$RUSTC" $RUSTFLAGS src/str/memset.rs
 OBJECT_FILES+=" target/release/artefacts/memset.o"
+"$RUSTC" $RUSTFLAGS src/str/memfrob.rs
+OBJECT_FILES+=" target/release/artefacts/memfrob.o"
 "$RUSTC" $RUSTFLAGS src/str/strlen.rs
 OBJECT_FILES+=" target/release/artefacts/strlen.o"
 "$RUSTC" $RUSTFLAGS src/str/strerror.rs

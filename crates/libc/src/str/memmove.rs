@@ -20,3 +20,8 @@ pub unsafe extern "C" fn memmove(dst: *mut u8, src: *const u8, len: usize) -> *m
 	}
 	dst
 }
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bcopy(src: *const u8, dst: *mut u8, len: usize) {
+	unsafe { memmove(dst, src, len) };
+}

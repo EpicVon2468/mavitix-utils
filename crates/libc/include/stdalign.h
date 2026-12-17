@@ -4,11 +4,11 @@
 #define __alignas_is_defined 1
 
 #if (__C11__ || __has_keyword(_Alignas)) && !__C23__
-#define alignas(value) _Alignas(value)
+#define alignas _Alignas
 #endif /* alignas */
 
 #define __alignof_is_defined 1
 
-#if defined(_Alignof) && !__C23__
-#define alignof(value) _Alignof(value)
+#if (__C11__ || __has_keyword(_Alignof)) && !__C23__
+#define alignof _Alignof
 #endif /* alignof */

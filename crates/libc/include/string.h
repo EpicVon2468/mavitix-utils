@@ -30,7 +30,15 @@ __PRE_N3322_RET_NONNULL__ __NULL_NONZERO_IS_UB__(1, 3)
 __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3) __NOTHROW__ extern
 void *memset(
 	void *_PreN3322Nonnull dst, /* dst: *mut u8 */
-	int value,					/* value: u8 */
+	int value,					/* value: i32 */
+	size_t len					/* len: usize */
+) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
+
+__PRE_N3322_RET_NONNULL__ __NULL_NONZERO_IS_UB__(1, 3)
+__PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3) __NOINLINE__ __NOTHROW__ extern
+void *memset_explicit(
+	void *_PreN3322Nonnull dst, /* dst: *mut u8 */
+	int value,					/* value: i32 */
 	size_t len					/* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
 
@@ -42,6 +50,12 @@ int memcmp(
 	size_t len
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
 __RDT_IF__(len == 0);
+
+__RETURNS_NONNULL__ __NULL_IS_UB__(1) __RD_WR__(1, 2) __NOTHROW__ extern
+void *memfrob(
+	void *_Nonnull dst, /* dst: *mut u8 */
+	size_t len			/* len: usize */
+) __UB_IF__(dst == __NULL__) __RDT_IF__(len == 0);
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2)
 __RD__(2) __WR__(1) __NOTHROW__ extern
@@ -90,7 +104,7 @@ char *strndup(
  * TODO
  *
  * # Standards
- * - GNU
+ * - GNU [gnu-libc]
  *
  * # Undefined Behaviour
  * TODO

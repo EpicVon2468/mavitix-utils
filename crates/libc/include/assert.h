@@ -5,6 +5,10 @@ __EXT_CXX_BEGIN__
 
 #define __STDC_VERSION_ASSERT_H__ 202311L
 
+#if __C11__ && !__C23__
+#define static_assert _Static_assert
+#endif
+
 /* Mock glibc for compat */
 __NORETURN__ __STR__(1) __STR__(2) __STR__(4) __COLD__ __NOTHROW__ extern
 void __assert_fail(

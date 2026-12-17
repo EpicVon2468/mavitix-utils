@@ -3,12 +3,13 @@
 
 __EXT_CXX_BEGIN__
 
-#if (                                                                          \
-	__C11__ || __has_extension(c_thread_local) || __has_keyword(_Thread_local) \
-) && !__C23__
+#if !__C23__
+#if __C11__ || __has_extension(__c_thread_local__) ||                          \
+	__has_keyword(_Thread_local)
 #define thread_local _Thread_local
-#elif __has_keyword(__thread) && !__C23__
+#elif __has_keyword(__thread)
 #define thread_local __thread
+#endif
 #endif /* thread_local */
 
 __EXT_CXX_END__
