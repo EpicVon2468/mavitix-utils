@@ -115,4 +115,7 @@ __MUST_USE__ __WR__(1) __NOTHROW__ extern
 char *gets(char *_Nonnull);
 #endif
 
+__NOTHROW__ extern
+int putc(int value, FILE *_Nonnull stream);
+
 __EXT_CXX_END__

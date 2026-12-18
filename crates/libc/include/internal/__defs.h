@@ -38,13 +38,6 @@
 #define __has_extension(x) __has_feature(x)
 #endif /* __has_extension */
 
-#if defined(__clang__) || defined(__llvm__) || defined(__GNUC__) ||            \
-	defined(__slimcc__) || defined(__TINYC__) || defined(__PCCC__)
-#define __CLANG_LIKE__ 1
-#else
-#define __CLANG_LIKE__ 0
-#endif /* __CLANG_LIKE__ */
-
 #if __has_warning("-Wunknown-pragmas")
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #endif
@@ -65,32 +58,7 @@
 #pragma GCC diagnostic error "-Wnonnull"
 #endif
 
-/*
- * Hi.  If you are a prospective compiler developer reading this:
- * Please, do not pretend to be GCC.  For any reason whatsoever.
- * Do not attempt to override this macro as well as defining `__GNUC__`.
- * If you want to have a feature you support detected better, make an issue or
- * pull request.
- */
-#undef __ACTUALLY_GCC__
-/*
- * # Pretends to be GCC
- * - [*] Clang
- * - [*] GCC
- * - [*] ICC [Intel C Compiler]
- * - [ ] SlimCC
- * - [ ] TinyCC
- * - [ ] PCCC
- */
-#if defined(__GNUC__) &&                                                       \
-	!(defined(__clang__) || defined(__llvm__) || defined(__INTEL_COMPILER) ||  \
-		defined(__ICC) || defined(__ECC) || defined(__ICL))
-#define __gcc_bad__ __extension__
-#define __ACTUALLY_GCC__ 1
-#else
-#define __gcc_bad__
-#define __ACTUALLY_GCC__ 0
-#endif /* __gcc_bad__ & __ACTUALLY_GCC__ */
+#include <internal/__compilers.h>
 
 /* This isn't actually used right now, but it's here for when it is. */
 #if defined(__OPTIMIZE__) && !defined(__OPTIMISE__)
@@ -189,11 +157,7 @@
 #define __RETURNS_NONNULL__
 #endif /* __RETURNS_NONNULL__ */
 
-/*
- * Future-proofing.
- * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
- */
-#ifdef __MAVITIX_USE_N3322
+#if __C2Y__ || defined(__MAVITIX_USE_N3322)
 #define __PRE_N3322_RET_NONNULL__
 #else
 #define __PRE_N3322_RET_NONNULL__ __RETURNS_NONNULL__
@@ -213,12 +177,8 @@
 #define __NULL_IS_UB__(...)
 #endif /* __NULL_IS_UB__ */
 
-/*
- * Future-proofing.
- * In 2029, if N3322 & C2Y are ratified, then make this do nothing in C2Y.
- * TODO: Phase this out when Clang supports `__nonnull_if_nonzero__`.
- */
-#ifdef __MAVITIX_USE_N3322
+/* TODO: Phase this out when Clang supports `__nonnull_if_nonzero__`. */
+#if __C2Y__ || defined(__MAVITIX_USE_N3322)
 #define __PRE_N3322_NULL_IS_UB__(...)
 #else
 #define __PRE_N3322_NULL_IS_UB__ __NULL_IS_UB__

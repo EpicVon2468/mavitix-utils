@@ -1,5 +1,6 @@
 #pragma once
 #include <internal/__checks.h>
+#include <internal/__compilers.h>
 
 #if !defined(__is_identifier)
 #define __is_identifier(x) 0
@@ -24,13 +25,17 @@
 #define __STDC_IEC_60559_DFP__ 202311L
 #endif
 
-#if __is_identifier(_Float32) ||                                               \
-	!(defined(__SIZEOF_FLOAT32__) || defined(__FLOAT32__))
+#if (                                                                          \
+	__is_identifier(_Float32) ||                                               \
+	!(defined(__SIZEOF_FLOAT32__) || defined(__FLOAT32__))                     \
+) && !__ACTUALLY_GCC__
 typedef float _Float32;
 #endif /* _Float32 */
 
-#if __is_identifier(_Float64) ||                                               \
-	!(defined(__SIZEOF_FLOAT64__) || defined(__FLOAT64__))
+#if (                                                                          \
+	__is_identifier(_Float64) ||                                               \
+	!(defined(__SIZEOF_FLOAT64__) || defined(__FLOAT64__))                     \
+) && !__ACTUALLY_GCC__
 typedef double _Float64;
 #endif /* _Float64 */
 
@@ -42,7 +47,7 @@ typedef double _Float64;
 typedef long double _Float80;
 #endif /* _Float80 */
 
-#if __is_identifier(_Float128) || !__ACTUALLY_GCC__
+#if __is_identifier(_Float128) && !__ACTUALLY_GCC__
 #if __aarch64__ || __riscv64__ || (__x86_64__ && defined(__ANDROID__))
 typedef long double _Float128;
 #elif __x86_64__ && (defined(__FLOAT128__) || defined(__SIZEOF_FLOAT128__))

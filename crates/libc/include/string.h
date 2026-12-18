@@ -8,6 +8,11 @@ __EXT_CXX_BEGIN__
 #include <internal/__locale_t.h>
 #include <internal/__size_t.h>
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_memcpy) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define memcpy(dst, src, len) __builtin_memcpy(dst, src, len)
+#else
 __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2)
 __RD__(2, 3) __WR__(1, 3) __NOTHROW__ extern
 void *memcpy(
@@ -16,7 +21,13 @@ void *memcpy(
 	size_t len									   /* len: usize */
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
 __RDT_IF__(len == 0);
+#endif /* memcpy */
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_memmove) &&               \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define memmove(dst, src, len) __builtin_memmove(dst, src, len)
+#else
 __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __RD__(2)
 __RD_WR__(1) __NOTHROW__ extern
 void *memmove(
@@ -25,7 +36,13 @@ void *memmove(
 	size_t len						  /* len: usize */
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
 __RDT_IF__(len == 0);
+#endif /* memmmove */
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_memset) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define memset(dst, value, len) __builtin_memset(dst, value, len)
+#else
 __PRE_N3322_RET_NONNULL__ __NULL_NONZERO_IS_UB__(1, 3)
 __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3) __NOTHROW__ extern
 void *memset(
@@ -33,6 +50,7 @@ void *memset(
 	int value,					/* value: i32 */
 	size_t len					/* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
+#endif /* memset */
 
 __PRE_N3322_RET_NONNULL__ __NULL_NONZERO_IS_UB__(1, 3)
 __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3) __NOINLINE__ __NOTHROW__ extern
@@ -42,6 +60,11 @@ void *memset_explicit(
 	size_t len					/* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_memcmp) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define memcmp(first, second, len) __builtin_memcmp(first, second, len)
+#else
 __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1, 3)
 __RD__(2, 3) __PURE__ __NOTHROW__ extern
 int memcmp(
@@ -50,6 +73,21 @@ int memcmp(
 	size_t len
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
 __RDT_IF__(len == 0);
+#endif /* memcmp */
+
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_memchr) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define memchr(src, value, len) __builtin_memchr(src, value, len)
+#else
+__NULL_NONZERO_IS_UB__(1, 3) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__
+__RD__(1, 3) __NOTHROW__ extern
+void *memchr(
+	const void *_PreN3322Nonnull src, /* src: *const c_void */
+	int value,						  /* value: i32 */
+	size_t len						  /* len: usize */
+) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0);
+#endif /* memchr */
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1) __RD_WR__(1, 2) __NOTHROW__ extern
 void *memfrob(
@@ -57,13 +95,24 @@ void *memfrob(
 	size_t len			/* len: usize */
 ) __UB_IF__(dst == __NULL__) __RDT_IF__(len == 0);
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strcpy) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strcpy(dst, src) __builtin_strcpy(dst, src)
+#else
 __RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2)
 __RD__(2) __WR__(1) __NOTHROW__ extern
 char *strcpy(
 	char *__restrict__ _Nonnull dst,	  /* dst: *mut c_char */
 	const char *__restrict__ _Nonnull src /* src: *const c_char */
 ) __UB_IF__(dst == __NULL__ || src == __NULL__);
+#endif /* strcpy */
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strncpy) &&               \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strncpy(dst, src, len) __builtin_strncpy(dst, src, len)
+#else
 __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2)
 __MUST_USE__ __STR__(1) __STR__(2) __RD__(2, 3) __WR__(1, 3) __NOTHROW__ extern
 char *strncpy(
@@ -72,6 +121,7 @@ char *strncpy(
 	size_t len									   /* len: usize */
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
 __RDT_IF__(len == 0);
+#endif /* strncpy */
 
 __NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __NOTHROW__ extern
 char *strdup(const char *_Nonnull str) __UB_IF__(str == __NULL__);
@@ -127,6 +177,11 @@ char *strndup(
 }))
 #endif /* strndupa */
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strlen) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strlen(str) __builtin_strlen(str)
+#else
 /*
  * # Description
  * Returns the length of `str`.
@@ -153,14 +208,26 @@ char *strndup(
  */
 __NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__ extern
 size_t strlen(const char *_Nonnull str) __UB_IF__(str == __NULL__);
+#endif /* strlen */
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strcmp) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strcmp(first, second) __builtin_strcmp(first, second)
+#else
 __NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2) __RD__(1) __RD__(2)
 __PURE__ __NOTHROW__ extern
 int strcmp(
 	const char *_Nonnull first, /* first: *const c_char */
 	const char *_Nonnull second /* second: *const c_char */
 ) __UB_IF__(first == __NULL__ || second == __NULL__);
+#endif /* strcmp */
 
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strncmp) &&               \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strncmp(first, second, len) __builtin_strncmp(first, second, len)
+#else
 __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2)
 __RD__(1, 3) __RD__(2, 3) __MUST_USE__ __PURE__ __NOTHROW__ extern
 int strncmp(
@@ -169,6 +236,25 @@ int strncmp(
 	size_t len							 /* len: usize */
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
 __RDT_IF__(len == 0);
+#endif /* strncmp */
+
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strchr) &&                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strchr(str, value) __builtin_strchr(str, value)
+#else
+__NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __PURE__ __NOTHROW__ extern
+char *strchr(const char *_Nonnull str, int value);
+#endif /* strchr */
+
+#if defined(__OPTIMISE__) && __has_builtin(__builtin_strrchr) &&               \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
+#define strrchr(str, value) __builtin_strrchr(str, value)
+#else
+__NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __PURE__ __NOTHROW__ extern
+char *strrchr(const char *_Nonnull str, int value);
+#endif /* strrchr */
 
 #if __has_warning("-Wincompatible-library-redeclaration") &&                   \
 	__has_builtin(strerror)

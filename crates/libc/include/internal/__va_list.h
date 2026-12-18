@@ -16,7 +16,8 @@
 #if (                                                                          \
 	__has_keyword(__builtin_va_list) || __has_builtin(__builtin_va_list) ||    \
 	defined(__slimcc__) || defined(__TINYC__)                                  \
-) && !defined(__MAVITIX_AVOID_BUILTINS)
+) && !(defined(__MAVITIX_AVOID_BUILTINS) ||                                    \
+		 defined(__MAVITIX_AVOID_BUILTINS_STDARG_H))
 /* GCC doesn't provide `__is_identifier`, so this never passes for GCC. */
 typedef __builtin_va_list va_list;
 #elif __x86_64__

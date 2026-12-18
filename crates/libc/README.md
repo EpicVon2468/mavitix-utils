@@ -28,3 +28,5 @@ Only 64-bit processors are supported, and only under the `LP64` programming mode
 - The localisation categories `LC_PAPER`, `LC_MEASUREMENT`, and `LC_IDENTIFICATION` are not supported.
 - Language codes can be arbitrarily used alongside territory codes without restriction.
 - [N3322](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3322.pdf) requires an explicit opt-in (`__MAVITIX_USE_N3322`) for pre-C2Y C editions.
+- Macros such as `_GNU_SOURCE` are (generally) ignored, items which are feature gated behind them are declared regardless.
+- Feature gates such as `__has_extension`, `__has_warning`, `__has_builtin` and the likes are used instead of checking compiler identity wherever possible.
