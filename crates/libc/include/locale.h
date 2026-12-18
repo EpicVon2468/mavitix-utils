@@ -3,8 +3,8 @@
 
 __EXT_CXX_BEGIN__
 
-#include <internal/__locale_t.h> /* locale_t */
-#define NULL ((void *) 0)
+#include <internal/__locale_t.h>
+#include <internal/__null.h>
 
 #define LC_CTYPE 0
 #define LC_NUMERIC 1

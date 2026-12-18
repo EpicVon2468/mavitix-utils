@@ -15,7 +15,7 @@ pub unsafe extern "C" fn memmove(dst: *mut u8, src: *const u8, len: usize) -> *m
 	};
 	let mut offset: usize = 0;
 	while offset < len {
-		unsafe { *(dst.add(len)) = *(src.add(len)) };
+		unsafe { *(dst.add(offset)) = *(src.add(offset)) };
 		offset += 1;
 	}
 	dst

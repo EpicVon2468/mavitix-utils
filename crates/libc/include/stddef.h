@@ -5,6 +5,7 @@ __EXT_CXX_BEGIN__
 
 #define __STDC_VERSION_STDDEF_H__ 202311L
 
+#include <internal/__null.h>
 #include <internal/__ptrdiff_t.h>
 #include <internal/__size_t.h>
 #include <internal/__wchar_t.h>
@@ -19,8 +20,6 @@ typedef struct {
 #if defined(__typeof__) && defined(__nullptr__)
 typedef __typeof__(__nullptr__) nullptr_t;
 #endif /* nullptr_t */
-
-#define NULL ((void *) 0)
 
 /*
  * Mavitix libc extension: `unreachable()` (or at least a stub) is provided for

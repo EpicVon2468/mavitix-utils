@@ -3,7 +3,7 @@
 #![crate_type = "cdylib"]
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn memfrob(dst: *mut u8, mut len: usize) -> *mut u8 {
+pub const unsafe extern "C" fn memfrob(dst: *mut u8, mut len: usize) -> *mut u8 {
 	loop {
 		if len == 0 {
 			return dst;

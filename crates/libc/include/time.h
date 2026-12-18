@@ -5,8 +5,7 @@ __EXT_CXX_BEGIN__
 
 #define __STDC_VERSION_TIME_H__ 202311L
 
-#define NULL ((void *) 0)
-
+#include <internal/__null.h>
 #include <internal/__time_t.h>
 
 __NOTHROW__ extern

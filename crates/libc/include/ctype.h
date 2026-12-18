@@ -5,9 +5,8 @@ __EXT_CXX_BEGIN__
 
 #define __STDC_VERSION_CTYPE_H__ 202311L /* This define isn't in spec; mavitix-libc extension */
 
+#include <internal/__eof.h>
 #include <internal/__locale_t.h>
-
-#define EOF -1
 
 /*
  * Locale in `ctype.h` by libc:

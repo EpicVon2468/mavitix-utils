@@ -9,11 +9,10 @@ __EXT_CXX_BEGIN__
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 
+#include <internal/__eof.h>
 #include <internal/__file.h>
+#include <internal/__null.h>
 #include <internal/__va_list.h>
-
-#define EOF -1
-#define NULL ((void *) 0)
 
 extern FILE *stdin;
 extern FILE *stdout;

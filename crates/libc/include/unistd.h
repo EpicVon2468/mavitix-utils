@@ -47,8 +47,6 @@ __EXT_CXX_BEGIN__
 #define _XOPEN_UNIX 1
 #define _POSIX_VDISABLE 0
 
-#define NULL ((void *) 0)
-
 #define _PC_LINK_MAX 0
 #define _PC_MAX_CANON 1
 #define _PC_MAX_INPUT 2
@@ -76,6 +74,7 @@ __EXT_CXX_BEGIN__
 #define STDERR_FILENO 2
 
 #include <internal/__id_t.h>
+#include <internal/__null.h>
 #include <internal/__off_t.h>
 #include <internal/__size_t.h>
 #include <internal/__ssize_t.h>

@@ -95,9 +95,9 @@ void *memset_explicit(
 __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1, 3)
 __RD__(2, 3) __PURE__ __NOTHROW__ __libc_extern__
 int memcmp(
-	const void *_PreN3322Nonnull first,
-	const void *_PreN3322Nonnull second,
-	size_t len
+	const void *_PreN3322Nonnull first,	 /* first: *const u8 */
+	const void *_PreN3322Nonnull second, /* second: *const u8 */
+	size_t len							 /* len: usize */
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
 __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcmp)
@@ -116,7 +116,7 @@ __RDT_IF__(len == 0)
 __NULL_NONZERO_IS_UB__(1, 3) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__
 __RD__(1, 3) __NOTHROW__ __libc_extern__
 void *memchr(
-	const void *_PreN3322Nonnull src, /* src: *const c_void */
+	const void *_PreN3322Nonnull src, /* src: *const u8 */
 	int value,						  /* value: i32 */
 	size_t len						  /* len: usize */
 ) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0)
@@ -127,6 +127,14 @@ void *memchr(
 #endif
 ;
 #undef __libc_extern__
+
+__NULL_NONZERO_IS_UB__(1, 3) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__
+__RD__(1, 3) __NOTHROW__ extern
+void *memrchr(
+	const void *_PreN3322Nonnull src, /* src: *const u8 */
+	int value,						  /* value: i32 */
+	size_t len						  /* len: usize */
+) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0);
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1) __RD_WR__(1, 2) __NOTHROW__ extern
 void *memfrob(
@@ -221,12 +229,19 @@ char *strndup(
  */
 #if __CLANG_LIKE__
 #define strndupa(str, len) (__extension__ ({ \
-	const char *const __src__ = (str); \
 	const size_t __len__ = (len); \
 	char *const __dst__ = alloca(__len__ + 1); \
 	__dst__[__len__] = 0; \
-	strncpy(__dst__, __src__, __len__); \
+	strncpy(__dst__, (str), __len__); \
 }))
+#else
+__RETURNS_NONNULL__ __NULL_IS_UB__(1) __MUST_USE__ __INLINE__ static
+char *__strndupa_setzero(char *const _Nonnull str, const size_t len) {
+	str[len] = 0;
+	return str;
+};
+
+#define strndupa(str, len) strncpy(__strndupa_setzero(alloca(len + 1)), str, len)
 #endif /* strndupa */
 
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strlen)

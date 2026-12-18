@@ -386,10 +386,16 @@ OBJECT_FILES+=" target/release/artefacts/memcpy.o"
 OBJECT_FILES+=" target/release/artefacts/memmove.o"
 "$RUSTC" $RUSTFLAGS src/str/memset.rs
 OBJECT_FILES+=" target/release/artefacts/memset.o"
+"$RUSTC" $RUSTFLAGS src/str/memcmp.rs
+OBJECT_FILES+=" target/release/artefacts/memcmp.o"
+"$RUSTC" $RUSTFLAGS src/str/memchr.rs
+OBJECT_FILES+=" target/release/artefacts/memchr.o"
 "$RUSTC" $RUSTFLAGS src/str/memfrob.rs
 OBJECT_FILES+=" target/release/artefacts/memfrob.o"
 "$RUSTC" $RUSTFLAGS src/str/strlen.rs
 OBJECT_FILES+=" target/release/artefacts/strlen.o"
+"$RUSTC" $RUSTFLAGS src/str/strcmp.rs
+OBJECT_FILES+=" target/release/artefacts/strcmp.o"
 "$RUSTC" $RUSTFLAGS src/str/strerror.rs
 OBJECT_FILES+=" target/release/artefacts/strerror.o"
 
