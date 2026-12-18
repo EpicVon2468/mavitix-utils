@@ -508,6 +508,8 @@
 #define __unlikely(expr) _AttrUnlikely(expr)
 #endif /* __likely & __unlikely */
 
+#define __BUILTIN_EXT__ __INLINE__ static
+
 #ifdef __MAVITIX_INTERNAL__
 
 #define __LINKER_SYMBOL__(x) \

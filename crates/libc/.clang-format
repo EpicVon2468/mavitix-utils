@@ -113,7 +113,8 @@ AttributeMacros: [
     __NORETURN__,
     __COLD__,
     __NOUBSAN__,
-    __FLAG_ENUM__
+    __FLAG_ENUM__,
+    __libc_extern__
 ]
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowAllArgumentsOnNextLine: false
