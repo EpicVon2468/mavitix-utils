@@ -32,6 +32,13 @@ void *memcpy(
 __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcpy)
 {
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(dst, len);
+	__builtin_assume_dereferenceable(src, len);
+#endif
+#if __has_builtin(__builtin_assume_separate_storage)
+	__builtin_assume_separate_storage(dst, src);
+#endif
 	return __builtin_memcpy(dst, src, len);
 }
 #endif
@@ -53,6 +60,10 @@ void *memmove(
 __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memmove)
 {
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(dst, len);
+	__builtin_assume_dereferenceable(src, len);
+#endif
 	return __builtin_memmove(dst, src, len);
 }
 #endif
@@ -73,6 +84,9 @@ void *memset(
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memset)
 {
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(dst, len);
+#endif
 	return __builtin_memset(dst, value, len);
 }
 #endif
@@ -102,6 +116,10 @@ int memcmp(
 __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcmp)
 {
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(first, len);
+	__builtin_assume_dereferenceable(second, len);
+#endif
 	return __builtin_memcmp(first, second, len);
 }
 #endif
@@ -122,6 +140,9 @@ void *memchr(
 ) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memchr)
 {
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(src, len);
+#endif
 	return __builtin_memchr(src, value, len);
 }
 #endif
