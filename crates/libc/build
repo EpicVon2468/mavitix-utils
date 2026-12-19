@@ -187,11 +187,11 @@ case "$LD_TYPE" in
 		# https://github.com/wild-linker/wild/issues/2852 [`-z memory-seal`]
 		# https://github.com/wild-linker/wild/issues/2867 [`-z mark-plt`]
 		# https://github.com/wild-linker/wild/issues/1595 [Identical Code Folding]
-		LDFLAGS+=" --icf=safe"
+		# LDFLAGS+=" --icf=safe"
 		;;
 	*"gold"*)
 		export LDFLAGS="$(echo $LDFLAGS | sed -e 's/ \{0,\}--warn-rwx-segments//g' -e 's/ \{0,\}--error-rwx-segments//g' -e 's/ \{0,\}--warn-execstack-objects//g' -e 's/ \{0,\}--error-execstack//g' -e 's/ \{0,\}-z \{0,\}memory-seal//g' -e 's/ \{0,\}-z \{0,\}sectionheader//g' -e 's/ \{0,\}-z \{0,\}pack-relative-relocs//g' -e 's/ \{0,\}-z \{0,\}ibt\(plt\)\{0,1\}//g' -e 's/ \{0,\}-z \{0,\}mark-plt//g' -e 's/ \{0,\}-z \{0,\}shstk//g')"
-		LDFLAGS+=" --icf=safe"
+		# LDFLAGS+=" --icf=safe"
 		;;
 	*"lld"*|*"mold 2"*)
 		# ld.lld: error: target/release/artefacts/stdio__init.o:(.debug_names): found DWARF64, which is currently unsupported
@@ -202,7 +202,7 @@ case "$LD_TYPE" in
 		# - https://github.com/llvm/llvm-project/issues/233006#issuecomment-6230045577
 		# - https://github.com/llvm/llvm-project/pull/229129#issuecomment-6309380839
 		export LDFLAGS="$(echo $LDFLAGS | sed -e 's/ \{0,\}--warn-rwx-segments//g' -e 's/ \{0,\}--error-rwx-segments//g' -e 's/ \{0,\}--warn-execstack-objects//g' -e 's/ \{0,\}--error-execstack//g' -e 's/ \{0,\}--enable-linker-version//g')"
-		LDFLAGS+=" --icf=safe"
+		# LDFLAGS+=" --icf=safe"
 		;;
 	*"mold"*)
 		# mold 0.x, 1.x, 3.x, and any future versions

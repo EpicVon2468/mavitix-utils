@@ -4,6 +4,18 @@
 __EXT_CXX_BEGIN__
 
 #undef __libc_extern__
+
+#undef __BUILTIN_FORTIFY_STRING_H__
+#if defined(_FORTIFY_SOURCE) &&                                                \
+	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
+		defined(__MAVITIX_AVOID_BUILTINS_STRING_H)) &&                         \
+	!defined(__MAVITIX_NO_FORTIFY_STRING_H) &&                                 \
+	__has_builtin(__builtin_object_size)
+#define __BUILTIN_FORTIFY_STRING_H__ 1
+#else
+#define __BUILTIN_FORTIFY_STRING_H__ 0
+#endif
+
 #undef __OPTIMISE_STRING_H__
 #if defined(__OPTIMISE__) && !(defined(__MAVITIX_AVOID_BUILTINS) ||            \
 								 defined(__MAVITIX_AVOID_BUILTINS_STRING_H))
@@ -17,7 +29,8 @@ __EXT_CXX_BEGIN__
 #include <internal/__locale_t.h>
 #include <internal/__size_t.h>
 
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcpy)
+#if (__BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memcpy_chk)) || \
+	(__OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcpy))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
@@ -29,8 +42,18 @@ void *memcpy(
 	const void *__restrict__ _PreN3322Nonnull src, /* src: *const u8 */
 	size_t len									   /* len: usize */
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
-__RDT_IF__(len == 0)
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcpy)
+__UB_IF__(dst == src) __RDT_IF__(len == 0)
+#if __BUILTIN_FORTIFY_STRING_H__ && __has_attribute(__builtin___memcpy_chk)
+{
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(src, len);
+#endif
+#if __has_builtin(__builtin_assume_separate_storage)
+	__builtin_assume_separate_storage(dst, src);
+#endif
+	return __builtin___memcpy_chk(dst, src, len, __builtin_object_size(dst, 0));
+}
+#elif __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcpy)
 {
 #if __has_builtin(__builtin_assume_dereferenceable)
 	__builtin_assume_dereferenceable(dst, len);
@@ -45,7 +68,9 @@ __RDT_IF__(len == 0)
 ;
 #undef __libc_extern__
 
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memmove)
+#if (                                                                          \
+	__BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memmove_chk)     \
+) || (__OPTIMISE_STRING_H__ && __has_builtin(__builtin_memmove))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
@@ -57,8 +82,20 @@ void *memmove(
 	const void *_PreN3322Nonnull src, /* src: *const u8 */
 	size_t len						  /* len: usize */
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
-__RDT_IF__(len == 0)
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memmove)
+__RDT_IF__(dst == src) __RDT_IF__(len == 0)
+#if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memmove_chk)
+{
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(src, len);
+#endif
+	return __builtin___memmove_chk(
+		dst,
+		src,
+		len,
+		__builtin_object_size(dst, 0)
+	);
+}
+#elif __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memmove)
 {
 #if __has_builtin(__builtin_assume_dereferenceable)
 	__builtin_assume_dereferenceable(dst, len);
@@ -70,7 +107,8 @@ __RDT_IF__(len == 0)
 ;
 #undef __libc_extern__
 
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memset)
+#if (__BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memset_chk)) || \
+	(__OPTIMISE_STRING_H__ && __has_builtin(__builtin_memset))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
@@ -82,7 +120,16 @@ void *memset(
 	int value,					/* value: i32 */
 	size_t len					/* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0)
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memset)
+#if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memset_chk)
+{
+	return __builtin___memset_chk(
+		dst,
+		value,
+		len,
+		__builtin_object_size(dst, 0)
+	);
+}
+#elif __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memset)
 {
 #if __has_builtin(__builtin_assume_dereferenceable)
 	__builtin_assume_dereferenceable(dst, len);
@@ -113,7 +160,7 @@ int memcmp(
 	const void *_PreN3322Nonnull second, /* second: *const u8 */
 	size_t len							 /* len: usize */
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
-__RDT_IF__(len == 0)
+__RDT_IF__(first == second) __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcmp)
 {
 #if __has_builtin(__builtin_assume_dereferenceable)
@@ -149,13 +196,28 @@ void *memchr(
 ;
 #undef __libc_extern__
 
+#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memrchr)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
 __NULL_NONZERO_IS_UB__(1, 3) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__
-__RD__(1, 3) __NOTHROW__ extern
+__RD__(1, 3) __NOTHROW__ __libc_extern__
 void *memrchr(
 	const void *_PreN3322Nonnull src, /* src: *const u8 */
 	int value,						  /* value: i32 */
 	size_t len						  /* len: usize */
-) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0);
+) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0)
+#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memrchr)
+{
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(src, len);
+#endif
+	return __builtin_memrchr(src, value, len);
+}
+#endif
+;
+#undef __libc_extern__
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1) __RD_WR__(1, 2) __NOTHROW__ extern
 void *memfrob(
@@ -163,7 +225,8 @@ void *memfrob(
 	size_t len			/* len: usize */
 ) __UB_IF__(dst == __NULL__) __RDT_IF__(len == 0);
 
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strcpy)
+#if (__BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strcpy_chk)) || \
+	(__OPTIMISE_STRING_H__ && __has_builtin(__builtin_strcpy))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
@@ -173,8 +236,12 @@ __RD__(2) __WR__(1) __NOTHROW__ __libc_extern__
 char *strcpy(
 	char *__restrict__ _Nonnull dst,	  /* dst: *mut c_char */
 	const char *__restrict__ _Nonnull src /* src: *const c_char */
-) __UB_IF__(dst == __NULL__ || src == __NULL__)
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strcpy)
+) __UB_IF__(dst == __NULL__ || src == __NULL__) __UB_IF__(dst == src)
+#if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strcpy_chk)
+{
+	return __builtin___strcpy_chk(dst, src, __builtin_object_size(dst, 0));
+}
+#elif __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strcpy)
 {
 	return __builtin_strcpy(dst, src);
 }
@@ -182,7 +249,9 @@ char *strcpy(
 ;
 #undef __libc_extern__
 
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strncpy)
+#if (                                                                          \
+	__BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strncpy_chk)     \
+) || (__OPTIMISE_STRING_H__ && __has_builtin(__builtin_strncpy))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
@@ -195,9 +264,31 @@ char *strncpy(
 	const char *__restrict__ _PreN3322Nonnull src, /* src: *const c_char */
 	size_t len									   /* len: usize */
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
-__RDT_IF__(len == 0)
-#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strncpy)
+__UB_IF__(dst == src) __RDT_IF__(len == 0)
+#if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strncpy_chk)
 {
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(src, len);
+#endif
+#if __has_builtin(__builtin_assume_separate_storage)
+	__builtin_assume_separate_storage(dst, src);
+#endif
+	return __builtin___strncpy_chk(
+		dst,
+		src,
+		len,
+		__builtin_object_size(dst, 0)
+	);
+}
+#elif __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strncpy)
+{
+#if __has_builtin(__builtin_assume_dereferenceable)
+	__builtin_assume_dereferenceable(dst, len);
+	__builtin_assume_dereferenceable(src, len);
+#endif
+#if __has_builtin(__builtin_assume_separate_storage)
+	__builtin_assume_separate_storage(dst, src);
+#endif
 	return __builtin_strncpy(dst, src, len);
 }
 #endif
