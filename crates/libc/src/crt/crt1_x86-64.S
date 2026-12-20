@@ -6,8 +6,8 @@
 	.global _start
 	.type _start, @function
 
-	.global __stack_end__stub
-	.type __stack_end__stub, @function
+	.global __stack_end_stub
+	.type __stack_end_stub, @function
 
 	.extern main
 	.type main, @function
@@ -21,7 +21,7 @@
 	.extern __libc_start_main
 	.type __libc_start_main, @function
 
-	__stack_end__stub:
+	__stack_end_stub:
 		endbr64
 		ret
 
@@ -30,22 +30,22 @@
 		endbr64
 		# "The content of this register is unspecified at process initialisation time, but the user code should mark the deepest stack frame by setting the frame pointer to zero"
 		xor rbp, rbp
-		# stack ptr alignment
-		and rsp, -16
 		# load main ptr
 		lea rdi, main
 		# argc
 		mov rsi, rsp
+		# stack ptr alignment
+		and rsp, -16
 		# "a function pointer that the application should register with atexit (BA_OS)." (rtld_fini)
 		mov r9, rdx
 		# upb_av (argv + envp)
 		lea rdx, [rsp+0x8]
-		# init
+		# legacy init
 		lea rcx, _init
-		# fini
+		# legacy fini
 		lea r8, _fini
 		# begin "evil fucking thing I copied from godbolt"
-		lea rax, __stack_end__stub
+		lea rax, __stack_end_stub
 		mov rsp, rax
 		# end
 		call __libc_start_main

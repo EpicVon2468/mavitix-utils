@@ -100,3 +100,5 @@
 #endif /* LLONG_MAX */
 #define LLONG_MIN (-LLONG_MAX - 1L)
 #define ULLONG_MAX ((((unsigned long long) LLONG_MAX) * 2ULL) + 1ULL)
+
+#define MB_LEN_MAX 16

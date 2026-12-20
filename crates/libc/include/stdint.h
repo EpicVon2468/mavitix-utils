@@ -188,10 +188,14 @@ typedef unsigned long int uintmax_t;
 #define INTPTR_WIDTH 64
 #define INTMAX_WIDTH 64
 #elif defined(__LLP128__)
+#if defined(INT128_WIDTH) && defined(UINT128_WIDTH)
 typedef int128_t intptr_t;
 typedef uint128_t uintptr_t;
 typedef int128_t intmax_t;
 typedef uint128_t uintmax_t;
+#else
+#error "LLP128 requires a 128-bit datatype for `{,u}intptr_t` & `{,u}intmax_t`"
+#endif
 #define INTPTR_WIDTH 128
 #define INTMAX_WIDTH 128
 #endif
