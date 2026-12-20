@@ -17,6 +17,8 @@ pub extern "C" fn close(fd: i32) -> i32 {
 			target_arch = "riscv64" => 0x39,
 			// https://syscall.sh/ppc64/close/
 			target_arch = "powerpc64" => 0x6,
+			// https://syscall.sh/loongarch64/close/
+			target_arch = "loongarch64" => 0x39,
 			_ => compile_error!(),
 		},
 		fd,

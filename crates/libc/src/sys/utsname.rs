@@ -22,6 +22,8 @@ pub unsafe extern "C" fn uname(name: *mut utsname) -> i32 {
 			target_arch = "riscv64" => 0xA0,
 			// https://syscall.sh/ppc64/uname/
 			target_arch = "powerpc64" => 0x7A,
+			// https://syscall.sh/loongarch64/uname/
+			target_arch = "loongarch64" => 0xA0,
 			_ => compile_error!(),
 		},
 		name,

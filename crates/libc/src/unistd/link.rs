@@ -40,6 +40,8 @@ pub unsafe extern "C" fn linkat(
 			target_arch = "riscv64" => 0x25,
 			// https://syscall.sh/ppc64/linkat/
 			target_arch = "powerpc64" => 0x126,
+			// https://syscall.sh/loongarch64/linkat/
+			target_arch = "loongarch64" => 0x25,
 			_ => compile_error!(),
 		},
 		olddirfd,

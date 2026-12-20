@@ -19,6 +19,8 @@ pub unsafe extern "C" fn truncate(path: *const c_char, length: i64) -> i32 {
 			target_arch = "riscv64" => 0x2D,
 			// https://syscall.sh/ppc64/truncate/
 			target_arch = "powerpc64" => 0x5C,
+			// https://syscall.sh/loongarch64/truncate/
+			target_arch = "loongarch64" => 0x2D,
 			_ => compile_error!(),
 		},
 		path,
@@ -38,6 +40,8 @@ pub extern "C" fn ftruncate(fd: i32, length: i64) -> i32 {
 			target_arch = "riscv64" => 0x2E,
 			// https://syscall.sh/ppc64/ftruncate/
 			target_arch = "powerpc64" => 0x5D,
+			// https://syscall.sh/loongarch64/ftruncate/
+			target_arch = "loongarch64" => 0x2E,
 			_ => compile_error!(),
 		},
 		fd,

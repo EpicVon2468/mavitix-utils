@@ -1,5 +1,7 @@
 #pragma once
 
+/* FIXME: Use `sed` to refactor & prefix these. */
+
 #if defined(__x86_64__) || defined(__x86_64) || defined(__amd64__) ||          \
 	defined(__amd64) || defined(_M_AMD64)
 #undef __x86_64__
@@ -38,6 +40,13 @@
 #else
 #define __powerpc64__ 0
 #endif /* __powerpc64__ */
+
+#if defined(__loongarch__) && defined(__loongarch_lp64)
+#undef __loongarch64__
+#define __loongarch64__ 1
+#else
+#define __loongarch64__ 0
+#endif /* __loongarch64__ */
 
 #if !(defined(__linux__) || defined(__linux))
 #error "Unsupported operating system!"

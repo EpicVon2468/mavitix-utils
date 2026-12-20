@@ -19,6 +19,8 @@ pub unsafe extern "C" fn read(fd: i32, buf: *const c_void, len: usize) -> isize 
 			target_arch = "riscv64" => 0x3F,
 			// https://syscall.sh/ppc64/read/
 			target_arch = "powerpc64" => 0x3,
+			// https://syscall.sh/loongarch64/read/
+			target_arch = "loongarch64" => 0x3F,
 			_ => compile_error!(),
 		},
 		fd,

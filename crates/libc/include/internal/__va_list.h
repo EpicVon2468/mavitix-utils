@@ -55,4 +55,6 @@ typedef void *va_list;
  * https://openpowerfoundation.org/specifications/64bitelfabi/
  */
 typedef void *va_list;
+#elif __loongarch64__
+#error "https://github.com/loongson/la-abi-specs/issues/17"
 #endif /* va_list */

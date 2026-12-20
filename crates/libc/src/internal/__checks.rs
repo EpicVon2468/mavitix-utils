@@ -18,5 +18,6 @@ const _: () = cfg_select! {
 	target_arch = "aarch64" => (),
 	target_arch = "riscv64" => (),
 	target_arch = "powerpc64" => (),
+	target_arch = "loongarch64" => (),
 	_ => compile_error!("Unsupported target architecture!"),
 };

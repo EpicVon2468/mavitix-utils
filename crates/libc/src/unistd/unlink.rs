@@ -34,6 +34,8 @@ pub unsafe extern "C" fn unlinkat(dirfd: i32, path: *const c_char, flags: i32) -
 			target_arch = "riscv64" => 0x23,
 			// https://syscall.sh/ppc64/unlinkat/
 			target_arch = "powerpc64" => 0x124,
+			// https://syscall.sh/loongarch64/unlinkat/
+			target_arch = "loongarch64" => 0x23,
 			_ => compile_error!(),
 		},
 		dirfd,

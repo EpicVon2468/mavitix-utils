@@ -76,16 +76,18 @@ typedef __INT128_TYPE__ int128_t;
 typedef signed __int128 int128_t;
 #pragma GCC diagnostic pop
 #define INT128_WIDTH 128
-#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__
+#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__ && !__loongarch64__
 /*
- * ----------------------------------------
- * | Arch      | `_BitInt`   | ABI        |
- * |--------------------------------------|
- * | x86-64    | up-to-date  | compatible |
- * | aarch64   | up-to-date  | compatible |
- * | riscv64   | up-to-date  | compatible |
- * | powerpc64 | out-of-date | unknown    |
- * ----------------------------------------
+ * ----------------------------
+ * | Arch        | BitInt ABI |
+ * |--------------------------|
+ * | x86-64      | compatible |
+ * | aarch64     | compatible |
+ * | riscv64     | compatible |
+ * | powerpc64   | unknown    |
+ * | loongarch64 | unknown    |
+ * ----------------------------
+ * NOTE: https://github.com/loongson/la-abi-specs/issues/13
  */
 typedef signed _BitInt(128) int128_t;
 #define INT128_WIDTH 128
@@ -101,16 +103,17 @@ typedef __UINT128_TYPE__ uint128_t;
 typedef unsigned __int128 uint128_t;
 #pragma GCC diagnostic pop
 #define UINT128_WIDTH 128
-#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__
+#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__ && !__loongarch64__
 /*
- * ----------------------------------------
- * | Arch      | `_BitInt`   | ABI        |
- * |--------------------------------------|
- * | x86-64    | up-to-date  | compatible |
- * | aarch64   | up-to-date  | compatible |
- * | riscv64   | up-to-date  | compatible |
- * | powerpc64 | out-of-date | unknown    |
- * ----------------------------------------
+ * ----------------------------
+ * | Arch        | BitInt ABI |
+ * |--------------------------|
+ * | x86-64      | compatible |
+ * | aarch64     | compatible |
+ * | riscv64     | compatible |
+ * | powerpc64   | unknown    |
+ * | loongarch64 | unknown    |
+ * ----------------------------
  */
 typedef unsigned _BitInt(128) uint128_t;
 #define UINT128_WIDTH 128

@@ -3,7 +3,8 @@
 
 #ifdef __PTRDIFF_TYPE__
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
-#elif __x86_64__ || __aarch64__ || __riscv64__ || __powerpc64__
+#elif __x86_64__ || __aarch64__ || __riscv64__ || __powerpc64__ ||             \
+	__loongarch64__
 /*
  * I've checked against what Clang says this type is.
  * See:

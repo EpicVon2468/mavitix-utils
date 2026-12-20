@@ -110,6 +110,19 @@ macro_rules! syscall_nofail {
 					lateout("r3") result,
 					options(raw $(, $($opt),*)?),
 				),
+				target_arch = "loongarch64" => core::arch::asm!(
+					"syscall 0",
+					in("a7") $number, $(
+					in("a0") $arg0, $(
+					in("a1") $arg1, $(
+					in("a2") $arg2, $(
+					in("a3") $arg3, $(
+					in("a4") $arg4, $(
+					in("a5") $arg5,
+					)?)?)?)?)?)?
+					lateout("a0") result,
+					options(raw $(, $($opt),*)?),
+				),
 				_ => compile_error!(),
 			};
 		};

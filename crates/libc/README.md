@@ -17,6 +17,7 @@ Aims to (mostly) follow POSIX.1-2024, C23, and any Linux-specific behaviour.
 ### Tier III
 
 - `powerpc64`
+- `loongarch64`
 
 Only 64-bit processors are supported, and only under the `LP64` programming model.  Support for the `LLP128` programming model is intended in future.
 

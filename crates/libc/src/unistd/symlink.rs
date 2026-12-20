@@ -38,6 +38,8 @@ pub unsafe extern "C" fn symlinkat(
 			target_arch = "riscv64" => 0x24,
 			// https://syscall.sh/ppc64/symlinkat/
 			target_arch = "powerpc64" => 0x127,
+			// https://syscall.sh/loongarch64/symlinkat/
+			target_arch = "loongarch64" => 0x24,
 			_ => compile_error!(),
 		},
 		target,

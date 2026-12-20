@@ -47,13 +47,13 @@
 #define __MAVITIX_O_BITS_A 0x10000
 #define __MAVITIX_O_BITS_B 0x4000
 
-#if __x86_64__ || __riscv64__
+#if __x86_64__ || __riscv64__ || __loongarch64__
 #define O_DIRECTORY __MAVITIX_O_BITS_A /* Fail if file is a non-directory file. */
 #elif __aarch64__ || __powerpc64__
 #define O_DIRECTORY __MAVITIX_O_BITS_B /* Fail if file is a non-directory file. */
 #endif /* O_DIRECTORY */
 
-#if __x86_64__ || __riscv64__
+#if __x86_64__ || __riscv64__ || __loongarch64__
 #define O_DIRECT __MAVITIX_O_BITS_B
 #elif __aarch64__
 #define O_DIRECT __MAVITIX_O_BITS_A
@@ -72,7 +72,7 @@
 #define O_DSYNC 0x1000 /* Write according to synchronised I/O data integrity completion. */
 #define O_ASYNC 0x2000
 #define O_NOATIME 0x40000 /* Do not update the file last access time (`st_atime` in the inode) when the file is read. */
-#if __x86_64__ || __riscv64__
+#if __x86_64__ || __riscv64__ || __loongarch64__
 #define O_NOFOLLOW 0x20000 /* Do not follow symbolic links. */
 #elif __aarch64__ || __powerpc64__
 #define O_NOFOLLOW 0x8000 /* Do not follow symbolic links. */

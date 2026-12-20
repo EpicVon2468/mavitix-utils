@@ -17,6 +17,8 @@ pub extern "C" fn fsync(fd: i32) -> i32 {
 			target_arch = "riscv64" => 0x52,
 			// https://syscall.sh/ppc64/fsync/
 			target_arch = "powerpc64" => 0x76,
+			// https://syscall.sh/loongarch64/fsync/
+			target_arch = "loongarch64" => 0x52,
 			_ => compile_error!(),
 		},
 		fd,
@@ -35,6 +37,8 @@ pub extern "C" fn fdatasync(fd: i32) -> i32 {
 			target_arch = "riscv64" => 0x53,
 			// https://syscall.sh/ppc64/fdatasync/
 			target_arch = "powerpc64" => 0x94,
+			// https://syscall.sh/loongarch64/fdatasync/
+			target_arch = "loongarch64" => 0x53,
 			_ => compile_error!(),
 		},
 		fd,
