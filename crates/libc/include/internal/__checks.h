@@ -11,6 +11,9 @@
 #if defined(__aarch64__) || defined(__aarch64) || defined(_M_ARM64)
 #undef __aarch64__
 #define __aarch64__ 1
+#if !defined(__CHAR_UNSIGNED__)
+#define __CHAR_UNSIGNED__ 1
+#endif
 #else
 #define __aarch64__ 0
 #endif /* __aarch64__ */
@@ -19,6 +22,9 @@
 	defined(__riscv)
 #undef __riscv64__
 #define __riscv64__ 1
+#if !defined(__CHAR_UNSIGNED__)
+#define __CHAR_UNSIGNED__ 1
+#endif
 #else
 #define __riscv64__ 0
 #endif /* __riscv64__ */
@@ -27,7 +33,7 @@
 #error "Unsupported operating system!"
 #endif
 
-#if !defined(__LP64__)
+#if !(defined(__LP64__) || defined(__LLP128__))
 /* https://archive.opengroup.org/public/tech/aspen/lp64_wp.htm */
 #error "Unsupported 64-bit programming model!"
 #endif

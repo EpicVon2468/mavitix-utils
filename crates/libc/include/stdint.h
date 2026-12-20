@@ -137,37 +137,37 @@ typedef unsigned long int uintmax_t;
 
 #if __has_builtin(__builtin_typeck)
 
-#define INT8_C(value) __builtin_typeck(value, int_least8_t)
-#define UINT8_C(value) __builtin_typeck(value, uint_least8_t)
+#define INT8_C(value) __builtin_typeck((value), int_least8_t)
+#define UINT8_C(value) __builtin_typeck((value), uint_least8_t)
 
-#define INT16_C(value) __builtin_typeck(value, int_least16_t)
-#define UINT16_C(value) __builtin_typeck(value, uint_least16_t)
+#define INT16_C(value) __builtin_typeck((value), int_least16_t)
+#define UINT16_C(value) __builtin_typeck((value), uint_least16_t)
 
-#define INT32_C(value) __builtin_typeck(value, int_least32_t)
-#define UINT32_C(value) __builtin_typeck(value, uint_least32_t)
+#define INT32_C(value) __builtin_typeck((value), int_least32_t)
+#define UINT32_C(value) __builtin_typeck((value), uint_least32_t)
 
-#define INT64_C(value) __builtin_typeck(value, int_least64_t)
-#define UINT64_C(value) __builtin_typeck(value, uint_least64_t)
+#define INT64_C(value) __builtin_typeck((value), int_least64_t)
+#define UINT64_C(value) __builtin_typeck((value), uint_least64_t)
 
-#define INTMAX_C(value) __builtin_typeck(value, intmax_t)
-#define UINTMAX_C(value) __builtin_typeck(value, uintmax_t)
+#define INTMAX_C(value) __builtin_typeck((value), intmax_t)
+#define UINTMAX_C(value) __builtin_typeck((value), uintmax_t)
 
 #else
 
-#define INT8_C(value) value
-#define UINT8_C(value) value
+#define INT8_C(value) (value)
+#define UINT8_C(value) (value)
 
-#define INT16_C(value) value
-#define UINT16_C(value) value
+#define INT16_C(value) (value)
+#define UINT16_C(value) (value)
 
-#define INT32_C(value) value
-#define UINT32_C(value) value
+#define INT32_C(value) (value)
+#define UINT32_C(value) (value)
 
-#define INT64_C(value) value##L
-#define UINT64_C(value) value##UL
+#define INT64_C(value) (value##L)
+#define UINT64_C(value) (value##UL)
 
-#define INTMAX_C(value) value##L
-#define UINTMAX_C(value) value##UL
+#define INTMAX_C(value) (value##L)
+#define UINTMAX_C(value) (value##UL)
 
 #endif
 
