@@ -61,6 +61,54 @@ typedef unsigned long int uint64_t;
 #endif /* uint64_t */
 #define UINT64_WIDTH 64
 
+#undef INT128_WIDTH
+#ifdef __INT128_TYPE__
+typedef __INT128_TYPE__ int128_t;
+#define INT128_WIDTH 128
+#elif defined(__SIZEOF_INT128__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpedantic"
+typedef signed __int128 int128_t;
+#pragma GCC diagnostic pop
+#define INT128_WIDTH 128
+#elif __C23__ || __has_keyword(_BitInt)
+/*
+ * -------------------------------------
+ * | Arch    | `_BitInt`  | ABI        |
+ * |-----------------------------------|
+ * | x86-64  | up-to-date | compatible |
+ * | aarch64 | up-to-date | compatible |
+ * | riscv64 | up-to-date | compatible |
+ * -------------------------------------
+ */
+typedef signed _BitInt(128) int128_t;
+#define INT128_WIDTH 128
+#endif /* int128_t */
+
+#undef UINT128_WIDTH
+#ifdef __UINT128_TYPE__
+typedef __UINT128_TYPE__ uint128_t;
+#define UINT128_WIDTH 128
+#elif defined(__SIZEOF_INT128__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpedantic"
+typedef unsigned __int128 uint128_t;
+#pragma GCC diagnostic pop
+#define UINT128_WIDTH 128
+#elif __C23__ || __has_keyword(_BitInt)
+/*
+ * -------------------------------------
+ * | Arch    | `_BitInt`  | ABI        |
+ * |-----------------------------------|
+ * | x86-64  | up-to-date | compatible |
+ * | aarch64 | up-to-date | compatible |
+ * | riscv64 | up-to-date | compatible |
+ * -------------------------------------
+ */
+typedef unsigned _BitInt(128) uint128_t;
+#define UINT128_WIDTH 128
+#endif /* uint128_t */
+
 typedef int8_t int_least8_t;
 #define INT_LEAST8_WIDTH INT8_WIDTH
 typedef uint8_t uint_least8_t;
@@ -101,36 +149,63 @@ typedef int64_t int_fast64_t;
 typedef uint64_t uint_fast64_t;
 #define UINT_FAST64_WIDTH UINT64_WIDTH
 
-#ifdef __INTPTR_TYPE__
-typedef __INTPTR_TYPE__ intptr_t;
-#else
-typedef signed long int intptr_t;
-#endif /* intptr_t */
+#ifdef INT128_WIDTH
+typedef int128_t int_fast128_t;
+#define INT_FAST128_WIDTH INT128_WIDTH
+#endif /* int_fast128_t */
+#ifdef UINT128_WIDTH
+typedef uint128_t uint_fast128_t;
+#define UINT_FAST128_WIDTH UINT128_WIDTH
+#endif /* uint_fast128_t */
+
+#ifdef INT128_WIDTH
+typedef int128_t int_least128_t;
+#define INT_LEAST128_WIDTH INT128_WIDTH
+#endif /* int_least128_t */
+#ifdef UINT128_WIDTH
+typedef uint128_t uint_least128_t;
+#define UINT_LEAST128_WIDTH UINT128_WIDTH
+#endif /* uint_least128_t */
+
+#if __C99__
+typedef signed long long int intptr_t;
+typedef unsigned long long int uintptr_t;
+typedef signed long long int intmax_t;
+typedef unsigned long long int uintmax_t;
+#ifdef __LP64__
 #define INTPTR_WIDTH 64
-
-#ifdef __UINTPTR_TYPE__
-typedef __UINTPTR_TYPE__ uintptr_t;
-#else
-typedef unsigned long int uintptr_t;
-#endif /* uintptr_t */
-#define UINTPTR_WIDTH 64
-
-#ifdef __INTMAX_TYPE__
-typedef __INTMAX_TYPE__ intmax_t;
-#else
-typedef signed long int intmax_t;
-#endif /* intmax_t */
 #define INTMAX_WIDTH 64
-
-#ifdef __UINTMAX_TYPE__
-typedef __UINTMAX_TYPE__ uintmax_t;
+#elif defined(__LLP128__)
+#define INTPTR_WIDTH 128
+#define INTMAX_WIDTH 128
+#endif /* INTPTR_WIDTH & INTMAX_WIDTH */
 #else
+#ifdef __LP64__
+typedef signed long int intptr_t;
+typedef unsigned long int uintptr_t;
+typedef signed long int intmax_t;
 typedef unsigned long int uintmax_t;
-#endif /* uintmax_t */
-#define UINTMAX_WIDTH 64
+#define INTPTR_WIDTH 64
+#define INTMAX_WIDTH 64
+#elif defined(__LLP128__)
+typedef int128_t intptr_t;
+typedef uint128_t uintptr_t;
+typedef int128_t intmax_t;
+typedef uint128_t uintmax_t;
+#define INTPTR_WIDTH 128
+#define INTMAX_WIDTH 128
+#endif
+#endif /* intptr_t & uintptr_t & intmax_t & uintmax_t */
+#define UINTPTR_WIDTH INTPTR_WIDTH
+#define UINTMAX_WIDTH INTMAX_WIDTH
 
+#ifdef __LP64__
 #define PTRDIFF_WIDTH 64
 #define SIZE_WIDTH 64
+#elif defined(__LLP128__)
+#define PTRDIFF_WIDTH 128
+#define SIZE_WIDTH 128
+#endif /* PTRDIFF_WIDTH & SIZE_WIDTH */
 
 #include <internal/__wchar_t.h>
 #define WCHAR_WIDTH 32
