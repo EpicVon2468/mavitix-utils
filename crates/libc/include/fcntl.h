@@ -49,7 +49,7 @@
 
 #if __x86_64__ || __riscv64__
 #define O_DIRECTORY __MAVITIX_O_BITS_A /* Fail if file is a non-directory file. */
-#elif __aarch64__
+#elif __aarch64__ || __powerpc64__
 #define O_DIRECTORY __MAVITIX_O_BITS_B /* Fail if file is a non-directory file. */
 #endif /* O_DIRECTORY */
 
@@ -57,6 +57,8 @@
 #define O_DIRECT __MAVITIX_O_BITS_B
 #elif __aarch64__
 #define O_DIRECT __MAVITIX_O_BITS_A
+#elif __powerpc64__
+#define O_DIRECT 0x20000
 #endif /* O_DIRECT */
 
 #define O_LARGEFILE 0
@@ -72,7 +74,7 @@
 #define O_NOATIME 0x40000 /* Do not update the file last access time (`st_atime` in the inode) when the file is read. */
 #if __x86_64__ || __riscv64__
 #define O_NOFOLLOW 0x20000 /* Do not follow symbolic links. */
-#elif __aarch64__
+#elif __aarch64__ || __powerpc64__
 #define O_NOFOLLOW 0x8000 /* Do not follow symbolic links. */
 #endif /* O_NOFOLLOW */
 #define O_CLOEXEC 0x80000 /* Atomically set the FD_CLOEXEC flag on the new file descriptor. */

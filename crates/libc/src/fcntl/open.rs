@@ -71,6 +71,8 @@ unsafe fn __mavitix_open(dirfd: i32, path: *const c_char, flags: i32, mut args: 
 			target_arch = "aarch64" => 0x38,
 			// https://syscall.sh/riscv64/openat/
 			target_arch = "riscv64" => 0x38,
+			// https://syscall.sh/ppc64/openat/
+			target_arch = "powerpc64" => 0x11E,
 			_ => compile_error!(),
 		},
 		dirfd,

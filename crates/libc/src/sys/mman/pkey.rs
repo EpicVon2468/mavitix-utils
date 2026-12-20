@@ -15,6 +15,8 @@ pub extern "C" fn pkey_alloc(flags: u32, access_rights: u32) -> i32 {
 			target_arch = "aarch64" => 0x121,
 			// https://syscall.sh/riscv64/pkey_alloc/
 			target_arch = "riscv64" => 0x121,
+			// https://syscall.sh/ppc64/pkey_alloc/
+			target_arch = "powerpc64" => 0x180,
 			_ => compile_error!(),
 		},
 		flags,
@@ -32,6 +34,8 @@ pub extern "C" fn pkey_free(pkey: i32) -> i32 {
 			target_arch = "aarch64" => 0x122,
 			// https://syscall.sh/riscv64/pkey_free/
 			target_arch = "riscv64" => 0x122,
+			// https://syscall.sh/ppc64/pkey_free/
+			target_arch = "powerpc64" => 0x181,
 			_ => compile_error!(),
 		},
 		pkey,

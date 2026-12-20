@@ -25,6 +25,8 @@ pub unsafe extern "C" fn mmap(
 			target_arch = "aarch64" => 0xDE,
 			// https://syscall.sh/riscv64/mmap/
 			target_arch = "riscv64" => 0xDE,
+			// https://syscall.sh/ppc64/mmap/
+			target_arch = "powerpc64" => 0x5A,
 			_ => compile_error!(),
 		},
 		addr,
@@ -50,6 +52,8 @@ pub unsafe extern "C" fn munmap(addr: *mut c_void, len: usize) -> i32 {
 			target_arch = "aarch64" => 0xD7,
 			// https://syscall.sh/riscv64/munmap/
 			target_arch = "riscv64" => 0xD7,
+			// https://syscall.sh/ppc64/munmap/
+			target_arch = "powerpc64" => 0x5B,
 			_ => compile_error!(),
 		},
 		addr,

@@ -24,9 +24,12 @@
 
 	_start:
 		.cfi_startproc
+		.cfi_undefined ra
 		.option push
 		.option norelax
 		lla gp, __global_pointer$
+		# 1: auipc gp, %pcrel_hi(__global_pointer$)
+		# addi gp, gp, %pcrel_lo(1b)
 		.option pop
 		# set frame ptr to zero
 		mv fp, zero
@@ -37,7 +40,7 @@
 		# argc
 		lw a1, sp
 		# ubp_av (argv + envp)
-		mv a2, 0x8(sp) # [sp + 0x8]
+		addi a2, sp, 0x8 # [sp + 0x8]
 		# legacy init
 		la a3, _init
 		# legacy fini

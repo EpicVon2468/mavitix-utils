@@ -13,6 +13,8 @@ pub extern "C" fn getgid() -> u32 {
 		target_arch = "aarch64" => 0xB0,
 		// https://syscall.sh/riscv64/getgid/
 		target_arch = "riscv64" => 0xB0,
+		// https://syscall.sh/ppc64/getgid/
+		target_arch = "powerpc64" => 0x2F,
 		_ => compile_error!(),
 	}) as u32
 }
@@ -26,6 +28,8 @@ pub extern "C" fn getegid() -> u32 {
 		target_arch = "aarch64" => 0xB1,
 		// https://syscall.sh/riscv64/getegid/
 		target_arch = "riscv64" => 0xB1,
+		// https://syscall.sh/ppc64/getegid/
+		target_arch = "powerpc64" => 0x32,
 		_ => compile_error!(),
 	}) as u32
 }

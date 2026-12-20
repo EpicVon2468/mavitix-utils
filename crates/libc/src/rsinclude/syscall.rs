@@ -97,6 +97,19 @@ macro_rules! syscall_nofail {
 					lateout("a0") result,
 					options(raw $(, $($opt),*)?),
 				),
+				target_arch = "powerpc64" => core::arch::asm!(
+					"sc",
+					in("r0") $number, $(
+					in("r3") $arg0, $(
+					in("r4") $arg1, $(
+					in("r5") $arg2, $(
+					in("r6") $arg3, $(
+					in("r7") $arg4, $(
+					in("r8") $arg5,
+					)?)?)?)?)?)?
+					lateout("r3") result,
+					options(raw $(, $($opt),*)?),
+				),
 				_ => compile_error!(),
 			};
 		};

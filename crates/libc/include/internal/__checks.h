@@ -29,6 +29,16 @@
 #define __riscv64__ 0
 #endif /* __riscv64__ */
 
+#if defined(__powerpc64__) || defined(_M_PPC)
+#undef __powerpc64__
+#define __powerpc64__ 1
+#if !defined(__CHAR_UNSIGNED__)
+#define __CHAR_UNSIGNED__ 1
+#endif
+#else
+#define __powerpc64__ 0
+#endif /* __powerpc64__ */
+
 #if !(defined(__linux__) || defined(__linux))
 #error "Unsupported operating system!"
 #endif
@@ -38,7 +48,7 @@
 #error "Unsupported 64-bit programming model!"
 #endif
 
-#if !__x86_64__ && !__aarch64__ && !__riscv64__
+#if !__x86_64__ && !__aarch64__ && !__riscv64__ && !__powerpc64__
 #error "Unsupported target architecture!"
 #endif
 

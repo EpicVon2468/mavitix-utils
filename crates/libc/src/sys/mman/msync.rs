@@ -17,6 +17,8 @@ pub unsafe extern "C" fn msync(addr: *mut c_void, len: usize, flags: i32) -> i32
 			target_arch = "aarch64" => 0xE3,
 			// https://syscall.sh/riscv64/msync/
 			target_arch = "riscv64" => 0xE3,
+			// https://syscall.sh/ppc64/msync/
+			target_arch = "powerpc64" => 0x90,
 			_ => compile_error!(),
 		},
 		addr,

@@ -5,6 +5,11 @@ __EXT_CXX_BEGIN__
 
 #define __STDC_VERSION_STDINT_H__ 202311L
 
+/*
+ * FIXME: PowerPC's ABI defines specific values for `int_fastN_t` types which
+ * conflicts with the architecture-agnostic implementation mavitix-libc uses.
+ */
+
 #ifdef __INT8_TYPE__
 typedef __INT8_TYPE__ int8_t;
 #else
@@ -71,15 +76,16 @@ typedef __INT128_TYPE__ int128_t;
 typedef signed __int128 int128_t;
 #pragma GCC diagnostic pop
 #define INT128_WIDTH 128
-#elif __C23__ || __has_keyword(_BitInt)
+#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__
 /*
- * -------------------------------------
- * | Arch    | `_BitInt`  | ABI        |
- * |-----------------------------------|
- * | x86-64  | up-to-date | compatible |
- * | aarch64 | up-to-date | compatible |
- * | riscv64 | up-to-date | compatible |
- * -------------------------------------
+ * ----------------------------------------
+ * | Arch      | `_BitInt`   | ABI        |
+ * |--------------------------------------|
+ * | x86-64    | up-to-date  | compatible |
+ * | aarch64   | up-to-date  | compatible |
+ * | riscv64   | up-to-date  | compatible |
+ * | powerpc64 | out-of-date | unknown    |
+ * ----------------------------------------
  */
 typedef signed _BitInt(128) int128_t;
 #define INT128_WIDTH 128
@@ -95,15 +101,16 @@ typedef __UINT128_TYPE__ uint128_t;
 typedef unsigned __int128 uint128_t;
 #pragma GCC diagnostic pop
 #define UINT128_WIDTH 128
-#elif __C23__ || __has_keyword(_BitInt)
+#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__
 /*
- * -------------------------------------
- * | Arch    | `_BitInt`  | ABI        |
- * |-----------------------------------|
- * | x86-64  | up-to-date | compatible |
- * | aarch64 | up-to-date | compatible |
- * | riscv64 | up-to-date | compatible |
- * -------------------------------------
+ * ----------------------------------------
+ * | Arch      | `_BitInt`   | ABI        |
+ * |--------------------------------------|
+ * | x86-64    | up-to-date  | compatible |
+ * | aarch64   | up-to-date  | compatible |
+ * | riscv64   | up-to-date  | compatible |
+ * | powerpc64 | out-of-date | unknown    |
+ * ----------------------------------------
  */
 typedef unsigned _BitInt(128) uint128_t;
 #define UINT128_WIDTH 128

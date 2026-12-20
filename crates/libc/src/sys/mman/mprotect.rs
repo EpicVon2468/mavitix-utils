@@ -17,6 +17,8 @@ pub unsafe extern "C" fn mprotect(addr: *mut c_void, len: usize, prot: i32) -> i
 			target_arch = "aarch64" => 0xE2,
 			// https://syscall.sh/riscv64/mprotect/
 			target_arch = "riscv64" => 0xE2,
+			// https://syscall.sh/ppc64/mprotect/
+			target_arch = "powerpc64" => 0x7D,
 			_ => compile_error!(),
 		},
 		addr,
@@ -38,6 +40,8 @@ pub unsafe extern "C" fn pkey_mprotect(addr: *mut c_void, len: usize, prot: i32,
 			target_arch = "aarch64" => 0x120,
 			// https://syscall.sh/riscv64/pkey_mprotect/
 			target_arch = "riscv64" => 0x120,
+			// https://syscall.sh/ppc64/pkey_mprotect/
+			target_arch = "powerpc64" => 0x182,
 			_ => compile_error!(),
 		},
 		addr,

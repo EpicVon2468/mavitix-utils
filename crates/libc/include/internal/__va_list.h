@@ -47,4 +47,12 @@ typedef struct __va_list {
  * https://riscv-non-isa.github.io/riscv-elf-psabi-doc/
  */
 typedef void *va_list;
+#elif __powerpc64__
+/*
+ * PowerPC ELFv1 ABI
+ * https://refspecs.linuxfoundation.org/ELF/ppc64/PPC-elf64abi-1.9.html
+ * PowerPC ELFv2 ABI
+ * https://openpowerfoundation.org/specifications/64bitelfabi/
+ */
+typedef void *va_list;
 #endif /* va_list */

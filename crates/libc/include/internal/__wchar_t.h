@@ -3,7 +3,7 @@
 
 #ifdef __WCHAR_TYPE__
 typedef __WCHAR_TYPE__ wchar_t;
-#elif __x86_64__ || __riscv64__
+#elif __x86_64__ || __riscv64__ || __powerpc64__
 typedef signed int wchar_t;
 #elif __aarch64__
 typedef unsigned int wchar_t;

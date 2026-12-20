@@ -12,6 +12,8 @@ pub unsafe extern "C" fn link(oldpath: *const c_char, newpath: *const c_char) ->
 	cfg_select! {
 		// https://syscall.sh/x64/link/
 		target_arch = "x86_64" => syscall!(0x56, oldpath, newpath) as i32,
+		// https://syscall.sh/ppc64/link/
+		target_arch = "powerpc64" => syscall!(0x9, oldpath, newpath) as i32,
 		_ => unsafe {
 			const AT_FDCWD: i32 = -100;
 
@@ -22,9 +24,9 @@ pub unsafe extern "C" fn link(oldpath: *const c_char, newpath: *const c_char) ->
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn linkat(
-	oldfd: i32,
+	olddirfd: i32,
 	oldpath: *const c_char,
-	newfd: i32,
+	newdirfd: i32,
 	newpath: *const c_char,
 	flags: i32,
 ) -> i32 {
@@ -36,11 +38,13 @@ pub unsafe extern "C" fn linkat(
 			target_arch = "aarch64" => 0x25,
 			// https://syscall.sh/riscv64/linkat/
 			target_arch = "riscv64" => 0x25,
+			// https://syscall.sh/ppc64/linkat/
+			target_arch = "powerpc64" => 0x126,
 			_ => compile_error!(),
 		},
-		oldfd,
+		olddirfd,
 		oldpath,
-		newfd,
+		newdirfd,
 		newpath,
 		flags
 	) as i32

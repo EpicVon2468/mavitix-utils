@@ -14,6 +14,8 @@ pub extern "C" fn sync() {
 		target_arch = "aarch64" => 0x51,
 		// https://syscall.sh/riscv64/sync/
 		target_arch = "riscv64" => 0x51,
+		// https://syscall.sh/ppc64/sync/
+		target_arch = "powerpc64" => 0x24,
 		_ => compile_error!(),
 	});
 }
@@ -28,6 +30,8 @@ pub extern "C" fn syncfs(fd: i32) -> i32 {
 			target_arch = "aarch64" => 0x10B,
 			// https://syscall.sh/riscv64/syncfs/
 			target_arch = "riscv64" => 0x10B,
+			// https://syscall.sh/ppc64/syncfs/
+			target_arch = "powerpc64" => 0x15C,
 			_ => compile_error!(),
 		},
 		fd,
