@@ -70,7 +70,7 @@ typedef unsigned long int uint64_t;
 #ifdef __INT128_TYPE__
 typedef __INT128_TYPE__ int128_t;
 #define INT128_WIDTH 128
-#elif defined(__SIZEOF_INT128__)
+#elif defined(__SIZEOF_INT128__) || __has_keyword(__int128)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 typedef signed __int128 int128_t;
@@ -97,7 +97,7 @@ typedef signed _BitInt(128) int128_t;
 #ifdef __UINT128_TYPE__
 typedef __UINT128_TYPE__ uint128_t;
 #define UINT128_WIDTH 128
-#elif defined(__SIZEOF_INT128__)
+#elif defined(__SIZEOF_INT128__) || __has_keyword(__int128)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"
 typedef unsigned __int128 uint128_t;

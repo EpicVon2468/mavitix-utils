@@ -3,13 +3,156 @@
 #![crate_type = "cdylib"]
 
 #[cfg(any(target_arch = "x86_64", target_arch = "x86"))]
-mod x86_shared {
+pub mod x86_shared {
 
 	#[cfg(target_arch = "x86")]
 	pub use core::arch::x86::*;
 
 	#[cfg(target_arch = "x86_64")]
 	pub use core::arch::x86_64::*;
+}
+
+#[cfg(any(
+	all(
+		any(target_arch = "x86_64", target_arch = "x86"),
+		target_feature = "sse2",
+	),
+	target_arch = "aarch64",
+	all(target_arch = "loongarch64", target_feature = "lsx"),
+))]
+pub mod simd128 {
+	cfg_select! {
+		all(
+			any(target_arch = "x86_64", target_arch = "x86"),
+			target_feature = "sse2",
+		) => cfg_select! {
+			target_arch = "x86_64" => {
+				pub use core::arch::x86_64::{
+					__m128i as uint8x16_t,
+					_mm_load_si128 as vload_aligned,
+					_mm_loadu_si128 as vload_unaligned,
+					_mm_store_si128 as vstore_aligned,
+					_mm_storeu_si128 as vstore_unaligned,
+				};
+			},
+			target_arch = "x86" => {
+				pub use core::arch::x86::{
+					__m128i as uint8x16_t,
+					_mm_load_si128 as vload_aligned,
+					_mm_loadu_si128 as vload_unaligned,
+					_mm_store_si128 as vstore_aligned,
+					_mm_storeu_si128 as vstore_unaligned,
+				};
+			},
+		},
+		all(target_arch = "aarch64") => {
+			pub use core::arch::aarch64::uint8x16_t;
+			use core::arch::aarch64::{vld1q_u8, vst1q_u8};
+
+			#[inline(always)]
+			pub unsafe fn vload_aligned(src: *const uint8x16_t) -> uint8x16_t {
+				unsafe { vld1q_u8(src as *const u8) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vload_unaligned(src: *const uint8x16_t) -> uint8x16_t {
+				unsafe { vload_aligned(src) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_aligned(dst: *mut uint8x16_t, value: uint8x16_t) {
+				unsafe { vst1q_u8(dst as *mut u8, value) };
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_unaligned(dst: *mut uint8x16_t, value: uint8x16_t) {
+				unsafe { vstore_aligned(dst, value) };
+			}
+		},
+		all(target_arch = "loongarch64", target_feature = "lsx") => {
+			pub use core::arch::loongarch64::m128i as uint8x16_t;
+			use core::arch::loongarch64::{lsx_vld, lsx_vst};
+
+			#[inline(always)]
+			pub unsafe fn vload_aligned(src: *const uint8x16_t) -> uint8x16_t {
+				unsafe { lsx_vld::<0>(src as *const i8) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vload_unaligned(src: *const uint8x16_t) -> uint8x16_t {
+				unsafe { vload_aligned(src) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_aligned(dst: *mut uint8x16_t, value: uint8x16_t) {
+				unsafe { lsx_vst::<0>(value, dst as *mut i8) };
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_unaligned(dst: *mut uint8x16_t, value: uint8x16_t) {
+				unsafe { vstore_aligned(dst, value) };
+			}
+		},
+	}
+}
+
+#[cfg(any(
+	all(
+		any(target_arch = "x86_64", target_arch = "x86"),
+		target_feature = "avx2",
+	),
+	all(target_arch = "loongarch64", target_feature = "lasx"),
+))]
+pub mod simd256 {
+	cfg_select! {
+		all(
+			any(target_arch = "x86_64", target_arch = "x86"),
+			target_feature = "avx2"
+		) => cfg_select! {
+			target_arch = "x86_64" => {
+				pub use core::arch::x86_64::{
+					__m256i as uint8x32_t,
+					_mm256_load_si256 as vload_aligned,
+					_mm256_loadu_si256 as vload_unaligned,
+					_mm256_store_si256 as vstore_aligned,
+					_mm256_storeu_si256 as vstore_unaligned,
+				};
+			},
+			target_arch = "x86" => {
+				pub use core::arch::x86::{
+					__m256i as uint8x32_t,
+					_mm256_load_si256 as vload_aligned,
+					_mm256_loadu_si256 as vload_unaligned,
+					_mm256_store_si256 as vstore_aligned,
+					_mm256_storeu_si256 as vstore_unaligned,
+				};
+			},
+		},
+		all(target_arch = "loongarch64", target_feature = "lasx") => {
+			pub use core::arch::loongarch64::m256i as uint8x32_t;
+			use core::arch::loongarch64::{lasx_xvld, lasx_xvst};
+
+			#[inline(always)]
+			pub unsafe fn vload_aligned(src: *const uint8x32_t) -> uint8x32_t {
+				unsafe { lasx_xvld(src as *const i8) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vload_unaligned(src: *const uint8x32_t) -> uint8x32_t {
+				unsafe { vload_aligned(src) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_aligned(dst: *mut uint8x32_t, value: uint8x32_t) {
+				unsafe { lasx_xvst(value, dst as *mut i8) };
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_unaligned(dst: *mut uint8x32_t, value: uint8x32_t) {
+				unsafe { vstore_aligned(dst, value) };
+			}
+		},
+	}
 }
 
 macro_rules! offset_to_align {
@@ -27,6 +170,8 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 			target_feature = "avx2",
 			target_feature = "sse2",
 			target_feature = "neon",
+			target_feature = "lsx",
+			target_feature = "lasx",
 		)) => {
 			let mut len: usize = len;
 			loop {
@@ -35,7 +180,19 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 				};
 				len -= 8;
 				cfg_select! {
-					target_arch = "x86" => unsafe { __mmx_cpy(dst.add(len), src.add(len)) },
+					target_arch = "x86" => {
+						use core::arch::asm;
+
+						// If you are using an i386 CPU from before 1997... what the fuck is wrong with you?
+						unsafe {
+							asm!(
+								"movq mm0, MMWORD PTR [{src}]",
+								"movq MMWORD PTR [{dst}], mm0",
+								src = in(reg) src,
+								dst = in(reg) dst,
+							);
+						};
+					},
 					_ => {
 						use core::ptr;
 
@@ -60,6 +217,8 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 	target_feature = "avx2",
 	target_feature = "sse2",
 	target_feature = "neon",
+	target_feature = "lsx",
+	target_feature = "lasx",
 ))]
 unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
 	if len < 16 {
@@ -90,16 +249,15 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 			return __aligned_memcpy(dst, src, len - align_dist);
 		};
 	};
-	#[cfg(all(
-		any(target_arch = "x86_64", target_arch = "x86"),
-		target_feature = "avx2",
+	#[cfg(any(
+		all(
+			any(target_arch = "x86_64", target_arch = "x86"),
+			target_feature = "avx2",
+		),
+		all(target_arch = "loongarch64", target_feature = "lasx"),
 	))]
 	if len >= 32 {
-		use x86_shared::{
-			__m256i as uint8x32_t,
-			_mm256_loadu_si256 as vload_unaligned,
-			_mm256_storeu_si256 as vstore_unaligned,
-		};
+		use simd256::{uint8x32_t, vload_unaligned, vstore_unaligned};
 
 		let align_dist: usize =
 			core::cmp::max(offset_to_align!(src; 32), offset_to_align!(dst; 32));
@@ -114,45 +272,28 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 			return __aligned_memcpy(dst, src, len - align_dist);
 		};
 	};
-	cfg_select! {
-		all(
-			any(target_arch = "x86_64", target_arch = "x86"),
-			target_feature = "sse2",
-		) => {
-			use x86_shared::{
-				__m128i as uint8x16_t,
-				_mm_loadu_si128 as vload_unaligned,
-				_mm_storeu_si128 as vstore_unaligned,
-			};
-		},
-		all(target_arch = "aarch64") => {
-			use core::arch::aarch64::{uint8x16_t, vld1q_u8, vst1q_u8};
+	{
+		use simd128::{uint8x16_t, vload_unaligned, vstore_unaligned};
 
-			#[inline(always)]
-			unsafe fn vload_unaligned(input: *const uint8x16_t) -> uint8x16_t {
-				unsafe { vld1q_u8(input as *const u8) }
-			}
-
-			#[inline(always)]
-			unsafe fn vstore_unaligned(dst: *mut uint8x16_t, value: uint8x16_t) {
-				unsafe { vst1q_u8(dst as *mut u8, value) }
-			}
-		},
+		let align_dist: usize =
+			core::cmp::max(offset_to_align!(src; 16), offset_to_align!(dst; 16));
+		if align_dist == 0 {
+			return unsafe { __aligned_memcpy(dst, src, len) };
+		};
+		unsafe {
+			vstore_unaligned(
+				dst.add(len - 16) as *mut uint8x16_t,
+				vload_unaligned(src.add(len - 16) as *const uint8x16_t),
+			);
+			return __aligned_memcpy(dst, src, len - align_dist);
+		};
 	};
-	let align_dist: usize = core::cmp::max(offset_to_align!(src; 16), offset_to_align!(dst; 16));
-	unsafe {
-		vstore_unaligned(
-			dst.add(len - 16) as *mut uint8x16_t,
-			vload_unaligned(src.add(len - 16) as *const uint8x16_t),
-		);
-		return __aligned_memcpy(dst, src, len - align_dist);
-	}
 }
 
 #[inline(never)]
 unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut u8 {
 	loop {
-		if len < 8 {
+		if len < 16 {
 			return unsafe { __naïve_memcpy(dst, src, len) };
 		};
 		#[cfg(all(
@@ -175,16 +316,15 @@ unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut
 			};
 			continue;
 		};
-		#[cfg(all(
-			any(target_arch = "x86_64", target_arch = "x86"),
-			target_feature = "avx2",
+		#[cfg(any(
+			all(
+				any(target_arch = "x86_64", target_arch = "x86"),
+				target_feature = "avx2",
+			),
+			all(target_arch = "loongarch64", target_feature = "lasx"),
 		))]
 		if len >= 32 {
-			use x86_shared::{
-				__m256i as uint8x32_t,
-				_mm256_load_si256 as vload_aligned,
-				_mm256_store_si256 as vstore_aligned,
-			};
+			use simd256::{uint8x32_t, vload_aligned, vstore_aligned};
 
 			len -= 32;
 			unsafe {
@@ -195,39 +335,8 @@ unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut
 			};
 			continue;
 		};
-		#[cfg(any(
-			all(
-				any(target_arch = "x86_64", target_arch = "x86"),
-				target_feature = "sse2",
-			),
-			target_arch = "aarch64",
-		))]
-		if len >= 16 {
-			cfg_select! {
-				all(
-					any(target_arch = "x86_64", target_arch = "x86"),
-					target_feature = "sse2",
-				) => {
-					use x86_shared::{
-						__m128i as uint8x16_t,
-						_mm_load_si128 as vload_aligned,
-						_mm_store_si128 as vstore_aligned,
-					};
-				},
-				all(target_arch = "aarch64") => {
-					use core::arch::aarch64::{uint8x16_t, vld1q_u8, vst1q_u8};
-
-					#[inline(always)]
-					unsafe fn vload_aligned(input: *const uint8x16_t) -> uint8x16_t {
-						unsafe { vld1q_u8(input as *const u8) }
-					}
-
-					#[inline(always)]
-					unsafe fn vstore_aligned(dst: *mut uint8x16_t, value: uint8x16_t) {
-						unsafe { vst1q_u8(dst as *mut u8, value) }
-					}
-				},
-			};
+		{
+			use simd128::{uint8x16_t, vload_aligned, vstore_aligned};
 
 			len -= 16;
 			unsafe {
@@ -237,20 +346,6 @@ unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut
 				);
 			};
 			continue;
-		};
-		// Fallback: Copy 8 bytes via `u64` chunks on 64-bit architectures, or MMX SIMD on i386.
-		len -= 8;
-		cfg_select! {
-			target_arch = "x86" => unsafe { __mmx_cpy(dst.add(len), src.add(len)) },
-			// As a fallback, if there's no SIMD, just copy via `u64` chunks.
-			// SAFETY: This function is always called with the pointers on an aligned boundary.
-			_ => unsafe {
-				*(dst.add(len) as *mut u64) = cfg_select! {
-					// This is actively broken only when running under Miri.
-					miri => core::ptr::read_unaligned(src.add(len) as *const u64),
-					not(miri) => *(src.add(len) as *const u64),
-				};
-			},
 		};
 	}
 }
@@ -263,19 +358,4 @@ unsafe fn __naïve_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut 
 		len -= 1;
 		unsafe { *(dst.add(len)) = *(src.add(len)) };
 	}
-}
-
-#[cfg(target_arch = "x86")]
-unsafe fn __mmx_cpy(dst: *mut u8, src: *const u8) {
-	use core::arch::asm;
-
-	// If you are using an i386 CPU from before 1997... what the fuck is wrong with you?
-	unsafe {
-		asm!(
-			"movq mm0, MMWORD PTR [{src}]",
-			"movq MMWORD PTR [{dst}], mm0",
-			src = in(reg) src,
-			dst = in(reg) dst,
-		);
-	};
 }
