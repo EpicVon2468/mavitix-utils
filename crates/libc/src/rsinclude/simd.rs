@@ -3,11 +3,7 @@
 		any(target_arch = "x86_64", target_arch = "x86"),
 		target_feature = "sse2",
 	),
-	all(
-		target_arch = "aarch64",
-		target_feature = "neon",
-		not(target_feature = "sve"),
-	),
+	all(target_arch = "aarch64", target_feature = "neon"),
 	all(target_arch = "loongarch64", target_feature = "lsx"),
 ))]
 pub mod simd128 {
@@ -35,7 +31,7 @@ pub mod simd128 {
 				};
 			},
 		},
-		all(target_arch = "aarch64") => {
+		all(target_arch = "aarch64", target_feature = "neon") => {
 			pub use core::arch::aarch64::uint8x16_t;
 			use core::arch::aarch64::{vld1q_u8, vst1q_u8};
 
@@ -145,9 +141,12 @@ pub mod simd256 {
 	}
 }
 
-#[cfg(all(
-	any(target_arch = "x86_64", target_arch = "x86"),
-	target_feature = "avx512f",
+#[cfg(any(
+	all(
+		any(target_arch = "x86_64", target_arch = "x86"),
+		target_feature = "avx512f",
+	),
+	all(target_arch = "aarch64", target_feature = "neon"),
 ))]
 pub mod simd512 {
 	cfg_select! {
@@ -173,6 +172,30 @@ pub mod simd512 {
 					_mm512_storeu_si512 as vstore_unaligned,
 				};
 			},
+		},
+		all(target_arch = "aarch64", target_feature = "neon") => {
+			pub use core::arch::aarch64::uint8x16x4_t as uint8x64_t;
+			use core::arch::aarch64::{vld4q_u8, vst4q_u8};
+
+			#[inline(always)]
+			pub unsafe fn vload_aligned(src: *const uint8x64_t) -> uint8x64_t {
+				unsafe { vld4q_u8(src as *const u8) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vload_unaligned(src: *const uint8x64_t) -> uint8x64_t {
+				unsafe { vload_aligned(src) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_aligned(dst: *mut uint8x64_t, value: uint8x64_t) {
+				unsafe { vst4q_u8(dst as *mut u8, value) };
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_unaligned(dst: *mut uint8x64_t, value: uint8x64_t) {
+				unsafe { vstore_aligned(dst, value) };
+			}
 		},
 	}
 }

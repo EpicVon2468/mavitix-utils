@@ -118,9 +118,12 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 		return unsafe { __naïve_memcpy(dst, src, len) };
 	};
 
-	#[cfg(all(
-		any(target_arch = "x86_64", target_arch = "x86"),
-		target_feature = "avx512f",
+	#[cfg(any(
+		all(
+			any(target_arch = "x86_64", target_arch = "x86"),
+			target_feature = "avx512f",
+		),
+		all(target_arch = "aarch64", target_feature = "neon"),
 	))]
 	if len >= 64 {
 		use simd::simd512::{uint8x64_t, vload_unaligned, vstore_unaligned};
@@ -185,9 +188,13 @@ unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut
 		if len < 16 {
 			return unsafe { __naïve_memcpy(dst, src, len) };
 		};
-		#[cfg(all(
-			any(target_arch = "x86_64", target_arch = "x86"),
-			target_feature = "avx512f",
+
+		#[cfg(any(
+			all(
+				any(target_arch = "x86_64", target_arch = "x86"),
+				target_feature = "avx512f",
+			),
+			all(target_arch = "aarch64", target_feature = "neon"),
 		))]
 		if len >= 64 {
 			use simd::simd512::{uint8x64_t, vload_aligned, vstore_aligned};
