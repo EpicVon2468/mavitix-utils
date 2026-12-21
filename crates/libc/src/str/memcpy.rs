@@ -1,7 +1,12 @@
 #![no_std]
 #![crate_name = "memcpy"]
 #![crate_type = "cdylib"]
+#[cfg_attr(
+	all(target_arch = "aarch64", target_feature = "sve"),
+	feature(stdarch_aarch64_sve)
+)]
 
+#[rustfmt::skip]
 #[cfg(any(target_arch = "x86_64", target_arch = "x86"))]
 pub mod x86_shared {
 
@@ -228,13 +233,13 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 #[inline(always)]
 #[cfg(all(target_arch = "aarch64", target_feature = "sve"))]
 unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
-	use core::arch::aarch64::{svbool_t, svcntb, svld1_u8, svst1_u8, svuint8_t, svwhilelt_b8_u64};
+	use core::arch::aarch64::{svbool_t, svcntb, svld1_u8, svst1_u8, svwhilelt_b8_u64};
 
 	let mut off: usize = 0;
-	while offset < len {
-		let pg: svbool_t = svwhilelt_b8_u64(off, len);
+	while off < len {
+		let pg: svbool_t = svwhilelt_b8_u64(off as u64, len as u64);
 		unsafe { svst1_u8(pg, dst, svld1_u8(pg, src)) };
-		off += svcntb();
+		off += svcntb() as usize;
 	}
 	return dst;
 }
