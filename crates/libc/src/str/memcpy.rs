@@ -6,22 +6,16 @@
 	feature(stdarch_aarch64_sve)
 )]
 
-#[cfg(any(target_arch = "x86_64", target_arch = "x86"))]
-pub mod x86_shared {
-
-	#[cfg(target_arch = "x86")]
-	pub use core::arch::x86::*;
-
-	#[cfg(target_arch = "x86_64")]
-	pub use core::arch::x86_64::*;
-}
-
 #[cfg(any(
 	all(
 		any(target_arch = "x86_64", target_arch = "x86"),
 		target_feature = "sse2",
 	),
-	target_arch = "aarch64",
+	all(
+		target_arch = "aarch64",
+		target_feature = "neon",
+		not(target_feature = "sve"),
+	),
 	all(target_arch = "loongarch64", target_feature = "lsx"),
 ))]
 pub mod simd128 {
@@ -159,6 +153,38 @@ pub mod simd256 {
 	}
 }
 
+#[cfg(all(
+	any(target_arch = "x86_64", target_arch = "x86"),
+	target_feature = "avx512f",
+))]
+pub mod simd512 {
+	cfg_select! {
+		all(
+			any(target_arch = "x86_64", target_arch = "x86"),
+			target_feature = "avx512f",
+		) => cfg_select! {
+			target_arch = "x86_64" => {
+				pub use core::arch::x86_64::{
+					__m512i as uint8x64_t,
+					_mm512_load_si512 as vload_aligned,
+					_mm512_loadu_si512 as vload_unaligned,
+					_mm512_store_si512 as vstore_aligned,
+					_mm512_storeu_si512 as vstore_unaligned,
+				};
+			},
+			target_arch = "x86" => {
+				pub use core::arch::x86::{
+					__m512i as uint8x64_t,
+					_mm512_load_si512 as vload_aligned,
+					_mm512_loadu_si512 as vload_unaligned,
+					_mm512_store_si512 as vstore_aligned,
+					_mm512_storeu_si512 as vstore_unaligned,
+				};
+			},
+		},
+	}
+}
+
 macro_rules! offset_to_align {
 	($ptr:expr; $size:expr $(,)?) => {
 		((!(($ptr) as isize) + 1) & (($size) as isize - 1)) as usize
@@ -273,11 +299,7 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 		target_feature = "avx512f",
 	))]
 	if len >= 64 {
-		use x86_shared::{
-			__m512i as uint8x64_t,
-			_mm512_loadu_si512 as vload_unaligned,
-			_mm512_storeu_si512 as vstore_unaligned,
-		};
+		use simd512::{uint8x64_t, vload_unaligned, vstore_unaligned};
 
 		let align_dist: usize =
 			core::cmp::max(offset_to_align!(src; 64), offset_to_align!(dst; 64));
@@ -344,11 +366,7 @@ unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut
 			target_feature = "avx512f",
 		))]
 		if len >= 64 {
-			use x86_shared::{
-				__m512i as uint8x64_t,
-				_mm512_load_si512 as vload_aligned,
-				_mm512_store_si512 as vstore_aligned,
-			};
+			use simd512::{uint8x64_t, vload_aligned, vstore_aligned};
 
 			len -= 64;
 			unsafe {
