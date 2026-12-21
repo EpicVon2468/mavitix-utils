@@ -5,6 +5,9 @@
 
 use core::arch::asm;
 
+#[path = "../rsinclude/simd.rs"]
+pub mod simd;
+
 macro_rules! offset_to_align {
 	($ptr:expr; $size:expr $(,)?) => {
 		((!(($ptr) as isize) + 1) & (($size) as isize - 1)) as usize
@@ -130,7 +133,7 @@ pub unsafe extern "C" fn memset(dst: *mut u8, value: i32, len: usize) -> *mut u8
 
 	#[cfg(all(target_arch = "x86_64", target_feature = "avx512f"))]
 	if len >= 64 {
-		use core::arch::x86_64::{__m512i as uint8x64_t, _mm512_storeu_si512 as vstore_unaligned};
+		use simd::simd512::{uint8x64_t, vstore_unaligned};
 
 		let align_dist: usize = offset_to_align!(dst; 64);
 		unsafe {
@@ -140,7 +143,7 @@ pub unsafe extern "C" fn memset(dst: *mut u8, value: i32, len: usize) -> *mut u8
 	};
 	#[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
 	if len >= 32 {
-		use core::arch::x86_64::{__m256i as uint8x32_t, _mm256_storeu_si256 as vstore_unaligned};
+		use simd::simd256::{uint8x32_t, vstore_unaligned};
 
 		let align_dist: usize = offset_to_align!(dst; 32);
 		unsafe {
@@ -148,16 +151,15 @@ pub unsafe extern "C" fn memset(dst: *mut u8, value: i32, len: usize) -> *mut u8
 			return __aligned_memset(dst, value, len - align_dist);
 		};
 	};
-	cfg_select! {
-		target_arch = "x86_64" => {
-			use core::arch::x86_64::{__m128i as uint8x16_t, _mm_storeu_si128 as vstore_unaligned};
-		},
+	{
+		use simd::simd128::{uint8x16_t, vstore_unaligned};
+
+		let align_dist: usize = offset_to_align!(dst; 16);
+		unsafe {
+			vstore_unaligned(dst.add(len - 16) as *mut uint8x16_t, truncate_sse2(value));
+			return __aligned_memset(dst, value, len - align_dist);
+		};
 	};
-	let align_dist: usize = offset_to_align!(dst; 16);
-	unsafe {
-		vstore_unaligned(dst.add(len - 16) as *mut uint8x16_t, truncate_sse2(value));
-		return __aligned_memset(dst, value, len - align_dist);
-	}
 }
 
 #[inline(never)]
@@ -175,7 +177,7 @@ unsafe fn __aligned_memset(dst: *mut u8, value: largest_simd_vector, mut len: us
 
 		#[cfg(all(target_arch = "x86_64", target_feature = "avx512f"))]
 		if len >= 64 {
-			use core::arch::x86_64::{__m512i as uint8x64_t, _mm512_store_si512 as vstore_aligned};
+			use simd::simd512::{uint8x64_t, vstore_aligned};
 
 			len -= 64;
 			unsafe {
@@ -185,7 +187,7 @@ unsafe fn __aligned_memset(dst: *mut u8, value: largest_simd_vector, mut len: us
 		};
 		#[cfg(all(target_arch = "x86_64", target_feature = "avx2"))]
 		if len >= 32 {
-			use core::arch::x86_64::{__m256i as uint8x32_t, _mm256_store_si256 as vstore_aligned};
+			use simd::simd256::{uint8x32_t, vstore_aligned};
 
 			len -= 32;
 			unsafe {
@@ -193,17 +195,13 @@ unsafe fn __aligned_memset(dst: *mut u8, value: largest_simd_vector, mut len: us
 			};
 			continue;
 		};
-		cfg_select! {
-			target_arch = "x86_64" => {
-				use core::arch::x86_64::{
-					__m128i as uint8x16_t,
-					_mm_store_si128 as vstore_aligned,
-				};
-			},
-		};
-		len -= 16;
-		unsafe {
-			vstore_aligned(dst.add(len) as *mut uint8x16_t, truncate_sse2(value));
+		{
+			use simd::simd128::{uint8x16_t, vstore_aligned};
+
+			len -= 16;
+			unsafe {
+				vstore_aligned(dst.add(len) as *mut uint8x16_t, truncate_sse2(value));
+			};
 		};
 	}
 }
