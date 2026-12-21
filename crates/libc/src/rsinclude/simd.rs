@@ -87,6 +87,7 @@ pub mod simd128 {
 		any(target_arch = "x86_64", target_arch = "x86"),
 		target_feature = "avx2",
 	),
+	all(target_arch = "aarch64", target_feature = "neon"),
 	all(target_arch = "loongarch64", target_feature = "lasx"),
 ))]
 pub mod simd256 {
@@ -113,6 +114,30 @@ pub mod simd256 {
 					_mm256_storeu_si256 as vstore_unaligned,
 				};
 			},
+		},
+		all(target_arch = "aarch64", target_feature = "neon") => {
+			pub use core::arch::aarch64::uint8x16x2_t as uint8x32_t;
+			use core::arch::aarch64::{vld2q_u8, vst2q_u8};
+
+			#[inline(always)]
+			pub unsafe fn vload_aligned(src: *const uint8x32_t) -> uint8x32_t {
+				unsafe { vld2q_u8(src as *const u8) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vload_unaligned(src: *const uint8x32_t) -> uint8x32_t {
+				unsafe { vload_aligned(src) }
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_aligned(dst: *mut uint8x32_t, value: uint8x32_t) {
+				unsafe { vst2q_u8(dst as *mut u8, value) };
+			}
+
+			#[inline(always)]
+			pub unsafe fn vstore_unaligned(dst: *mut uint8x32_t, value: uint8x32_t) {
+				unsafe { vstore_aligned(dst, value) };
+			}
 		},
 		all(target_arch = "loongarch64", target_feature = "lasx") => {
 			pub use core::arch::loongarch64::m256i as uint8x32_t;
