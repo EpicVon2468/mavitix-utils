@@ -66,6 +66,20 @@ typedef unsigned long int uint64_t;
 #endif /* uint64_t */
 #define UINT64_WIDTH 64
 
+/*
+ * -----------------------------
+ * | Arch        | _BitInt ABI |
+ * |---------------------------|
+ * | x86-64      | compatible* |
+ * | aarch64     | compatible  |
+ * | riscv64     | compatible  |
+ * | powerpc64   | unspecified |
+ * | loongarch64 | unknown     |
+ * -----------------------------
+ * NOTE: x86-64's `_BitInt(128)` isn't compatible unless 16-byte aligned.
+ * NOTE: https://github.com/loongson/la-abi-specs/issues/13
+ */
+
 #undef INT128_WIDTH
 #ifdef __INT128_TYPE__
 typedef __INT128_TYPE__ int128_t;
@@ -78,20 +92,13 @@ typedef signed __int128 int128_t;
 #define INT128_WIDTH 128
 #elif (__C23__ || __has_keyword(_BitInt)) && !__libc_powerpc64__ &&            \
 	!__libc_loongarch64__
-/*
- * ----------------------------
- * | Arch        | BitInt ABI |
- * |--------------------------|
- * | x86-64      | compatible |
- * | aarch64     | compatible |
- * | riscv64     | compatible |
- * | powerpc64   | unknown    |
- * | loongarch64 | unknown    |
- * ----------------------------
- * NOTE: https://github.com/loongson/la-abi-specs/issues/13
- */
+#if !__libc_x86_64__
 typedef signed _BitInt(128) int128_t;
 #define INT128_WIDTH 128
+#elif __libc_x86_64__ && __HAS_ALIGNED_ATTR__
+typedef signed _BitInt(128) int128_t __ALIGNED__(16);
+#define INT128_WIDTH 128
+#endif
 #endif /* int128_t */
 
 #undef UINT128_WIDTH
@@ -106,19 +113,13 @@ typedef unsigned __int128 uint128_t;
 #define UINT128_WIDTH 128
 #elif (__C23__ || __has_keyword(_BitInt)) && !__libc_powerpc64__ &&            \
 	!__libc_loongarch64__
-/*
- * ----------------------------
- * | Arch        | BitInt ABI |
- * |--------------------------|
- * | x86-64      | compatible |
- * | aarch64     | compatible |
- * | riscv64     | compatible |
- * | powerpc64   | unknown    |
- * | loongarch64 | unknown    |
- * ----------------------------
- */
+#if !__libc_x86_64__
 typedef unsigned _BitInt(128) uint128_t;
 #define UINT128_WIDTH 128
+#elif __libc_x86_64__ && __HAS_ALIGNED_ATTR__
+typedef unsigned _BitInt(128) uint128_t __ALIGNED__(16);
+#define UINT128_WIDTH 128
+#endif
 #endif /* uint128_t */
 
 typedef int8_t int_least8_t;

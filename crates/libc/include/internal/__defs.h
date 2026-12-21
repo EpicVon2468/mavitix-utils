@@ -488,6 +488,17 @@
 #define __FLAG_ENUM__
 #endif /* __FLAG_ENUM__ */
 
+#if __has_attribute(__aligned__)
+#define __ALIGNED__(align) __attribute__((__aligned__(align)))
+#define __HAS_ALIGNED_ATTR__ 1
+#elif __C23__ && __has_c_attribute(__gnu__::__aligned__)
+#define __ALIGNED__(align) [[__gnu__::__aligned__(align)]]
+#define __HAS_ALIGNED_ATTR__ 1
+#else
+#define __ALIGNED__(__ignored)
+#define __HAS_ALIGNED__ATTR__ 0
+#endif /* __ALIGNED__ */
+
 #if __C23__ && __has_c_attribute(_Clang::__likely__)
 #define _AttrLikely(expr) (expr) [[_Clang::__likely__]]
 #else
