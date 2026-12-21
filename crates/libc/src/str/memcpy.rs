@@ -237,7 +237,7 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 	let mut off: usize = 0;
 	while off < len {
 		let pg: svbool_t = unsafe { svwhilelt_b8_u64(off as u64, len as u64) };
-		unsafe { svst1_u8(pg, dst, svld1_u8(pg, src)) };
+		unsafe { svst1_u8(pg, dst.add(off), svld1_u8(pg, src.add(off))) };
 		off += unsafe { svcntb() } as usize;
 	}
 	return dst;
