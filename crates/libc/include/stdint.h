@@ -76,7 +76,8 @@ typedef __INT128_TYPE__ int128_t;
 typedef signed __int128 int128_t;
 #pragma GCC diagnostic pop
 #define INT128_WIDTH 128
-#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__ && !__loongarch64__
+#elif (__C23__ || __has_keyword(_BitInt)) && !__libc_powerpc64__ &&            \
+	!__libc_loongarch64__
 /*
  * ----------------------------
  * | Arch        | BitInt ABI |
@@ -103,7 +104,8 @@ typedef __UINT128_TYPE__ uint128_t;
 typedef unsigned __int128 uint128_t;
 #pragma GCC diagnostic pop
 #define UINT128_WIDTH 128
-#elif (__C23__ || __has_keyword(_BitInt)) && !__powerpc64__ && !__loongarch64__
+#elif (__C23__ || __has_keyword(_BitInt)) && !__libc_powerpc64__ &&            \
+	!__libc_loongarch64__
 /*
  * ----------------------------
  * | Arch        | BitInt ABI |

@@ -17,7 +17,7 @@
 
 #define __STDC_IEC_60559_BFP__ 202311L
 #define __STDC_IEC_60559_TYPES__ 202311L
-#if __x86_64__
+#if __libc_x86_64__
 /*
  * The System V x86-64 ABI doc requires the _Decimal32, _Decimal64, and
  * _Decimal128 types.  They are not optional.
@@ -42,15 +42,16 @@ typedef double _Float64;
 #if (                                                                          \
 	__is_identifier(_Float80) ||                                               \
 	!(defined(__SIZEOF_FLOAT80__) || defined(__FLOAT80__))                     \
-) && __x86_64__ &&                                                             \
+) && __libc_x86_64__ &&                                                        \
 	!defined(__ANDROID__)
 typedef long double _Float80;
 #endif /* _Float80 */
 
 #if __is_identifier(_Float128) && !__ACTUALLY_GCC__
-#if __aarch64__ || __riscv64__ || (__x86_64__ && defined(__ANDROID__))
+#if __libc_aarch64__ || __libc_riscv64__ ||                                    \
+	(__libc_x86_64__ && defined(__ANDROID__))
 typedef long double _Float128;
-#elif __x86_64__ && (defined(__FLOAT128__) || defined(__SIZEOF_FLOAT128__))
+#elif __libc_x86_64__ && (defined(__FLOAT128__) || defined(__SIZEOF_FLOAT128__))
 typedef __float128 _Float128;
 #endif
 #endif /* _Float128 */

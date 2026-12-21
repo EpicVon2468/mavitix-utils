@@ -5,7 +5,7 @@
 typedef __SIZE_TYPE__ size_t;
 #elif __C23__
 typedef typeof_unqual(sizeof(int)) size_t;
-#elif __x86_64__ || __aarch64__ || __riscv64__ || __powerpc64__ ||             \
-	__loongarch64__
+#elif __libc_x86_64__ || __libc_aarch64__ || __libc_riscv64__ ||               \
+	__libc_powerpc64__ || __libc_loongarch64__
 typedef unsigned long int size_t;
 #endif /* size_t */

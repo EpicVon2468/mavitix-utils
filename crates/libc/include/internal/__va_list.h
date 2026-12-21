@@ -20,7 +20,7 @@
 		 defined(__MAVITIX_AVOID_BUILTINS_STDARG_H))
 /* GCC doesn't provide `__is_identifier`, so this never passes for GCC. */
 typedef __builtin_va_list va_list;
-#elif __x86_64__
+#elif __libc_x86_64__
 /* System V x86-64 ABI */
 typedef struct {
 	unsigned int gp_offset;
@@ -28,7 +28,7 @@ typedef struct {
 	void *overflow_arg_area;
 	void *reg_save_area;
 } va_list[1];
-#elif __aarch64__
+#elif __libc_aarch64__
 /*
  * AArch64 Procedure Call Standard
  * https://developer.arm.com/Additional%20Resources/ABI-Procedure%20Call%20Standard%20for%20the%20Arm%2064-bit%20Architecture
@@ -41,13 +41,13 @@ typedef struct __va_list {
 	int __gr_offs;
 	int __vr_offs;
 } va_list;
-#elif __riscv64__
+#elif __libc_riscv64__
 /*
  * RISC-V ABIs Specification
  * https://riscv-non-isa.github.io/riscv-elf-psabi-doc/
  */
 typedef void *va_list;
-#elif __powerpc64__
+#elif __libc_powerpc64__
 /*
  * PowerPC ELFv1 ABI
  * https://refspecs.linuxfoundation.org/ELF/ppc64/PPC-elf64abi-1.9.html
@@ -55,6 +55,6 @@ typedef void *va_list;
  * https://openpowerfoundation.org/specifications/64bitelfabi/
  */
 typedef void *va_list;
-#elif __loongarch64__
+#elif __libc_loongarch64__
 #error "https://github.com/loongson/la-abi-specs/issues/17"
 #endif /* va_list */
