@@ -177,19 +177,6 @@ typedef uint128_t uint_least128_t;
 #define UINT_LEAST128_WIDTH UINT128_WIDTH
 #endif /* uint_least128_t */
 
-#if __C99__
-typedef signed long long int intptr_t;
-typedef unsigned long long int uintptr_t;
-typedef signed long long int intmax_t;
-typedef unsigned long long int uintmax_t;
-#ifdef __LP64__
-#define INTPTR_WIDTH 64
-#define INTMAX_WIDTH 64
-#elif defined(__LLP128__)
-#define INTPTR_WIDTH 128
-#define INTMAX_WIDTH 128
-#endif /* INTPTR_WIDTH & INTMAX_WIDTH */
-#else
 #ifdef __LP64__
 typedef signed long int intptr_t;
 typedef unsigned long int uintptr_t;
@@ -198,7 +185,12 @@ typedef unsigned long int uintmax_t;
 #define INTPTR_WIDTH 64
 #define INTMAX_WIDTH 64
 #elif defined(__LLP128__)
-#if defined(INT128_WIDTH) && defined(UINT128_WIDTH)
+#if __C99__
+typedef signed long long int intptr_t;
+typedef unsigned long long int uintptr_t;
+typedef signed long long int intmax_t;
+typedef unsigned long long int uintmax_t;
+#elif defined(INT128_WIDTH) && defined(UINT128_WIDTH)
 typedef int128_t intptr_t;
 typedef uint128_t uintptr_t;
 typedef int128_t intmax_t;
@@ -208,7 +200,6 @@ typedef uint128_t uintmax_t;
 #endif
 #define INTPTR_WIDTH 128
 #define INTMAX_WIDTH 128
-#endif
 #endif /* intptr_t & uintptr_t & intmax_t & uintmax_t */
 #define UINTPTR_WIDTH INTPTR_WIDTH
 #define UINTMAX_WIDTH INTMAX_WIDTH

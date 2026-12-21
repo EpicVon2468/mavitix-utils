@@ -161,18 +161,24 @@ macro_rules! offset_to_align {
 	};
 }
 
+// TODO(AArch64):
+// Can `uint8x16x4_t` be used for 512-bit copies?
+// - https://doc.rust-lang.org/nightly/core/arch/aarch64/struct.uint8x16x4_t.html
+// - https://doc.rust-lang.org/nightly/core/arch/aarch64/fn.vld4q_u8.html
 #[unsafe(no_mangle)]
 #[expect(suspicious_runtime_symbol_definitions)]
 pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
 	cfg_select! {
-		not(any(
+		any(
 			target_feature = "avx512f",
 			target_feature = "avx2",
 			target_feature = "sse2",
 			target_feature = "neon",
+			target_feature = "sve",
 			target_feature = "lsx",
 			target_feature = "lasx",
-		)) => {
+		) => unsafe { __vectorised_memcpy(dst, src, len) },
+		_ => {
 			let mut len: usize = len;
 			loop {
 				if len < 8 {
@@ -207,8 +213,21 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 				};
 			}
 		},
-		_ => unsafe { __vectorised_memcpy(dst, src, len) },
+	} // NOTE: DO NOT ADD A SEMICOLON ON THIS LINE!!!
+}
+
+#[inline(always)]
+#[cfg(all(target_arch = "aarch64", target_feature = "sve"))]
+unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
+	use core::arch::aarch64::{svbool_t, svcntb, svld1_u8, svst1_u8, svuint8_t, svwhilelt_b8_u64};
+
+	let mut off: usize = 0;
+	while offset < len {
+		let pg: svbool_t = svwhilelt_b8_u64(off, len);
+		unsafe { svst1_u8(pg, dst, svld1_u8(pg, src)) };
+		off += svcntb();
 	}
+	return dst;
 }
 
 #[inline(always)]
