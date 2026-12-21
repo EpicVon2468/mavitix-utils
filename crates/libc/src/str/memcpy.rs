@@ -1,12 +1,11 @@
 #![no_std]
 #![crate_name = "memcpy"]
 #![crate_type = "cdylib"]
-#[cfg_attr(
+#![cfg_attr(
 	all(target_arch = "aarch64", target_feature = "sve"),
 	feature(stdarch_aarch64_sve)
 )]
 
-#[rustfmt::skip]
 #[cfg(any(target_arch = "x86_64", target_arch = "x86"))]
 pub mod x86_shared {
 
@@ -237,9 +236,9 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 
 	let mut off: usize = 0;
 	while off < len {
-		let pg: svbool_t = svwhilelt_b8_u64(off as u64, len as u64);
+		let pg: svbool_t = unsafe { svwhilelt_b8_u64(off as u64, len as u64) };
 		unsafe { svst1_u8(pg, dst, svld1_u8(pg, src)) };
-		off += svcntb() as usize;
+		off += unsafe { svcntb() } as usize;
 	}
 	return dst;
 }
