@@ -170,13 +170,22 @@ macro_rules! offset_to_align {
 pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
 	cfg_select! {
 		any(
-			target_feature = "avx512f",
-			target_feature = "avx2",
-			target_feature = "sse2",
-			target_feature = "neon",
-			target_feature = "sve",
-			target_feature = "lsx",
-			target_feature = "lasx",
+			all(
+				any(target_arch = "x86_64", target_arch = "x86"),
+				any(
+					target_feature = "sse2",
+					target_feature = "avx2",
+					target_feature = "avx512f",
+				),
+			),
+			all(
+				target_arch = "aarch64",
+				any(target_feature = "neon", target_feature = "sve"),
+			),
+			all(
+				target_arch = "loongarch64",
+				any(target_feature = "lsx", target_feature = "lasx"),
+			),
 		) => unsafe { __vectorised_memcpy(dst, src, len) },
 		_ => {
 			let mut len: usize = len;
@@ -232,12 +241,23 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 
 #[inline(always)]
 #[cfg(any(
-	target_feature = "avx512f",
-	target_feature = "avx2",
-	target_feature = "sse2",
-	target_feature = "neon",
-	target_feature = "lsx",
-	target_feature = "lasx",
+	all(
+		any(target_arch = "x86_64", target_arch = "x86"),
+		any(
+			target_feature = "sse2",
+			target_feature = "avx2",
+			target_feature = "avx512f",
+		),
+	),
+	all(
+		target_arch = "aarch64",
+		target_feature = "neon",
+		not(target_feature = "sve"),
+	),
+	all(
+		target_arch = "loongarch64",
+		any(target_feature = "lsx", target_feature = "lasx"),
+	),
 ))]
 unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
 	if len < 16 {
