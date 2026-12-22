@@ -15,10 +15,6 @@ macro_rules! offset_to_align {
 	};
 }
 
-// TODO(AArch64):
-// Can `uint8x16x4_t` be used for 512-bit copies?
-// - https://doc.rust-lang.org/nightly/core/arch/aarch64/struct.uint8x16x4_t.html
-// - https://doc.rust-lang.org/nightly/core/arch/aarch64/fn.vld4q_u8.html
 #[unsafe(no_mangle)]
 #[expect(suspicious_runtime_symbol_definitions)]
 pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
@@ -84,6 +80,7 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
 	use core::arch::aarch64::{svbool_t, svcntb, svld1_u8, svst1_u8, svwhilelt_b8_u64};
 
+	// FIXME(aarch64): Determine the ideal alignment for a scalable vector.
 	let mut off: usize = 0;
 	while off < len {
 		let pg: svbool_t = unsafe { svwhilelt_b8_u64(off as u64, len as u64) };

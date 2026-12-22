@@ -34,7 +34,7 @@ pub fn main() {
 			b"-h" | b"--help" => {
 				const_println!(concat!(
 					"Usage:\n\t",
-					bold!("unlink"),
+					bold!("link"),
 					" [",
 					bold!("-h"),
 					'|',

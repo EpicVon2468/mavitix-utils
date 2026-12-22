@@ -76,8 +76,8 @@ typedef unsigned long int uint64_t;
  * | powerpc64   | unspecified |
  * | loongarch64 | unknown     |
  * -----------------------------
- * NOTE: x86-64's `_BitInt(128)` isn't compatible unless 16-byte aligned.
- * NOTE: https://github.com/loongson/la-abi-specs/issues/13
+ * NOTE(x86-64): `_BitInt(128)` isn't compatible unless 16-byte aligned.
+ * NOTE(loongarch64): https://github.com/loongson/la-abi-specs/issues/13
  */
 
 #undef INT128_WIDTH
