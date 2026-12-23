@@ -34,12 +34,12 @@ Only 64-bit processors are supported, and only under the `LP64` programming mode
 ## Standards
 
 - The C Standard: [ISO/IEC 9899:2024 (N3220)](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf)
-- POSIX.1-2024: [IEEE Std 1003.1](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/)
-- x86-64 ABI: [System V ABI AMD64 Processor Supplement](https://gitlab.com/x86-psABIs/x86-64-ABI/)
-- aarch64 ABI: [Procedure Call Standard for the Arm® 64-bit Architecture (AArch64)](https://github.com/ARM-software/abi-aa/)
-- riscv64 ABI: [RISC-V ABIs Specification](https://github.com/riscv-non-isa/riscv-elf-psabi-doc/)
-- powerpc64 ABI: [64-Bit ELFv2 ABI Specification (Power Architecture)](https://openpowerfoundation.org/specifications/64bitelfabi/)
-- loongarch64 ABI: [ABI for the LoongArch Architecture](https://github.com/loongson/la-abi-specs/)
+- POSIX.1-2024: [IEEE Std 1003.1-2024 (The Open Group Standard Base Specifications, Issue 8)](https://pubs.opengroup.org/onlinepubs/9799919799.2024edition/)
+- `x86-64` ABI: [System V ABI AMD64 Processor Supplement](https://gitlab.com/x86-psABIs/x86-64-ABI/)
+- `aarch64` ABI: [Procedure Call Standard for the Arm® 64-bit Architecture (AArch64)](https://github.com/ARM-software/abi-aa/)
+- `riscv64` ABI: [RISC-V ABIs Specification](https://github.com/riscv-non-isa/riscv-elf-psabi-doc/)
+- `powerpc64` ABI: [64-Bit ELFv2 ABI Specification (Power Architecture)](https://openpowerfoundation.org/specifications/64bitelfabi/)
+- `loongarch64` ABI: [ABI for the LoongArch Architecture](https://github.com/loongson/la-abi-specs/)
 
 ## Notable Differences
 
