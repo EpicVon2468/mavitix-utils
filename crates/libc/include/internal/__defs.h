@@ -57,6 +57,27 @@
 #if __has_warning("-Wnonnull") && defined(_FORTIFY_SOURCE)
 #pragma GCC diagnostic error "-Wnonnull"
 #endif
+#if defined(__MAVITIX_VERBOSE_LIFETIME_SAFETY) ||                              \
+	(defined(_FORTIFY_SOURCE) && _FORTIFY_SOURCE + 0 >= 2)
+#if __has_warning("-Wlifetime-safety-validations")
+#pragma GCC diagnostic error "-Wlifetime-safety-validations"
+#endif
+#endif
+#if defined(__MAVITIX_LIFETIME_SAFETY) || defined(_FORTIFY_SOURCE)
+#if __has_warning("-Wlifetime-safety-use-after-scope")
+#pragma GCC diagnostic error "-Wlifetime-safety-use-after-scope"
+#endif
+#if __has_warning("-Wlifetime-safety-use-after-free")
+#pragma GCC diagnostic error "-Wlifetime-safety-use-after-free"
+#endif
+#if __has_warning("-Wlifetime-safety-return-stack-addr")
+/* Should probably make this one be enabled regardless. */
+#pragma GCC diagnostic error "-Wlifetime-safety-return-stack-addr"
+#endif
+#if __has_warning("-Wlifetime-safety-noescape")
+#pragma GCC diagnostic error "-Wlifetime-safety-noescape"
+#endif
+#endif
 
 #include <internal/__compilers.h>
 
@@ -498,6 +519,22 @@
 #define __ALIGNED__(__ignored)
 #define __HAS_ALIGNED__ATTR__ 0
 #endif /* __ALIGNED__ */
+
+#if __has_attribute(__lifetimebound__)
+#define __BORROW__ __attribute__((__lifetimebound__))
+#elif __C23__ && __has_c_attribute(_Clang::__lifetimebound__)
+#define __BORROW__ [[_Clang::__lifetimebound__]]
+#else
+#define __BORROW__
+#endif /* __BORROW__ */
+
+#if __has_attribute(__noescape__)
+#define __NOESC__ __attribute__((__noescape__))
+#elif __C23__ && __has_attribute(_Clang::__noescape__)
+#define __NOESC__ [[_Clang::__noescape__]]
+#else
+#define __NOESC__
+#endif /* __NOESC__ */
 
 #if __C23__ && __has_c_attribute(_Clang::__likely__)
 #define _AttrLikely(expr) (expr) [[_Clang::__likely__]]

@@ -38,9 +38,9 @@ __NULL_IS_UB__(1, 2)
 __DEPRECATED__("Use of `bcopy` is highly discouraged; use `memmove` instead")
 __RD__(2, 3) __WR__(1, 3) __NOTHROW__ __libc_extern__
 void bcopy(
-	const void *_Nonnull src, /* src: *const u8 */
-	void *_Nonnull dst,		  /* dst: *mut u8 */
-	size_t len				  /* len: usize */
+	const void *_Nonnull src __NOESC__,
+	void *_Nonnull dst __NOESC__,
+	size_t len
 ) __UB_IF__(src == __NULL__ || dst == __NULL__) __RDT_IF__(src == dst)
 __RDT_IF__(len == 0)
 #if __BUILTIN_FORTIFY_STRINGS_H__ && __has_builtin(__builtin___memmove_chk)
@@ -77,9 +77,9 @@ __NULL_IS_UB__(1, 2)
 __DEPRECATED__("Use of `bcmp` is highly discouraged; use `memcmp` instead")
 __RD__(1, 3) __RD__(2, 3) __PURE__ __NOTHROW__ __libc_extern__
 int bcmp(
-	const void *_Nonnull first,	 /* first: *const u8 */
-	const void *_Nonnull second, /* second: *const u8 */
-	size_t len					 /* len: usize */
+	const void *_Nonnull first __NOESC__,
+	const void *_Nonnull second __NOESC__,
+	size_t len
 ) __UB_IF__(first == __NULL__ || second == __NULL__) __RDT_IF__(first == second)
 __RDT_IF__(len == 0)
 #if __OPTIMISE_STRINGS_H__ &&                                                  \
@@ -113,8 +113,8 @@ __NULL_IS_UB__(1)
 __DEPRECATED__("Use of `bzero` is highly discouraged; use `memset` instead")
 __WR__(1, 2) __NOTHROW__ __libc_extern__
 void bzero(
-	void *_Nonnull dst, /* dst: *mut u8 */
-	size_t len			/* len: usize */
+	void *_Nonnull dst __NOESC__, /* dst: *mut u8 */
+	size_t len					  /* len: usize */
 ) __UB_IF__(dst == __NULL__) __RDT_IF__(len == 0)
 #if __BUILTIN_FORTIFY_STRINGS_H__ &&                                           \
 	(__has_builtin(__builtin___bzero_chk) ||                                   \
@@ -151,7 +151,10 @@ void bzero(
 __NULL_IS_UB__(1)
 __DEPRECATED__("Use of `index` is highly discouraged; use `strchr` instead")
 __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__ __libc_extern__
-char *index(const char *_Nonnull str, int value) __UB_IF__(str == __NULL__)
+char *index(
+	const char *_Nonnull str __BORROW__, /* r#str: *const c_char */
+	int value							 /* value: i32 */
+) __UB_IF__(str == __NULL__)
 #if __OPTIMISE_STRINGS_H__ &&                                                  \
 	(__has_builtin(__builtin_index) || __has_builtin(__builtin_strchr))
 {
@@ -174,7 +177,10 @@ char *index(const char *_Nonnull str, int value) __UB_IF__(str == __NULL__)
 __NULL_IS_UB__(1)
 __DEPRECATED__("Use of `rindex` is highly discouraged; use `strrchr` instead")
 __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__ __libc_extern__
-char *rindex(const char *_Nonnull str, int value) __UB_IF__(str == __NULL__)
+char *rindex(
+	const char *_Nonnull str __BORROW__, /* r#str: *const c_char */
+	int value							 /* value: i32 */
+) __UB_IF__(str == __NULL__)
 #if __OPTIMISE_STRINGS_H__ &&                                                  \
 	(__has_builtin(__builtin_rindex) || __has_builtin(__builtin_strrchr))
 {

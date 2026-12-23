@@ -51,33 +51,33 @@ int fileno(FILE *_Nonnull stream);
 #endif
 
 __NULL_IS_UB__(1) __STR__(1) __RD__(1) __NOTHROW__ extern
-int printf(const char *__restrict__ _Nonnull fmt, ...);
+int printf(const char *__restrict__ _Nonnull fmt __NOESC__, ...);
 __NULL_IS_UB__(1) __STR__(1) __RD__(1) __NOTHROW__ extern
-int vprintf(const char *__restrict__ _Nonnull fmt, va_list ap);
+int vprintf(const char *__restrict__ _Nonnull fmt __NOESC__, va_list ap);
 
 __NULL_IS_UB__(1, 2) __STR__(2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
 int fprintf(
 	FILE *__restrict__ _Nonnull stream,
-	const char *__restrict__ _Nonnull fmt,
+	const char *__restrict__ _Nonnull fmt __NOESC__,
 	...
 );
 __NULL_IS_UB__(1, 2) __STR__(2) __RD__(2) __RD_WR__(1) __NOTHROW__ extern
 int vfprintf(
 	FILE *__restrict__ _Nonnull stream,
-	const char *__restrict__ _Nonnull fmt,
+	const char *__restrict__ _Nonnull fmt __NOESC__,
 	va_list ap
 );
 
 __NULL_IS_UB__(2) __STR__(2) __RD__(2) __NOTHROW__ extern
 int dprintf(
 	int fd __USE_HDL__(__FD_TAG__),
-	const char *__restrict__ _Nonnull fmt,
+	const char *__restrict__ _Nonnull fmt __NOESC__,
 	...
 );
 __NULL_IS_UB__(2) __STR__(2) __RD__(2) __NOTHROW__ extern
 int vdprintf(
 	int fd __USE_HDL__(__FD_TAG__),
-	const char *__restrict__ _Nonnull fmt,
+	const char *__restrict__ _Nonnull fmt __NOESC__,
 	va_list ap
 );
 
@@ -111,7 +111,7 @@ FILE *fdopen(
 __UNSAFE_BUF_USE__ __UNAVAILABLE__("Use of `gets` is strictly prohibited")
 __DEPRECATED__("Use of `gets` is highly discouraged") __NULL_IS_UB__(1)
 __MUST_USE__ __WR__(1) __NOTHROW__ extern
-char *gets(char *_Nonnull);
+char *gets(char *_Nonnull __NOESC__);
 #endif
 
 __NOTHROW__ extern

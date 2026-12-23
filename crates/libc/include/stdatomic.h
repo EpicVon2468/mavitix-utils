@@ -38,8 +38,10 @@ typedef _Atomic unsigned int atomic_uint;
 typedef _Atomic signed long int atomic_long;
 typedef _Atomic unsigned long int atomic_ulong;
 
+#if __C99__
 typedef _Atomic signed long long int atomic_llong;
 typedef _Atomic unsigned long long int atomic_ullong;
+#endif
 
 typedef _Atomic char8_t atomic_char8_t;
 typedef _Atomic char16_t atomic_char16_t;

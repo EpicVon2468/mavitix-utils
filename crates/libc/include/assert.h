@@ -12,10 +12,10 @@ __EXT_CXX_BEGIN__
 /* Mock glibc for compat */
 __NORETURN__ __STR__(1) __STR__(2) __STR__(4) __COLD__ __NOTHROW__ extern
 void __assert_fail(
-	const char *const __restrict__ _Nonnull condition,
-	const char *const __restrict__ _Nonnull file,
+	const char *const __restrict__ _Nonnull condition __NOESC__,
+	const char *const __restrict__ _Nonnull file __NOESC__,
 	const unsigned int line,
-	const char *const __restrict__ _Nonnull function
+	const char *const __restrict__ _Nonnull function __NOESC__
 );
 
 #ifdef NDEBUG

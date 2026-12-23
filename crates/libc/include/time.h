@@ -8,7 +8,7 @@ __EXT_CXX_BEGIN__
 #include <internal/__null.h>
 #include <internal/__time_t.h>
 
-__NOTHROW__ extern
-time_t time(time_t *_Nullable dst);
+__MUST_USE__ __NOTHROW__ extern
+time_t time(time_t *_Nullable dst __NOESC__);
 
 __EXT_CXX_END__

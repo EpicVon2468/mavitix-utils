@@ -32,6 +32,7 @@ pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mu
 				target_arch = "aarch64",
 				any(target_feature = "neon", target_feature = "sve"),
 			),
+			all(target_arch = "powerpc64", target_feature = "altivec"),
 			all(
 				target_arch = "loongarch64",
 				any(target_feature = "lsx", target_feature = "lasx"),
@@ -105,6 +106,7 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 		target_feature = "neon",
 		not(target_feature = "sve"),
 	),
+	all(target_arch = "powerpc64", target_feature = "altivec"),
 	all(
 		target_arch = "loongarch64",
 		any(target_feature = "lsx", target_feature = "lasx"),
@@ -181,6 +183,26 @@ unsafe fn __vectorised_memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut 
 }
 
 #[inline(never)]
+#[cfg(any(
+	all(
+		any(target_arch = "x86_64", target_arch = "x86"),
+		any(
+			target_feature = "sse2",
+			target_feature = "avx2",
+			target_feature = "avx512f",
+		),
+	),
+	all(
+		target_arch = "aarch64",
+		target_feature = "neon",
+		not(target_feature = "sve"),
+	),
+	all(target_arch = "powerpc64", target_feature = "altivec"),
+	all(
+		target_arch = "loongarch64",
+		any(target_feature = "lsx", target_feature = "lasx"),
+	),
+))]
 unsafe fn __aligned_memcpy(dst: *mut u8, src: *const u8, mut len: usize) -> *mut u8 {
 	loop {
 		if len < 16 {

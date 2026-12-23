@@ -83,16 +83,16 @@ __EXT_CXX_BEGIN__
 __MUST_USE__ __WR__(2, 3) __NOTHROW__ extern
 ssize_t read(
 	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
-	void *_Nonnull dst,				/* dst: *mut u8 */
+	void *_Nonnull dst __NOESC__,	/* dst: *mut u8 */
 	size_t len						/* len: usize */
 ) __IMP_IF__(len > __SSIZE_MAX__) __ERR_IF__("EFAULT", dst == __NULL__)
 __ERR_IF__("EBADF", fd == -1) __RDT_IF__(len == 0);
 
 __MUST_USE__ __RD__(2, 3) __NOTHROW__ extern
 ssize_t write(
-	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
-	const void *_Nonnull src,		/* buf: *const u8 */
-	size_t len						/* len: usize */
+	int fd __USE_HDL__(__FD_TAG__),		/* fd: i32 */
+	const void *_Nonnull src __NOESC__, /* buf: *const u8 */
+	size_t len							/* len: usize */
 ) __IMP_IF__(len > __SSIZE_MAX__) __ERR_IF__("EFAULT", src == __NULL__)
 __ERR_IF__("EBADF", fd == -1) __RDT_IF__(len == 0);
 
@@ -100,21 +100,25 @@ __MUST_USE__ __NOTHROW__ extern
 int close(int fd __RLS_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
-int rmdir(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
+int rmdir(
+	const char *_Nonnull path __NOESC__ /* path: *const c_char */
+) __ERR_IF__("EFAULT", path == __NULL__);
 
 __NORETURN__ extern
 void _exit(int status);
 
 __MUST_USE__ __NOTHROW__ extern
 char *getcwd(
-	char *buf,	/* buf: *mut c_char */
-	size_t size /* size: usize */
+	char *buf __BORROW__, /* buf: *mut c_char */
+	size_t size			  /* size: usize */
 ) __ERR_IF__("EINVAL", buf != __NULL__ && size == 0);
 
 __UNSAFE_BUF_USE__ __UNAVAILABLE__("Use of `getwd` is strictly prohibited")
 __DEPRECATED__("Use of `getwd` is highly discouraged") __CONST__
 __NOTHROW__ extern
-char *getwd(char *_Nonnull buf) __ERR_IF__("EINVAL", buf == __NULL__);
+char *getwd(
+	char *_Nonnull buf __BORROW__ /* buf: *mut c_char */
+) __ERR_IF__("EINVAL", buf == __NULL__);
 
 __MUST_USE__ __NOTHROW__ extern
 int isatty(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
@@ -124,41 +128,43 @@ char *ttyname(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
 int symlink(
-	const char *_Nonnull target,  /* target: *const c_char */
-	const char *_Nonnull linkpath /* linkpath: *const c_char */
+	const char *_Nonnull target __NOESC__,
+	const char *_Nonnull linkpath __NOESC__
 ) __ERR_IF__("EFAULT", target == __NULL__ || linkpath == __NULL__);
 
 __MUST_USE__ __RD__(1) __RD__(3) __NOTHROW__ extern
 int symlinkat(
-	const char *_Nonnull target,  /* target: *const c_char */
-	int newdirfd,				  /* newdirfd: i32 */
-	const char *_Nonnull linkpath /* linkpath: *const c_char */
+	const char *_Nonnull target __NOESC__,
+	int newdirfd,
+	const char *_Nonnull linkpath __NOESC__
 ) __ERR_IF__("EFAULT", target == __NULL__ || linkpath == __NULL__);
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
 int link(
-	const char *_Nonnull oldpath, /* oldpath: *const c_char */
-	const char *_Nonnull newpath  /* newpath: *const c_char */
+	const char *_Nonnull oldpath __NOESC__,
+	const char *_Nonnull newpath __NOESC__
 ) __ERR_IF__("EFAULT", oldpath == __NULL__ || newpath == __NULL__);
 
 __MUST_USE__ __RD__(2) __RD__(4) __NOTHROW__ extern
 int linkat(
-	int oldfd,					  /* oldfd: i32 */
-	const char *_Nonnull oldpath, /* oldpath: *const c_char */
-	int newfd,					  /* newfd: i32 */
-	const char *_Nonnull newpath, /* newpath: *const c_char */
-	int flags					  /* flags: i32 */
+	int olddirfd,
+	const char *_Nonnull oldpath __NOESC__,
+	int newdirfd,
+	const char *_Nonnull newpath __NOESC__,
+	int flags
 ) __ERR_IF__("EFAULT", oldpath == __NULL__ || newpath == __NULL__);
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
-int unlink(const char *_Nonnull path) __ERR_IF__("EFAULT", path == __NULL__);
+int unlink(
+	const char *_Nonnull path __NOESC__ /* path: *const c_char */
+) __ERR_IF__("EFAULT", path == __NULL__);
 
 __MUST_USE__ __RD__(2) __NOTHROW__ extern
 int unlinkat(
-	int fd,					   /* fd: i32 */
-	const char *_Nonnull path, /* path: *const c_char */
-	int flags				   /* flags: i32 */
-) __ERR_IF__("EFAULT", path == __NULL__) __ERR_IF__("EBADF", fd == -1);
+	int dirfd,							 /* dirfd: i32 */
+	const char *_Nonnull path __NOESC__, /* path: *const c_char */
+	int flags							 /* flags: i32 */
+) __ERR_IF__("EFAULT", path == __NULL__) __ERR_IF__("EBADF", dirfd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
 uid_t getuid(void);
@@ -172,31 +178,37 @@ gid_t getegid(void);
 
 __MUST_USE__ __RD__(1) __NOINLINE__ __NOTHROW__ extern
 long int pathconf(
-	const char *_Nonnull path, /* path: *const c_char */
-	int name				   /* name: i32 */
+	const char *_Nonnull path __NOESC__, /* path: *const c_char */
+	int name							 /* name: i32 */
 ) __ERR_IF__("EINVAL", path == __NULL__);
 
 __MUST_USE__ __NOINLINE__ __NOTHROW__ extern
-long int fpathconf(int fd, int name) __ERR_IF__("EBADF", fd == -1);
+long int fpathconf(
+	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
+	int name						/* name: i32 */
+) __ERR_IF__("EBADF", fd == -1);
 
 __NOTHROW__ extern
 void sync(void);
 __MUST_USE__ __NOTHROW__ extern
-int syncfs(int fd) __ERR_IF__("EBADF", fd == -1);
+int syncfs(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __NOTHROW__ extern
-int fsync(int fd) __ERR_IF__("EBADF", fd == -1);
+int fsync(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 __MUST_USE__ __NOTHROW__ extern
-int fdatasync(int fd) __ERR_IF__("EBADF", fd == -1);
+int fdatasync(int fd __USE_HDL__(__FD_TAG__)) __ERR_IF__("EBADF", fd == -1);
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
 int truncate(
-	const char *_Nonnull path, /* path: *const c_char */
-	off_t len				   /* len: i64 */
+	const char *_Nonnull path __NOESC__, /* path: *const c_char */
+	off_t len							 /* len: i64 */
 ) __ERR_IF__("EFAULT", path == __NULL__);
 
 __MUST_USE__ __NOTHROW__ extern
-int ftruncate(int fd, off_t len) __ERR_IF__("EBADF", fd == -1);
+int ftruncate(
+	int fd __USE_HDL__(__FD_TAG__), /* fd: i32 */
+	off_t len						/* len: i64 */
+) __ERR_IF__("EBADF", fd == -1);
 
 /*
  * # Description

@@ -64,7 +64,9 @@ void _Exit(int status);
 
 /* "The string pointed to shall not be modified by the program" */
 __NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __NOTHROW__ extern
-const char *getenv(const char *_Nonnull name) __UB_IF__(name == __NULL__);
+const char *getenv(
+	const char *_Nonnull name __NOESC__ /* name: *const c_char */
+) __UB_IF__(name == __NULL__);
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
 int setenv(
@@ -75,7 +77,7 @@ int setenv(
 
 __MUST_USE__ __RD__(1) __NOTHROW__ extern
 int unsetenv(
-	const char *_Nonnull name /* name: *const c_char */
+	const char *_Nonnull name __NOESC__ /* name: *const c_char */
 ) __UB_IF__(name == __NULL__) __ERR_IF__("EINVAL", *name == 0);
 
 __MUST_USE__ __RD_WR__(2) __CALLBACK__(fn, __, usr_ptr) __NOTHROW__ extern

@@ -2,6 +2,8 @@
 #![crate_name = "memcmp"]
 #![crate_type = "cdylib"]
 
+include!("../rsinclude/global_asm.rs");
+
 #[unsafe(no_mangle)]
 #[expect(suspicious_runtime_symbol_definitions)]
 pub const unsafe extern "C" fn memcmp(
@@ -19,3 +21,5 @@ pub const unsafe extern "C" fn memcmp(
 		len -= 1;
 	}
 }
+
+symbol_alias!(memcmp, "bcmp");

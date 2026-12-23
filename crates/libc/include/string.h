@@ -38,9 +38,9 @@ __EXT_CXX_BEGIN__
 __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2)
 __RD__(2, 3) __WR__(1, 3) __NOTHROW__ __libc_extern__
 void *memcpy(
-	void *__restrict__ _PreN3322Nonnull dst,	   /* dst: *mut u8 */
-	const void *__restrict__ _PreN3322Nonnull src, /* src: *const u8 */
-	size_t len									   /* len: usize */
+	void *__restrict__ _PreN3322Nonnull dst __BORROW__,
+	const void *__restrict__ _PreN3322Nonnull src __NOESC__,
+	size_t len
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
 __UB_IF__(dst == src) __RDT_IF__(len == 0)
 #if __BUILTIN_FORTIFY_STRING_H__ && __has_attribute(__builtin___memcpy_chk)
@@ -78,9 +78,9 @@ __UB_IF__(dst == src) __RDT_IF__(len == 0)
 __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __RD__(2)
 __RD_WR__(1) __NOTHROW__ __libc_extern__
 void *memmove(
-	void *_PreN3322Nonnull dst,		  /* dst: *mut u8 */
-	const void *_PreN3322Nonnull src, /* src: *const u8 */
-	size_t len						  /* len: usize */
+	void *_PreN3322Nonnull dst __BORROW__,
+	const void *_PreN3322Nonnull src __NOESC__,
+	size_t len
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
 __RDT_IF__(dst == src) __RDT_IF__(len == 0)
 #if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memmove_chk)
@@ -116,9 +116,9 @@ __RDT_IF__(dst == src) __RDT_IF__(len == 0)
 __PRE_N3322_RET_NONNULL__ __NULL_NONZERO_IS_UB__(1, 3)
 __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3) __NOTHROW__ __libc_extern__
 void *memset(
-	void *_PreN3322Nonnull dst, /* dst: *mut u8 */
-	int value,					/* value: i32 */
-	size_t len					/* len: usize */
+	void *_PreN3322Nonnull dst __BORROW__, /* dst: *mut u8 */
+	int value,							   /* value: i32 */
+	size_t len							   /* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0)
 #if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___memset_chk)
 {
@@ -143,9 +143,9 @@ void *memset(
 __PRE_N3322_RET_NONNULL__ __NULL_NONZERO_IS_UB__(1, 3)
 __PRE_N3322_NULL_IS_UB__(1) __WR__(1, 3) __NOINLINE__ __NOTHROW__ extern
 void *memset_explicit(
-	void *_PreN3322Nonnull dst, /* dst: *mut u8 */
-	int value,					/* value: i32 */
-	size_t len					/* len: usize */
+	void *_PreN3322Nonnull dst __BORROW__, /* dst: *mut u8 */
+	int value,							   /* value: i32 */
+	size_t len							   /* len: usize */
 ) __UB_IF__(len > 0 && dst == __NULL__) __RDT_IF__(len == 0);
 
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcmp)
@@ -156,9 +156,9 @@ void *memset_explicit(
 __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1, 3)
 __RD__(2, 3) __PURE__ __NOTHROW__ __libc_extern__
 int memcmp(
-	const void *_PreN3322Nonnull first,	 /* first: *const u8 */
-	const void *_PreN3322Nonnull second, /* second: *const u8 */
-	size_t len							 /* len: usize */
+	const void *_PreN3322Nonnull first __NOESC__,
+	const void *_PreN3322Nonnull second __NOESC__,
+	size_t len
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
 __RDT_IF__(first == second) __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memcmp)
@@ -181,9 +181,9 @@ __RDT_IF__(first == second) __RDT_IF__(len == 0)
 __NULL_NONZERO_IS_UB__(1, 3) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__
 __RD__(1, 3) __NOTHROW__ __libc_extern__
 void *memchr(
-	const void *_PreN3322Nonnull src, /* src: *const u8 */
-	int value,						  /* value: i32 */
-	size_t len						  /* len: usize */
+	const void *_PreN3322Nonnull src __BORROW__, /* src: *const u8 */
+	int value,									 /* value: i32 */
+	size_t len									 /* len: usize */
 ) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memchr)
 {
@@ -204,9 +204,9 @@ void *memchr(
 __NULL_NONZERO_IS_UB__(1, 3) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__
 __RD__(1, 3) __NOTHROW__ __libc_extern__
 void *memrchr(
-	const void *_PreN3322Nonnull src, /* src: *const u8 */
-	int value,						  /* value: i32 */
-	size_t len						  /* len: usize */
+	const void *_PreN3322Nonnull src __BORROW__, /* src: *const u8 */
+	int value,									 /* value: i32 */
+	size_t len									 /* len: usize */
 ) __UB_IF__(len > 0 && src == __NULL__) __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_memrchr)
 {
@@ -221,8 +221,8 @@ void *memrchr(
 
 __RETURNS_NONNULL__ __NULL_IS_UB__(1) __RD_WR__(1, 2) __NOTHROW__ extern
 void *memfrob(
-	void *_Nonnull dst, /* dst: *mut u8 */
-	size_t len			/* len: usize */
+	void *_Nonnull dst __BORROW__, /* dst: *mut u8 */
+	size_t len					   /* len: usize */
 ) __UB_IF__(dst == __NULL__) __RDT_IF__(len == 0);
 
 #if (__BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strcpy_chk)) || \
@@ -234,8 +234,8 @@ void *memfrob(
 __RETURNS_NONNULL__ __NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2)
 __RD__(2) __WR__(1) __NOTHROW__ __libc_extern__
 char *strcpy(
-	char *__restrict__ _Nonnull dst,	  /* dst: *mut c_char */
-	const char *__restrict__ _Nonnull src /* src: *const c_char */
+	char *__restrict__ _Nonnull dst __BORROW__,
+	const char *__restrict__ _Nonnull src __NOESC__
 ) __UB_IF__(dst == __NULL__ || src == __NULL__) __UB_IF__(dst == src)
 #if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strcpy_chk)
 {
@@ -260,9 +260,9 @@ __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2)
 __MUST_USE__ __STR__(1) __STR__(2) __RD__(2, 3) __WR__(1, 3) __NOTHROW__
 __libc_extern__
 char *strncpy(
-	char *__restrict__ _PreN3322Nonnull dst,	   /* dst: *mut c_char */
-	const char *__restrict__ _PreN3322Nonnull src, /* src: *const c_char */
-	size_t len									   /* len: usize */
+	char *__restrict__ _PreN3322Nonnull dst __BORROW__,
+	const char *__restrict__ _PreN3322Nonnull src __NOESC__,
+	size_t len
 ) __UB_IF__(len > 0 && (dst == __NULL__ || src == __NULL__))
 __UB_IF__(dst == src) __RDT_IF__(len == 0)
 #if __BUILTIN_FORTIFY_STRING_H__ && __has_builtin(__builtin___strncpy_chk)
@@ -296,13 +296,13 @@ __UB_IF__(dst == src) __RDT_IF__(len == 0)
 #undef __libc_extern__
 
 __NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __NOTHROW__ extern
-char *strdup(const char *_Nonnull str) __UB_IF__(str == __NULL__);
+char *strdup(const char *_Nonnull str __NOESC__) __UB_IF__(str == __NULL__);
 
 __NULL_NONZERO_IS_UB__(1, 2) __PRE_N3322_NULL_IS_UB__(1) __MUST_USE__ __STR__(1)
 __RD__(1, 2) __NOTHROW__ extern
 char *strndup(
-	const char *_PreN3322Nonnull str, /* r#str: *const c_char */
-	size_t len						  /* len: usize */
+	const char *_PreN3322Nonnull str __NOESC__, /* r#str: *const c_char */
+	size_t len									/* len: usize */
 ) __UB_IF__(len > 0 && str == __NULL__) __RDT_IF__(len == 0);
 
 #include <alloca.h>
@@ -348,7 +348,10 @@ char *strndup(
 }))
 #else
 __RETURNS_NONNULL__ __NULL_IS_UB__(1) __MUST_USE__ __INLINE__ static
-char *__strndupa_setzero(char *const _Nonnull str, const size_t len) {
+char *__strndupa_setzero(
+	char *const _Nonnull str __BORROW__, /* r#str: *mut c_char */
+	const size_t len					 /* len: usize */
+) {
 	str[len] = 0;
 	return str;
 };
@@ -387,7 +390,7 @@ char *__strndupa_setzero(char *const _Nonnull str, const size_t len) {
  */
 __NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__
 __libc_extern__
-size_t strlen(const char *_Nonnull str) __UB_IF__(str == __NULL__)
+size_t strlen(const char *_Nonnull str __NOESC__) __UB_IF__(str == __NULL__)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strlen)
 {
 	return __builtin_strlen(str);
@@ -404,8 +407,8 @@ size_t strlen(const char *_Nonnull str) __UB_IF__(str == __NULL__)
 __NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2) __RD__(1) __RD__(2)
 __PURE__ __NOTHROW__ __libc_extern__
 int strcmp(
-	const char *_Nonnull first, /* first: *const c_char */
-	const char *_Nonnull second /* second: *const c_char */
+	const char *_Nonnull first __NOESC__,
+	const char *_Nonnull second __NOESC__
 ) __UB_IF__(first == __NULL__ || second == __NULL__)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strcmp)
 {
@@ -423,9 +426,9 @@ int strcmp(
 __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __STR__(1) __STR__(2)
 __RD__(1, 3) __RD__(2, 3) __MUST_USE__ __PURE__ __NOTHROW__ __libc_extern__
 int strncmp(
-	const char *_PreN3322Nonnull first,	 /* first: *const c_char */
-	const char *_PreN3322Nonnull second, /* second: *const c_char */
-	size_t len							 /* len: usize */
+	const char *_PreN3322Nonnull first __NOESC__,
+	const char *_PreN3322Nonnull second __NOESC__,
+	size_t len
 ) __UB_IF__(len > 0 && (first == __NULL__ || second == __NULL__))
 __RDT_IF__(len == 0)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strncmp)
@@ -443,7 +446,10 @@ __RDT_IF__(len == 0)
 #endif
 __NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__
 __libc_extern__
-char *strchr(const char *_Nonnull str, int value) __UB_IF__(str == __NULL__)
+char *strchr(
+	const char *_Nonnull str __BORROW__, /* r#str: *const c_char */
+	int value							 /* value: i32 */
+) __UB_IF__(str == __NULL__)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strchr)
 {
 	return __builtin_strchr(str, value);
@@ -459,7 +465,10 @@ char *strchr(const char *_Nonnull str, int value) __UB_IF__(str == __NULL__)
 #endif
 __NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__
 __libc_extern__
-char *strrchr(const char *_Nonnull str, int value) __UB_IF__(str == __NULL__)
+char *strrchr(
+	const char *_Nonnull str __BORROW__, /* r#str: *const c_char */
+	int value							 /* value: i32 */
+) __UB_IF__(str == __NULL__)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strrchr)
 {
 	return __builtin_strrchr(str, value);

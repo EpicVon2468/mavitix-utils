@@ -46,6 +46,34 @@ pub mod simd128 {
 				unsafe { vstore_aligned(dst, value) };
 			}
 		},
+		target_arch = "powerpc64" => {
+			pub use core::arch::powerpc64::vector_unsigned_char as uint8x16_t;
+			use core::arch::powerpc64::{vec_xl, vec_xst};
+
+			#[inline(always)]
+			#[target_feature(enable = "altivec")]
+			pub unsafe fn vload_aligned(src: *const uint8x16_t) -> uint8x16_t {
+				unsafe { vec_xl(0, src) }
+			}
+
+			#[inline(always)]
+			#[target_feature(enable = "altivec")]
+			pub unsafe fn vload_unaligned(src: *const uint8x16_t) -> uint8x16_t {
+				unsafe { vload_aligned(src) }
+			}
+
+			#[inline(always)]
+			#[target_feature(enable = "altivec")]
+			pub unsafe fn vstore_aligned(dst: *mut uint8x16_t, value: uint8x16_t) {
+				unsafe { vec_xst(value, 0, dst) };
+			}
+
+			#[inline(always)]
+			#[target_feature(enable = "altivec")]
+			pub unsafe fn vstore_unaligned(dst: *mut uint8x16_t, value: uint8x16_t) {
+				unsafe { vstore_aligned(dst, value) };
+			}
+		},
 		target_arch = "loongarch64" => {
 			pub use core::arch::loongarch64::m128i as uint8x16_t;
 			use core::arch::loongarch64::{lsx_vld, lsx_vst};

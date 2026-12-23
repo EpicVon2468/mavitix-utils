@@ -11,6 +11,9 @@
 #undef __libc_aarch64__
 #if defined(__aarch64__) || defined(__aarch64) || defined(_M_ARM64)
 #define __libc_aarch64__ 1
+#if !defined(__LP64__)
+#define __LP64__ 1
+#endif
 #if !defined(__CHAR_UNSIGNED__)
 #define __CHAR_UNSIGNED__ 1
 #endif
@@ -19,9 +22,16 @@
 #endif /* __libc_aarch64__ */
 
 #undef __libc_riscv64__
-#if defined(__riscv64__) || defined(__riscv64) || defined(__riscv__) ||        \
-	defined(__riscv)
+#if (                                                                          \
+	defined(__riscv64__) || defined(__riscv64) || defined(__riscv__) ||        \
+	defined(__riscv)                                                           \
+) && __riscv_xlen + 0 >= 64
 #define __libc_riscv64__ 1
+#if !defined(__LP64__) && __riscv_xlen == 64
+#define __LP64__ 1
+#elif !defined(__LLP128__) && __riscv_xlen == 128
+#define __LLP128__ 1
+#endif
 #if !defined(__CHAR_UNSIGNED__)
 #define __CHAR_UNSIGNED__ 1
 #endif
@@ -42,6 +52,9 @@
 #undef __libc_loongarch64__
 #if defined(__loongarch__) && defined(__loongarch_lp64)
 #define __libc_loongarch64__ 1
+#if !defined(__LP64__)
+#define __LP64__ 1
+#endif
 #else
 #define __libc_loongarch64__ 0
 #endif /* __libc_loongarch64__ */
