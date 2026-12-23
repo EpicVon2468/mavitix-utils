@@ -350,6 +350,10 @@ OBJECT_FILES+=" target/release/artefacts/_exit.o"
 "$RUSTC" $RUSTFLAGS src/sched/sched_yield.rs
 OBJECT_FILES+=" target/release/artefacts/sched_yield.o"
 
+"$RUSTC" $RUSTFLAGS src/sys/ioctl.rs
+OBJECT_FILES+=" target/release/artefacts/ioctl.o"
+"$RUSTC" $RUSTFLAGS src/sys/prctl.rs
+OBJECT_FILES+=" target/release/artefacts/prctl.o"
 "$RUSTC" $RUSTFLAGS src/sys/utsname.rs
 OBJECT_FILES+=" target/release/artefacts/utsname.o"
 "$RUSTC" $RUSTFLAGS src/sys/sendfile.rs
