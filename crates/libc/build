@@ -247,7 +247,7 @@ CFLAGS+=" -fno-fast-math"
 CFLAGS+=" -nostdlib -nostartfiles -nodefaultlibs -nolibc -ffreestanding"
 CFLAGS+=" -isysteminclude -isystemsrc/stdio/zmij -std=c23 -O3 -march=native -mtune=native -fPIC"
 CFLAGS+=" -g -g3 -gdwarf-5 -gdwarf64 -fdebug-types-section"
-CFLAGS+=" -Wpedantic -Wextra -Wall -Werror -Wundef -Wtrigraphs -Wunknown-pragmas -Wno-error=unused-parameter -Wno-error=unused-variable -D__MAVITIX_FORBID_CXX"
+CFLAGS+=" -Wpedantic -Wextra -Wall -Werror -Wundef -Wtrigraphs -Wunknown-pragmas -Wno-error=unused-parameter -Wno-error=unused-variable -D__MAVITIX_FORBID_CXX -D__MAVITIX_SOURCE"
 case "$CC_TYPE" in
 	"clang")
 		CFLAGS+=" -Wno-error=#warnings -Wno-error=unused-command-line-argument"

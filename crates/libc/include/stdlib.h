@@ -62,11 +62,16 @@ void exit(int status);
 __NORETURN__ extern
 void _Exit(int status);
 
-/* "The string pointed to shall not be modified by the program" */
+#ifdef __MAVITIX_SOURCE__
+#define __RET_TYPE__ const char *
+#else
+#define __RET_TYPE__ char *
+#endif
 __NULL_IS_UB__(1) __MUST_USE__ __RD__(1) __NOTHROW__ extern
-const char *getenv(
+__RET_TYPE__ getenv(
 	const char *_Nonnull name __NOESC__ /* name: *const c_char */
 ) __UB_IF__(name == __NULL__);
+#undef __RET_TYPE__
 
 __MUST_USE__ __RD__(1) __RD__(2) __NOTHROW__ extern
 int setenv(

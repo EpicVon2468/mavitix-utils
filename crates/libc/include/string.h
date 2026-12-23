@@ -483,13 +483,18 @@ char *strrchr(
 #pragma GCC diagnostic ignored "-Wincompatible-library-redeclaration"
 #endif
 
-/* "The array pointed to shall not be modified by the program." */
+#ifdef __MAVITIX_SOURCE
+#define __RET_TYPE__ const char *
+#else
+#define __RET_TYPE__ char *
+#endif
 __RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
-const char *strerror(int errnum);
+__RET_TYPE__ strerror(int errnum);
 __RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
-const char *strerror_l(int errnum, locale_t locale);
+__RET_TYPE__ strerror_l(int errnum, locale_t locale);
 __RETURNS_NONNULL__ __MUST_USE__ __NOTHROW__ extern
-const char *__strerror_l(int errnum, locale_t locale);
+__RET_TYPE__ __strerror_l(int errnum, locale_t locale);
+#undef __RET_TYPE__
 
 #if __has_warning("-Wincompatible-library-redeclaration") &&                   \
 	__has_builtin(strerror)

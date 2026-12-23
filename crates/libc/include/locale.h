@@ -22,19 +22,15 @@ __EXT_CXX_BEGIN__
 
 #define LC_GLOBAL_LOCALE ((locale_t) -1L)
 
-/*
- * NOTE:
- * This function's prototype is different under Mavitix libc.
- * There is no reason for `setlocale` to return a mutable pointer,
- * and it would only cause either memory leaks or threading issues,
- * as well as increasing code complexity for implementation.
- * For the above reasons, `setlocale`'s function prototype has been
- * modified to return `const char *` instead of `char *`.
- */
+#ifdef __MAVITIX_SOURCE
+#define __RET_TYPE__ const char *
+#else
+#define __RET_TYPE__ char *
+#endif
 __STR__(2) __NOTHROW__ extern
-const char *setlocale(int category, const char *_Nullable locale);
+__RET_TYPE__ setlocale(int category, const char *_Nullable locale);
+#undef __RET_TYPE__
 
-/* ABI compat */
 struct lconv {
 	const char *decimal_point;
 	const char *thousands_sep;
@@ -62,8 +58,14 @@ struct lconv {
 	char int_n_sign_posn;
 };
 
+#ifdef __MAVITIX_SOURCE
+#define __RET_TYPE__ const struct lconv *
+#else
+#define __RET_TYPE__ struct lconv *
+#endif
 __RETURNS_NONNULL__ __NOTHROW__ extern
-const struct lconv *localeconv(void);
+__RET_TYPE__ localeconv(void);
+#undef __RET_TYPE__
 
 __STR__(2) __NOTHROW__ extern
 locale_t newlocale(int category_mask, const char *locale, locale_t base);
