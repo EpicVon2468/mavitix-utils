@@ -1,9 +1,10 @@
 #![no_std]
 #![crate_name = "memcpy"]
 #![crate_type = "cdylib"]
+#![cfg_attr(target_arch = "aarch64", feature(stdarch_aarch64_sve))]
 #![cfg_attr(
-	all(target_arch = "aarch64", target_feature = "sve"),
-	feature(stdarch_aarch64_sve)
+	target_arch = "powerpc64",
+	feature(stdarch_powerpc, powerpc_target_feature)
 )]
 
 #[path = "../rsinclude/simd.rs"]

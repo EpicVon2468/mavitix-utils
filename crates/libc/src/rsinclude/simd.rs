@@ -53,7 +53,7 @@ pub mod simd128 {
 			#[inline(always)]
 			#[target_feature(enable = "altivec")]
 			pub unsafe fn vload_aligned(src: *const uint8x16_t) -> uint8x16_t {
-				unsafe { vec_xl(0, src) }
+				unsafe { vec_xl(0, src as *const u8) }
 			}
 
 			#[inline(always)]
@@ -65,7 +65,7 @@ pub mod simd128 {
 			#[inline(always)]
 			#[target_feature(enable = "altivec")]
 			pub unsafe fn vstore_aligned(dst: *mut uint8x16_t, value: uint8x16_t) {
-				unsafe { vec_xst(value, 0, dst) };
+				unsafe { vec_xst(value, 0, dst as *mut u8) };
 			}
 
 			#[inline(always)]
@@ -102,6 +102,7 @@ pub mod simd128 {
 				unsafe { vstore_aligned(dst, value) };
 			}
 		},
+		_ => {},
 	}
 }
 
@@ -181,6 +182,7 @@ pub mod simd256 {
 				unsafe { vstore_aligned(dst, value) };
 			}
 		},
+		_ => {},
 	}
 }
 
@@ -232,5 +234,6 @@ pub mod simd512 {
 				unsafe { vstore_aligned(dst, value) };
 			}
 		},
+		_ => {},
 	}
 }
