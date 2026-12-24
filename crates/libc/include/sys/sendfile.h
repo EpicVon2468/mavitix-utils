@@ -1,6 +1,8 @@
 #pragma once
 #include <internal/__defs.h>
 
+__EXT_CXX_BEGIN__
+
 #include <internal/__off_t.h>
 #include <internal/__size_t.h>
 #include <internal/__ssize_t.h>
@@ -12,3 +14,5 @@ ssize_t sendfile(
 	off_t *_Nullable off,			   /* off: *mut i64 */
 	size_t len						   /* len: usize */
 ) __ERR_IF__("EBADF", outfd == -1 || infd == -1);
+
+__EXT_CXX_END__

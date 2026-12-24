@@ -30,6 +30,8 @@
  * -----------------------------------------------------------------------------
  */
 
+__EXT_CXX_BEGIN__
+
 #include <internal/__size_t.h>
 #include <internal/__va_list.h>
 
@@ -97,3 +99,5 @@ void *__va_arg_fp(va_list ap, const size_t size, const size_t align) {
 #else
 #define va_arg(ap, type) *((type *) (__x86_64_va_arg(ap, type)(ap, sizeof(type), _Alignof(type))))
 #endif
+
+__EXT_CXX_END__

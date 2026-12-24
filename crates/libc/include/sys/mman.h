@@ -1,6 +1,8 @@
 #pragma once
 #include <internal/__defs.h>
 
+__EXT_CXX_BEGIN__
+
 #include <fcntl.h> /* "Inclusion of the `<sys/mman.h>` header may make visible all symbols from the `<fcntl.h>` header." */
 
 #include <asm/mman.h>
@@ -53,3 +55,5 @@ __MUST_USE__ __NOTHROW__ extern
 int msync(void *addr, size_t len, int flags);
 
 /* https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_mman.h.html */
+
+__EXT_CXX_END__

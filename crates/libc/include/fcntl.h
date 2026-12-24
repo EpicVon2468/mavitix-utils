@@ -1,6 +1,8 @@
 #pragma once
 #include <internal/__defs.h>
 
+__EXT_CXX_BEGIN__
+
 #include <internal/__id_t.h>
 #include <internal/__mode_t.h>
 #include <internal/__off_t.h>
@@ -161,3 +163,5 @@ int fcntl64(
 	int op,							/* op: i32 */
 	...								/* ... */
 ) __ERR_IF__("EBADF", fd == -1);
+
+__EXT_CXX_END__
