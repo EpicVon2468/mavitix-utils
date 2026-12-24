@@ -75,7 +75,8 @@ __RDT_IF__(len == 0)
 #endif
 __NULL_IS_UB__(1, 2)
 __DEPRECATED__("Use of `bcmp` is highly discouraged; use `memcmp` instead")
-__RD__(1, 3) __RD__(2, 3) __PURE__ __NOTHROW__ __libc_extern__
+__MUST_USE__ __RD__(1, 3) __RD__(2, 3) __UNSEQUENCED__ __PURE__ __NOTHROW__
+__libc_extern__
 int bcmp(
 	const void *_Nonnull first __NOESC__,
 	const void *_Nonnull second __NOESC__,

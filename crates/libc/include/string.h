@@ -36,7 +36,7 @@ __EXT_CXX_BEGIN__
 #define __libc_extern__ extern
 #endif
 __PRE_N3322_RET_NONNULL__ __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2)
-__RD__(2, 3) __WR__(1, 3) __NOTHROW__ __libc_extern__
+__RD__(2, 3) __WR__(1, 3) __REPRODUCIBLE__ __NOTHROW__ __libc_extern__
 void *memcpy(
 	void *__restrict__ _PreN3322Nonnull dst __BORROW__,
 	const void *__restrict__ _PreN3322Nonnull src __NOESC__,
@@ -154,7 +154,7 @@ void *memset_explicit(
 #define __libc_extern__ extern
 #endif
 __N3322_UB__ __PRE_N3322_NULL_IS_UB__(1, 2) __MUST_USE__ __RD__(1, 3)
-__RD__(2, 3) __PURE__ __NOTHROW__ __libc_extern__
+__RD__(2, 3) __UNSEQUENCED__ __PURE__ __NOTHROW__ __libc_extern__
 int memcmp(
 	const void *_PreN3322Nonnull first __NOESC__,
 	const void *_PreN3322Nonnull second __NOESC__,
@@ -388,8 +388,8 @@ char *__strndupa_setzero(
  * convert a naïve byte-by-byte `strlen` implementation into vectorised
  * instructions.
  */
-__NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __PURE__ __NOTHROW__
-__libc_extern__
+__NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1) __UNSEQUENCED__ __PURE__
+__NOTHROW__ __libc_extern__
 size_t strlen(const char *_Nonnull str __NOESC__) __UB_IF__(str == __NULL__)
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strlen)
 {

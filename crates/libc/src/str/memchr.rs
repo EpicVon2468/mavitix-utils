@@ -6,8 +6,9 @@
 pub const unsafe extern "C" fn memchr(src: *const u8, value: i32, len: usize) -> *mut u8 {
 	let mut offset: usize = 0;
 	while offset < len {
-		if unsafe { *(src.add(offset)) } == value as u8 {
-			return unsafe { src.add(offset) } as *mut u8;
+		let current: *const u8 = unsafe { src.add(offset) };
+		if unsafe { *current } == value as u8 {
+			return current as *mut u8;
 		};
 		offset += 1;
 	}
@@ -21,8 +22,9 @@ pub const unsafe extern "C" fn memrchr(src: *const u8, value: i32, mut len: usiz
 			return core::ptr::null_mut();
 		};
 		len -= 1;
-		if unsafe { *(src.add(len)) } == value as u8 {
-			return unsafe { src.add(len) } as *mut u8;
+		let current: *const u8 = unsafe { src.add(len) };
+		if unsafe { *current } == value as u8 {
+			return current as *mut u8;
 		};
 	}
 }

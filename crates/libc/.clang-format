@@ -106,6 +106,8 @@ AttributeMacros: [
     __CONST__,
     __INLINE__,
     __NOINLINE__,
+    __UNSEQUENCED__,
+    __REPRODUCIBLE__,
     __PURE__,
     __PROTECTED__,
     __HIDDEN__,

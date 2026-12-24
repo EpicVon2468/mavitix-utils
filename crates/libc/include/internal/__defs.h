@@ -536,6 +536,23 @@
 #define __NOESC__
 #endif /* __NOESC__ */
 
+#if __C23__ && !__ACTUALLY_GCC__
+/*
+ * NOTE:
+ * GCC (including latest version; at time of writing: 16.2.0) falsely states
+ * that you cannot apply these attributes at the start of functions, and instead
+ * have to apply them after the closing parameter bracket.  This is proven false
+ * by the code snippet in the paragraph directly above the documentation of
+ * these attributes in N3220, which demonstrates that attributes may be placed
+ * in the former position without error.
+ */
+#define __UNSEQUENCED__ [[__unsequenced__]]
+#define __REPRODUCIBLE__ [[__reproducible__]]
+#else
+#define __UNSEQUENCED__
+#define __REPRODUCIBLE__
+#endif
+
 #if __C23__ && __has_c_attribute(_Clang::__likely__)
 #define _AttrLikely(expr) (expr) [[_Clang::__likely__]]
 #else
