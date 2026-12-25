@@ -9,6 +9,8 @@ __EXT_CXX_BEGIN__
 #define FLT_MANT_DIG 24
 #define FLT_DECIMAL_DIG 9
 
+#include <internal/__maths_consts.h>
+
 #ifdef __STDC_IEC_60559_DFP__
 #define DEC32_EPSILON 1e-6DF
 #define DEC32_MANT_DIG 7

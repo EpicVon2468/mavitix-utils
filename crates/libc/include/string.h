@@ -399,6 +399,33 @@ size_t strlen(const char *_Nonnull str __NOESC__) __UB_IF__(str == __NULL__)
 ;
 #undef __libc_extern__
 
+#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strnlen)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__NULL_IS_UB__(1) __MUST_USE__ __STR__(1) __RD__(1, 2) __UNSEQUENCED__ __PURE__
+__NOTHROW__ __libc_extern__
+size_t strnlen(
+	const char *_Nonnull str __NOESC__, /* str: *const c_char */
+	size_t maxlen						/* maxlen: usize */
+) __UB_IF__(str == __NULL__)
+#if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strnlen)
+{
+	return __builtin_strnlen(str, maxlen);
+}
+#endif
+;
+#undef __libc_extern__
+
+__MUST_USE__ __UNSEQUENCED__ __PURE__ __NOTHROW__ __INLINE__ static
+size_t strnlen_s(
+	const char *const _Nullable str __NOESC__, /* str: *const c_char */
+	const size_t maxlen						   /* maxlen: usize */
+) {
+	return str == __NULL__ ? 0 : strnlen(str, maxlen);
+}
+
 #if __OPTIMISE_STRING_H__ && __has_builtin(__builtin_strcmp)
 #define __libc_extern__ __BUILTIN_EXT__
 #else

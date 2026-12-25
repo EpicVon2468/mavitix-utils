@@ -349,6 +349,8 @@ OBJECT_FILES+=" target/release/artefacts/_exit.o"
 
 "$RUSTC" $RUSTFLAGS src/sched/sched_yield.rs
 OBJECT_FILES+=" target/release/artefacts/sched_yield.o"
+"$RUSTC" $RUSTFLAGS src/sched/sched_get_priority.rs
+OBJECT_FILES+=" target/release/artefacts/sched_get_priority.o"
 
 "$RUSTC" $RUSTFLAGS src/sys/flock.rs
 OBJECT_FILES+=" target/release/artefacts/flock.o"

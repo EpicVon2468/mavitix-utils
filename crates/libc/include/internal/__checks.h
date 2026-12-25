@@ -69,7 +69,7 @@
 #endif
 
 #if !__libc_x86_64__ && !__libc_aarch64__ && !__libc_riscv64__ &&              \
-	!__libc_powerpc64__
+	!__libc_powerpc64__ && !__libc_loongarch64__
 #error "Unsupported target architecture!"
 #endif
 

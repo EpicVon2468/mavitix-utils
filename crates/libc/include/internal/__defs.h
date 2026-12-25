@@ -546,11 +546,20 @@
  * these attributes in N3220, which demonstrates that attributes may be placed
  * in the former position without error.
  */
+#if __has_c_attribute(__unsequenced__)
 #define __UNSEQUENCED__ [[__unsequenced__]]
-#define __REPRODUCIBLE__ [[__reproducible__]]
+#elif __has_c_attribute(unsequenced)
+#define __UNSEQUENCED__ [[unsequenced]]
 #else
 #define __UNSEQUENCED__
+#endif
+#if __has_c_attribute(__reproducible__)
+#define __REPRODUCIBLE__ [[__reproducible__]]
+#elif __has_c_attribute(reproducible)
+#define __REPRODUCIBLE__ [[reproducible]]
+#else
 #define __REPRODUCIBLE__
+#endif
 #endif
 
 #if __C23__ && __has_c_attribute(_Clang::__likely__)

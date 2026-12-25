@@ -14,21 +14,7 @@ __EXT_CXX_BEGIN__
 #define __STDC_VERSION_MATH_H__ 202311L
 #define __STDC_VERSION_MATHS_H__ 202311L
 
-#if __has_builtin(__builtin_inff) &&                                           \
-	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
-		defined(__MAVITIX_AVOID_BUILTINS_MATHS_H))
-#define INFINITY __builtin_inff()
-#else
-#define INFINITY (1.0f / 0.0f)
-#endif /* INFINITY */
-
-#if __has_builtin(__builtin_nanf) &&                                           \
-	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
-		defined(__MAVITIX_AVOID_BUILTINS_MATHS_H))
-#define NAN __builtin_nanf("")
-#else
-#define NAN (0.0f / 0.0f)
-#endif /* NAN */
+#include <internal/__maths_consts.h>
 
 #if __has_builtin(__builtin_huge_val) &&                                       \
 	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
