@@ -235,4 +235,208 @@ unsigned int stdc_trailing_ones_ull(unsigned long long int value);
 )(value))
 #endif
 
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_zero_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_zero_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_zero_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_zero_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_zero_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_leading_zero)
+#define stdc_first_leading_zero(value) __builtin_stdc_first_leading_zero(value)
+#else
+#define stdc_first_leading_zero(value) (_Generic( \
+	value, \
+	unsigned char: stdc_first_leading_zero_uc, \
+	signed char: stdc_first_leading_zero_uc, \
+	unsigned short int: stdc_first_leading_zero_us, \
+	signed short int: stdc_first_leading_zero_us, \
+	unsigned int: stdc_first_leading_zero_ui, \
+	signed int: stdc_first_leading_zero_ui, \
+	unsigned long int: stdc_first_leading_zero_ul, \
+	signed long int: stdc_first_leading_zero_ul, \
+	unsigned long long int: stdc_first_leading_zero_ull, \
+	signed long long int: stdc_first_leading_zero_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_one_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_leading_one_us(unsigned short int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clz)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_first_leading_one_ui(unsigned int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clz)
+{
+	return value == 0 ? 0 : __builtin_clz(value) + 1;
+}
+#endif
+;
+#undef __libc_extern__
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzl)
+#define __libc_extern __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_first_leading_one_ul(unsigned long int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzl)
+{
+	return value == 0 ? 0 : __builtin_clzl(value) + 1;
+}
+#endif
+;
+#undef __libc_extern__
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzll)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_first_leading_one_ull(unsigned long long int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzll)
+{
+	return value == 0 ? 0 : __builtin_clzll(value) + 1;
+}
+#endif
+;
+#undef __libc_extern__
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_leading_one)
+#define stdc_first_leading_one(value) __builtin_stdc_first_leading_one(value)
+#else
+#define stdc_first_leading_one(value) (_Generic( \
+	value, \
+	unsigned char: stdc_first_leading_one_uc, \
+	signed char: stdc_first_leading_one_uc, \
+	unsigned short int: stdc_first_leading_one_us, \
+	signed short int: stdc_first_leading_one_us, \
+	unsigned int: stdc_first_leading_one_ui, \
+	signed int: stdc_first_leading_one_ui, \
+	unsigned long int: stdc_first_leading_one_ul, \
+	signed long int: stdc_first_leading_one_ul, \
+	unsigned long long int: stdc_first_leading_one_ull, \
+	signed long long int: stdc_first_leading_one_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_zero_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_zero_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_zero_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_zero_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_zero_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_trailing_zero)
+#define stdc_first_trailing_zero(value) __builtin_stdc_first_trailing_zero(value)
+#else
+#define stdc_first_trailing_zero(value) (_Generic( \
+	value, \
+	unsigned char: stdc_first_trailing_zero_uc, \
+	signed char: stdc_first_trailing_zero_uc, \
+	unsigned short int: stdc_first_trailing_zero_us, \
+	signed short int: stdc_first_trailing_zero_us, \
+	unsigned int: stdc_first_trailing_zero_ui, \
+	signed int: stdc_first_trailing_zero_ui, \
+	unsigned long int: stdc_first_trailing_zero_ul, \
+	signed long int: stdc_first_trailing_zero_ul, \
+	unsigned long long int: stdc_first_trailing_zero_ull, \
+	signed long long int: stdc_first_trailing_zero_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_one_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_first_trailing_one_us(unsigned short int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_ctz)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_first_trailing_one_ui(unsigned int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_ctz)
+{
+	return value == 0 ? 0 : __builtin_ctz(value) + 1;
+}
+#endif
+;
+#undef __libc_extern__
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_ctzl)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_first_trailing_one_ul(unsigned long int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_ctzl)
+{
+	return value == 0 ? 0 : __builtin_ctzl(value) + 1;
+}
+#endif
+;
+#undef __libc_extern__
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_ctzll)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_first_trailing_one_ull(unsigned long long int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_ctzll)
+{
+	return value == 0 ? 0 : __builtin_ctzll(value) + 1;
+}
+#endif
+;
+#undef __libc_extern__
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_trailing_one)
+#define stdc_first_trailing_one(value) __builtin_stdc_first_trailing_one(value)
+#else
+#define stdc_first_trailing_one(value) (_Generic( \
+	value, \
+	unsigned char: stdc_first_trailing_one_uc, \
+	signed char: stdc_first_trailing_one_uc, \
+	unsigned short int: stdc_first_trailing_one_us, \
+	signed short int: stdc_first_trailing_one_us, \
+	unsigned int: stdc_first_trailing_one_ui, \
+	signed int: stdc_first_trailing_one_ui, \
+	unsigned long int: stdc_first_trailing_one_ul, \
+	signed long int: stdc_first_trailing_one_ul, \
+	unsigned long long int: stdc_first_trailing_one_ull, \
+	signed long long int: stdc_first_trailing_one_ull, \
+)(value))
+#endif
+
 __EXT_CXX_END__
