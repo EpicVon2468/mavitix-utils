@@ -19,6 +19,7 @@ __EXT_CXX_BEGIN__
 #define __STDC_ENDIAN_BIG__ 4321
 #if __libc_x86_64__ || __libc_riscv64__ || __libc_powerpc64__ ||               \
 	__libc_loongarch64__
+#define __STDC_ENDIAN_NATIVE__ __STDC_ENDIAN_LITTLE__
 #elif defined(__BYTE_ORDER__) &&                                               \
 	(__BYTE_ORDER__ + 0 == __STDC_ENDIAN_LITTLE__ ||                           \
 		__BYTE_ORDER__ + 0 == __STDC_ENDIAN_BIG__)
