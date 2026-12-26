@@ -40,10 +40,23 @@
 #endif /* __libc_riscv64__ */
 
 #undef __libc_powerpc64__
-#if defined(__powerpc64__) || defined(_M_PPC)
+#if defined(__powerpc64__) || defined(__PPC64__) || defined(_M_PPC)
+#if !(defined(_CALL_ELF) && _CALL_ELF + 0 == 2)
+#error "Unsupported PowerPC ELF ABI version!"
+#endif
+#ifdef __BIG_ENDIAN__
+#error "Unsupported PowerPC endianness!"
+#endif
 #define __libc_powerpc64__ 1
+#if !defined(__LP64__)
+#define __LP64__ 1
+#endif
 #if !defined(__CHAR_UNSIGNED__)
 #define __CHAR_UNSIGNED__ 1
+#endif
+#if !defined(__LITTLE_ENDIAN__)
+#warning "`__LITTLE_ENDIAN__` was not set (required by PowerPC ELFv2 ABI)!"
+#define __LITTLE_ENDIAN__ 1
 #endif
 #else
 #define __libc_powerpc64__ 0

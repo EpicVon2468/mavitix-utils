@@ -15,6 +15,19 @@ __EXT_CXX_BEGIN__
 
 #define __STDC_VERSION_STDBIT_H__ 202311L
 
+#define __STDC_ENDIAN_LITTLE__ 1234
+#define __STDC_ENDIAN_BIG__ 4321
+#if __libc_x86_64__ || __libc_riscv64__ || __libc_powerpc64__ ||               \
+	__libc_loongarch64__
+#elif defined(__BYTE_ORDER__) &&                                               \
+	(__BYTE_ORDER__ + 0 == __STDC_ENDIAN_LITTLE__ ||                           \
+		__BYTE_ORDER__ + 0 == __STDC_ENDIAN_BIG__)
+#define __STDC_ENDIAN_NATIVE__ __BYTE_ORDER__
+#else
+#error "Cannot determine endianness!"
+#endif
+
+#include <stdbool.h>
 #include <stdint.h>
 
 /*
@@ -97,20 +110,80 @@ unsigned int stdc_leading_zeros_ull(unsigned long long int value)
 )(value))
 #endif
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_ones_uc(unsigned char value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_leading_ones_uc(unsigned char value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_leading_zeros_uc(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_ones_us(unsigned short int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_leading_ones_us(unsigned short int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_leading_zeros_us(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_ones_ui(unsigned int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_leading_ones_ui(unsigned int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_leading_zeros_ui(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_ones_ul(unsigned long int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_leading_ones_ul(unsigned long int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_leading_zeros_ul(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_ones_ull(unsigned long long int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_leading_ones_ull(unsigned long long int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_leading_zeros_ull(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_ones)
 #define stdc_leading_ones(value) __builtin_stdc_leading_ones(value)
@@ -202,20 +275,80 @@ unsigned int stdc_trailing_zeros_ull(unsigned long long int value)
 )(value))
 #endif
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_trailing_ones_uc(unsigned char value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_trailing_ones_uc(unsigned char value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_trailing_zeros_uc(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_trailing_ones_us(unsigned short int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_trailing_ones_us(unsigned short int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_trailing_zeros_us(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_trailing_ones_ui(unsigned int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_trailing_ones_ui(unsigned int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_trailing_zeros_ui(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_trailing_ones_ul(unsigned long int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_trailing_ones_ul(unsigned long int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_trailing_zeros_ul(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_trailing_ones_ull(unsigned long long int value);
+#if __OPTIMISE_STDBIT_H__
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_trailing_ones_ull(unsigned long long int value)
+#if __OPTIMISE_STDBIT_H__
+{
+	return stdc_trailing_zeros_ull(~value);
+}
+#endif
+;
+#undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_trailing_ones)
 #define stdc_trailing_ones(value) __builtin_stdc_trailing_ones(value)
@@ -436,6 +569,204 @@ unsigned int stdc_first_trailing_one_ull(unsigned long long int value)
 	signed long int: stdc_first_trailing_one_ul, \
 	unsigned long long int: stdc_first_trailing_one_ull, \
 	signed long long int: stdc_first_trailing_one_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_zeros_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_zeros_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_zeros_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_zeros_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_zeros_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_count_zeros)
+#define stdc_count_zeros(value) __builtin_stdc_count_zeros(value)
+#else
+#define stdc_count_zeros(value) (_Generic( \
+	value, \
+	unsigned char: stdc_count_zeros_uc, \
+	signed char: stdc_count_zeros_uc, \
+	unsigned short int: stdc_count_zeros_us, \
+	signed short int: stdc_count_zeros_us, \
+	unsigned int: stdc_count_zeros_ui, \
+	signed int: stdc_count_zeros_ui, \
+	unsigned long int: stdc_count_zeros_ul, \
+	signed long int: stdc_count_zeros_ul, \
+	unsigned long long int: stdc_count_zeros_ull, \
+	signed long long int: stdc_count_zeros_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_ones_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_ones_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_ones_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_ones_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_count_ones_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_count_ones)
+#define stdc_count_ones(value) __builtin_stdc_count_ones(value)
+#else
+#define stdc_count_ones(value) (_Generic( \
+	value, \
+	unsigned char: stdc_count_ones_uc, \
+	signed char: stdc_count_ones_uc, \
+	unsigned short int: stdc_count_ones_us, \
+	signed short int: stdc_count_ones_us, \
+	unsigned int: stdc_count_ones_ui, \
+	signed int: stdc_count_ones_ui, \
+	unsigned long int: stdc_count_ones_ul, \
+	signed long int: stdc_count_ones_ul, \
+	unsigned long long int: stdc_count_ones_ull, \
+	signed long long int: stdc_count_ones_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+bool stdc_has_single_bit_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+bool stdc_has_single_bit_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+bool stdc_has_single_bit_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+bool stdc_has_single_bit_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+bool stdc_has_single_bit_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_has_single_bit)
+#define stdc_has_single_bit(value) __builtin_stdc_has_single_bit(value)
+#else
+#define stdc_has_single_bit(value) (_Generic( \
+	value, \
+	unsigned char: stdc_has_single_bit_uc, \
+	signed char: stdc_has_single_bit_uc, \
+	unsigned short int: stdc_has_single_bit_us, \
+	signed short int: stdc_has_single_bit_us, \
+	unsigned int: stdc_has_single_bit_ui, \
+	signed int: stdc_has_single_bit_ui, \
+	unsigned long int: stdc_has_single_bit_ul, \
+	signed long int: stdc_has_single_bit_ul, \
+	unsigned long long int: stdc_has_single_bit_ull, \
+	signed long long int: stdc_has_single_bit_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_width_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_width_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_width_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_width_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_width_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_bit_width)
+#define stdc_bit_width(value) __builtin_stdc_bit_width(value)
+#else
+#define stdc_bit_width(value) (_Generic( \
+	value, \
+	unsigned char: stdc_bit_width_uc, \
+	signed char: stdc_bit_width_uc, \
+	unsigned short int: stdc_bit_width_us, \
+	signed short int: stdc_bit_width_us, \
+	unsigned int: stdc_bit_width_ui, \
+	signed int: stdc_bit_width_ui, \
+	unsigned long int: stdc_bit_width_ul, \
+	signed long int: stdc_bit_width_ul, \
+	unsigned long long int: stdc_bit_width_ull, \
+	signed long long int: stdc_bit_width_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned char stdc_bit_floor_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned short int stdc_bit_floor_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_floor_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned long int stdc_bit_floor_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned long long int stdc_bit_floor_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_bit_floor)
+#define stdc_bit_floor(value) __builtin_stdc_bit_floor(value)
+#else
+#define stdc_bit_floor(value) (_Generic( \
+	value, \
+	unsigned char: stdc_bit_floor_uc, \
+	signed char: stdc_bit_floor_uc, \
+	unsigned short int: stdc_bit_floor_us, \
+	signed short int: stdc_bit_floor_us, \
+	unsigned int: stdc_bit_floor_ui, \
+	signed int: stdc_bit_floor_ui, \
+	unsigned long int: stdc_bit_floor_ul, \
+	signed long int: stdc_bit_floor_ul, \
+	unsigned long long int: stdc_bit_floor_ull, \
+	signed long long int: stdc_bit_floor_ull, \
+)(value))
+#endif
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned char stdc_bit_ceil_uc(unsigned char value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned short int stdc_bit_ceil_us(unsigned short int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned int stdc_bit_ceil_ui(unsigned int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned long int stdc_bit_ceil_ul(unsigned long int value);
+
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
+unsigned long long int stdc_bit_ceil_ull(unsigned long long int value);
+
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_bit_ceil)
+#define stdc_bit_ceil(value) __builtin_stdc_bit_ceil(value)
+#else
+#define stdc_bit_ceil(value) (_Generic( \
+	value, \
+	unsigned char: stdc_bit_ceil_uc, \
+	signed char: stdc_bit_ceil_uc, \
+	unsigned short int: stdc_bit_ceil_us, \
+	signed short int: stdc_bit_ceil_us, \
+	unsigned int: stdc_bit_ceil_ui, \
+	signed int: stdc_bit_ceil_ui, \
+	unsigned long int: stdc_bit_ceil_ul, \
+	signed long int: stdc_bit_ceil_ul, \
+	unsigned long long int: stdc_bit_ceil_ull, \
+	signed long long int: stdc_bit_ceil_ull, \
 )(value))
 #endif
 
