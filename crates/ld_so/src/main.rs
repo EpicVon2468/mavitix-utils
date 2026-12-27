@@ -1,20 +1,16 @@
-#![feature(
-	const_trait_impl,
-	const_convert,
-	const_default,
-	error_reporter,
-	ffi_pure,
-	byte_str
-)]
-#![no_main]
+#![feature(error_reporter)]
 
-use std::{error::Report, ffi::c_char, hint::cold_path, slice};
+use libc::Elf64_Ehdr;
+use std::{
+	env::{Args, args},
+	error::Report,
+	fs::File,
+	io::Read,
+	process::exit,
+};
 
-use cli::{ArgIter, CLI};
-use errors::{CLIError, MainError};
+use errors::{ELFError, MainError};
 
-pub mod cli;
-pub mod detection;
 pub mod errors;
 
 macro_rules! err {
@@ -23,228 +19,134 @@ macro_rules! err {
 	};
 }
 
-macro_rules! try_next_as_operand {
-	($args:expr, $else_case:expr $(,)?) => {
-		match $args.peek() {
-			// SAFETY: If `peek()` was `Some(_)`, then there will be a value when `next()` is called.
-			Some(&[b'-', ..]) => unsafe { $args.next().unwrap_unchecked() },
-			_ => $else_case,
+macro_rules! read_n {
+	($file:expr, $is_le:expr, $num:literal, $int:ty $(,)?) => {{
+		let mut buf: [u8; $num] = [0; _];
+		$file.read_exact(&mut buf)?;
+		if $is_le {
+			<$int>::from_le_bytes(buf)
+		} else {
+			<$int>::from_be_bytes(buf)
 		}
+	}};
+}
+
+macro_rules! read_u16 {
+	($file:expr, $is_le:expr $(,)?) => {
+		read_n!($file, $is_le, 0x2, u16)
 	};
 }
 
-macro_rules! short_arg_required_val {
-	($args:expr, $rest:expr; $arg_name:expr $(,)?) => {
-		match $rest {
-			&[] => &*try_next_as_operand!($args, {
-				err!(CLIError::ExpectedOperand {
-					arg_name: $arg_name,
-				});
-			}),
-			&[b'=', ..] => {
-				// SANITY(unusual):
-				// Not using the `..` pattern matched above, as that would only yield `&[u8]`, not `&str`.
-				// SAFETY:
-				// The pattern match arm validates this slice.
-				let value: &str = unsafe { $rest.get_unchecked(1..) };
-				if value.is_empty() {
-					err!(CLIError::ExpectedOperand {
-						arg_name: $arg_name,
-					});
-				};
-				value
-			},
-			_ => $rest,
-		}
+macro_rules! read_u32 {
+	($file:expr, $is_le:expr $(,)?) => {
+		read_n!($file, $is_le, 0x4, u32)
 	};
 }
 
-macro_rules! short_arg_no_val {
-	($rest:expr; $arg_name:expr $(,)?) => {
-		let &[]: &[u8] = $rest else {
-			err!(CLIError::UnexpectedOperand {
-				arg_name: $arg_name,
-				actual: $rest,
-			});
-		};
+macro_rules! read_u64 {
+	($file:expr, $is_le:expr $(,)?) => {
+		read_n!($file, $is_le, 0x8, u64)
 	};
 }
 
-macro_rules! long_arg_no_val {
-	($operand:expr; $arg_name:expr $(,)?) => {
-		if let Some(actual) = $operand {
-			err!(CLIError::UnexpectedOperand {
-				arg_name: $arg_name,
-				actual,
-			});
-		};
+pub fn main() {
+	let mut args: Args = args();
+	let self_program_name: String = match args.next() {
+		Some(value) => value,
+		None => "ld-linux.so".to_owned(),
 	};
-}
-
-macro_rules! long_arg_required_val {
-	($args:expr, $operand:expr; $arg_name:expr $(,)?) => {
-		match $operand {
-			Some(inner) => inner,
-			None => &*try_next_as_operand!($args, {
-				err!(CLIError::ExpectedOperand {
-					arg_name: $arg_name,
-				});
-			}),
-		}
-	};
-}
-
-macro_rules! long_arg_optional_val {
-	($operand:expr; $(,)?) => {
-		match $operand {
-			Some(inner) => Some(inner),
-			None => 'try_next: {
-				Some(&*try_next_as_operand!(break 'try_next None))
-			},
-		}
-	};
-}
-
-#[cfg(miri)]
-#[unsafe(no_mangle)]
-fn miri_start(argc: isize, argv: *const *const u8) -> isize {
-	unsafe { main(argc as i32, argv as *const *const c_char) as isize }
-}
-
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn main(argc: i32, argv: *const *const c_char) -> i32 {
-	if let Err(error) = main_impl(unsafe { ArgIter::new(argc, argv) }) {
+	if let Err(error) = main_impl(args) {
 		let report: Report<MainError> = Report::from(error).pretty(true);
-		println!("Error: {report}");
-		return 1;
+		println!("{self_program_name}: {report}");
+		exit(1);
 	};
-	return 0;
 }
 
-pub fn main_impl(mut args: ArgIter) -> Result<(), MainError> {
-	let mut cli: CLI = CLI::default();
-	while let Some(arg) = args.next() {
-		if args.seen_double_dash || arg[0] != b'-' {
-			cli.file = Some(
-				// SANITY(unusual):
-				// I would just use `arg.as_ptr()` directly but Miri throws a fit even though I know better.
-				// SAFETY:
-				// `arg` and `*args.argv.sub(1)` are one and the same; `arg.len()` doesn't include the trailing nul byte, so it is safe to add one.
-				unsafe { slice::from_raw_parts(*args.argv.sub(1), arg.len() + 1) }
-					.to_owned()
-					.leak(),
-			);
-			break;
-		};
-		let &[b'-', second, ref rest @ ..]: &[u8] = arg else {
-			err!(CLIError::UnrecognisedOption { arg })
-		};
-		match second {
-			b'V' => {
-				short_arg_no_val!(rest; "-V");
-				println!(env!("CARGO_PKG_VERSION"));
-				return Ok(());
-			},
-			b'h' => {
-				short_arg_no_val!(rest; "-h");
-				show_help();
-				return Ok(());
-			},
-			b'-' => {
-				if rest.is_empty() {
-					// SANITY(unusual): This is true at most once.
-					cold_path();
-					args.seen_double_dash = true;
-					continue;
-				};
-				let (prefix, operand): (&[u8], Option<&[u8]>) = match rest.split_once(
-					#[inline(always)]
-					|ch: &u8| *ch == b'=',
-				) {
-					Some((prefix, operand)) => (prefix, Some(operand)),
-					None => (rest, None),
-				};
-				match prefix {
-					b"version" => {
-						long_arg_no_val!(operand; "--version");
-						println!(concat!(
-							env!("CARGO_PKG_NAME"),
-							' ',
-							env!("CARGO_PKG_VERSION"),
-						));
-						return Ok(());
-					},
-					b"help" => {
-						long_arg_no_val!(operand; "--help");
-						show_help();
-						return Ok(());
-					},
-					_ => err!(CLIError::UnrecognisedOption { arg }),
-				};
-			},
-			_ => err!(CLIError::UnrecognisedOption { arg }),
-		};
-	}
-	let Some(file): Option<&[u8]> = cli.file else {
-		err!(CLIError::ExpectedPrimaryOperand);
+pub fn main_impl(mut args: Args) -> Result<(), MainError> {
+	let Some(program_name): Option<String> = args.next() else {
+		help();
 	};
-	let (argc, argv): (i32, *const *const c_char) = (
-		args.argc + 1,
-		// SAFETY:
-		unsafe { args.argv.sub(1) } as *const *const c_char,
-	);
-	dbg!(&cli);
-	return Ok(());
+	let mut file: File = File::options().read(true).open(program_name)?;
+	let (executable_header, is_le): (Elf64_Ehdr, bool) = parse_exe_header(&mut file)?;
+	dbg!(executable_header);
+	Ok(())
 }
 
-fn show_help() {
-	println!("Extensions / Subarchitectures:");
-	macro_rules! feature {
-		($name:expr, $detect:path $(,)?) => {{
-			use detection::*;
+pub fn parse_exe_header(file: &mut File) -> Result<(Elf64_Ehdr, bool), MainError> {
+	let mut e_ident: [u8; 0x10] = [0; _];
+	file.read_exact(&mut e_ident)?;
+	match &e_ident[libc::EI_MAG0..=libc::EI_MAG3] {
+		[0x7F, b'E', b'L', b'F'] => (),
+		_ => err!(ELFError::NotELF),
+	};
+	match e_ident[libc::EI_CLASS] {
+		libc::ELFCLASS64 => (),
+		_ => err!(ELFError::InvalidClass),
+	};
+	let is_le: bool = match e_ident[libc::EI_DATA] {
+		1 => true,
+		2 => false,
+		_ => err!(ELFError::InvalidEndian),
+	};
+	let 1: u8 = e_ident[libc::EI_VERSION] else {
+		err!(ELFError::InvalidVersion);
+	};
+	let e_type: u16 = read_u16!(file, is_le);
+	let e_machine: u16 = read_u16!(file, is_le);
+	let 1: u32 = read_u32!(file, is_le) else {
+		err!(ELFError::InvalidVersion);
+	};
+	let e_entry: u64 = read_u64!(file, is_le);
+	let e_phoff: u64 = read_u64!(file, is_le);
+	let e_shoff: u64 = read_u64!(file, is_le);
+	let e_flags: u32 = read_u32!(file, is_le);
+	let e_ehsize: u16 = read_u16!(file, is_le);
+	let e_phentsize: u16 = read_u16!(file, is_le);
+	let e_phnum: u16 = read_u16!(file, is_le);
+	let e_shentsize: u16 = read_u16!(file, is_le);
+	let e_shnum: u16 = read_u16!(file, is_le);
+	let e_shstrndx: u16 = read_u16!(file, is_le);
+	Ok((
+		Elf64_Ehdr {
+			e_ident,
+			e_type,
+			e_machine,
+			e_version: 1,
+			e_entry,
+			e_phoff,
+			e_shoff,
+			e_flags,
+			e_ehsize,
+			e_phentsize,
+			e_phnum,
+			e_shentsize,
+			e_shnum,
+			e_shstrndx,
+		},
+		is_le,
+	))
+}
 
-			println!(concat!("[{}] ", $name), if $detect { '*' } else { ' ' });
-		}};
-	}
-	#[cfg(target_arch = "x86_64")]
-	{
-		feature!("x86-64-v4", x86_64::x86_64_v4);
-		feature!("x86-64-v3", x86_64::x86_64_v3);
-		feature!("x86-64-v2", x86_64::x86_64_v2);
-		feature!("x86-64-v1", x86_64::x86_64_v1);
-	};
-	#[cfg(target_arch = "aarch64")]
-	{
-		feature!("ARMv9.5-A", aarch64::ARMv9_5_A);
-		feature!("ARMv9.4-A", aarch64::ARMv9_4_A);
-		feature!("ARMv9.3-A", aarch64::ARMv9_3_A);
-		feature!("ARMv9.2-A", aarch64::ARMv9_2_A);
-		feature!("ARMv9.1-A", aarch64::ARMv9_1_A);
-		feature!("ARMv9.0-A", aarch64::ARMv9_0_A);
-		feature!("ARMv8.9-A", aarch64::ARMv8_9_A);
-		feature!("ARMv8.8-A", aarch64::ARMv8_8_A);
-		feature!("ARMv8.7-A", aarch64::ARMv8_7_A);
-		feature!("ARMv8.6-A", aarch64::ARMv8_6_A);
-		feature!("ARMv8.5-A", aarch64::ARMv8_5_A);
-		feature!("ARMv8.4-A", aarch64::ARMv8_4_A);
-		feature!("ARMv8.3-A", aarch64::ARMv8_3_A);
-		feature!("ARMv8.2-A", aarch64::ARMv8_2_A);
-		feature!("ARMv8.1-A", aarch64::ARMv8_1_A);
-		feature!("ARMv8.0-A", aarch64::ARMv8_0_A);
-	};
-	#[cfg(target_arch = "riscv64")]
-	{
-		feature!(
-			"Zfhmin (Minimal Half-Precision Floating-Point)",
-			riscv64::Zfhmin,
-		);
-		feature!("Zfh (Half-Precision Floating-Point)", riscv64::Zfh);
-		feature!("V (Vector Operations)", riscv64::V);
-		feature!("M (Integer Multiplication & Division)", riscv64::M);
-		feature!("F (Single-Precision Floating-Point)", riscv64::F);
-		feature!("D (Double-Precision Floating-Point)", riscv64::D);
-		feature!("C (Compressed Instructions)", riscv64::C);
-		feature!("B (Bit Manipulation)", riscv64::B);
-		feature!("A (Atomic Instructions)", riscv64::A);
-	};
+pub fn help() -> ! {
+	// FIXME: Rust nightly broke target feature stuff apparently.  Need to wait for a fix.
+	// println!("Extensions / Subarchitectures:");
+	// macro_rules! feature {
+	// 	($display:literal; $($rq_feats:literal),* $(,)?) => {
+	// 		cfg_select! {
+	// 			target_arch = "x86_64" => println!(
+	// 				concat!("[{}] ", $display),
+	// 				if $(is_x86_feature_detected!($rq_feats))&&* { '*' } else { ' ' },
+	// 			),
+	// 			_ => compile_error!(),
+	// 		};
+	// 	};
+	// }
+	// #[cfg(target_arch = "x86_64")]
+	// {
+	// 	feature!("x86-64-v4"; "avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl");
+	// 	feature!("x86-64-v3"; "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "lzcnt", "movbe", "xsave");
+	// 	feature!("x86-64-v2"; "cmpxchg16b", "lahfsahf", "popcnt", "sse3", "sse4.1", "sse4.2", "ssse3");
+	// 	println!("[*] x86-64-v1");
+	// };
+	exit(0);
 }

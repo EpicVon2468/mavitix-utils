@@ -1,78 +1,66 @@
 use std::{
-	byte_str::ByteStr,
 	error::Error,
-	fmt::{Display, Formatter, Result as FmtResult},
+	fmt::{Display, Formatter},
 };
 
 #[must_use]
 #[derive(Debug)]
 pub enum MainError {
-	CLI(CLIError),
+	InputOutput(std::io::Error),
+	ELF(ELFError),
 }
 
-const impl From<CLIError> for MainError {
+impl From<std::io::Error> for MainError {
 	#[inline]
-	fn from(value: CLIError) -> Self {
-		Self::CLI(value)
+	fn from(value: std::io::Error) -> Self {
+		Self::InputOutput(value)
+	}
+}
+
+impl From<ELFError> for MainError {
+	#[inline]
+	fn from(value: ELFError) -> Self {
+		Self::ELF(value)
 	}
 }
 
 impl Error for MainError {
+	#[inline]
 	fn source(&self) -> Option<&(dyn Error + 'static)> {
 		match *self {
-			Self::CLI(ref inner) => Some(inner),
+			Self::InputOutput(ref inner) => Some(inner),
+			Self::ELF(ref inner) => Some(inner),
 		}
 	}
 }
 
 impl Display for MainError {
-	fn fmt(&self, fmt: &mut Formatter<'_>) -> FmtResult {
+	fn fmt(&self, fmt: &mut Formatter<'_>) -> std::fmt::Result {
 		match *self {
-			Self::CLI(_) => write!(fmt, "Failed to parse CLI arguments"),
+			Self::InputOutput(_) => write!(fmt, "i/o failure"),
+			Self::ELF(_) => write!(fmt, "malformed elf file"),
 		}
 	}
 }
 
 #[must_use]
 #[derive(Debug)]
-pub enum CLIError {
-	ExpectedOperand {
-		arg_name: &'static str,
-	},
-	UnexpectedOperand {
-		arg_name: &'static str,
-		actual: &'static [u8],
-	},
-	InvalidOperand {
-		arg_name: &'static str,
-		actual: &'static [u8],
-	},
-	UnrecognisedOption {
-		arg: &'static [u8],
-	},
-	ExpectedPrimaryOperand,
+pub enum ELFError {
+	NotELF,
+	InvalidClass,
+	InvalidEndian,
+	InvalidVersion,
 }
 
-impl Error for CLIError {}
+impl Error for ELFError {}
 
-impl Display for CLIError {
-	fn fmt(&self, fmt: &mut Formatter<'_>) -> FmtResult {
+impl Display for ELFError {
+	fn fmt(&self, fmt: &mut Formatter<'_>) -> std::fmt::Result {
 		match *self {
-			Self::ExpectedOperand { arg_name } =>
-				write!(fmt, "Expected operand for option '{arg_name}'"),
-			Self::UnexpectedOperand { arg_name, actual } => write!(
-				fmt,
-				"Unexpected operand '{}' for option '{arg_name}'",
-				ByteStr::new(actual),
-			),
-			Self::InvalidOperand { arg_name, actual } => write!(
-				fmt,
-				"Invalid operand '{}' for option '{arg_name}'",
-				ByteStr::new(actual),
-			),
-			Self::UnrecognisedOption { arg } =>
-				write!(fmt, "Unrecognised option '{}'", ByteStr::new(arg)),
-			Self::ExpectedPrimaryOperand => write!(fmt, "Missing program name"),
+			Self::NotELF => write!(fmt, "file was not an elf file"),
+			Self::InvalidClass => write!(fmt, "invalid or unsupported elf class"),
+			Self::InvalidEndian => write!(fmt, "invalid endianness"),
+			Self::InvalidVersion => write!(fmt, "invalid elf version"),
 		}
 	}
 }

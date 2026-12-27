@@ -12,6 +12,9 @@ description.workspace = true
 repository.workspace = true
 license.workspace = true
 
+[dependencies.libc]
+version = "0.2.192"
+
 [[bin]]
 name = "ld_so"
 filename = "ld-linux.so"
