@@ -4,7 +4,7 @@
 #ifdef __PTRDIFF_TYPE__
 typedef __PTRDIFF_TYPE__ ptrdiff_t;
 #elif __libc_x86_64__ || __libc_aarch64__ || __libc_riscv64__ ||               \
-	__libc_powerpc64__ || __libc_loongarch64__
+	__libc_powerpc64__ || __libc_loongarch64__ || __libc_s390x__
 /*
  * I've checked against what Clang says this type is.
  * See:
