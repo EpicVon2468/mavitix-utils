@@ -147,7 +147,7 @@ unsigned int stdc_leading_zeros_ull(unsigned long long int value)
 #undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
-#define stdc_leading_zeros(value) __builtin_stdc_leading_zeros(value)
+#define stdc_leading_zeros(value) __builtin_stdc_leading_zeros((value))
 #else
 #define stdc_leading_zeros(value) (_Generic( \
 	value, \
@@ -240,7 +240,7 @@ unsigned int stdc_leading_ones_ull(unsigned long long int value)
 #undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_ones)
-#define stdc_leading_ones(value) __builtin_stdc_leading_ones(value)
+#define stdc_leading_ones(value) __builtin_stdc_leading_ones((value))
 #elif __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
 #define stdc_leading_ones(value) __builtin_stdc_leading_zeros(~(value))
 #else
@@ -314,7 +314,7 @@ unsigned int stdc_trailing_zeros_ull(unsigned long long int value)
 #undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_trailing_zeros)
-#define stdc_trailing_zeros(value) __builtin_stdc_trailing_zeros(value)
+#define stdc_trailing_zeros(value) __builtin_stdc_trailing_zeros((value))
 #else
 #define stdc_trailing_zeros(value) (_Generic( \
 	value, \
@@ -407,7 +407,7 @@ unsigned int stdc_trailing_ones_ull(unsigned long long int value)
 #undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_trailing_ones)
-#define stdc_trailing_ones(value) __builtin_stdc_trailing_ones(value)
+#define stdc_trailing_ones(value) __builtin_stdc_trailing_ones((value))
 #else
 #define stdc_trailing_ones(value) (_Generic( \
 	value, \
@@ -440,7 +440,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned int stdc_first_leading_zero_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_leading_zero)
-#define stdc_first_leading_zero(value) __builtin_stdc_first_leading_zero(value)
+#define stdc_first_leading_zero(value) __builtin_stdc_first_leading_zero((value))
 #else
 #define stdc_first_leading_zero(value) (_Generic( \
 	value, \
@@ -509,7 +509,7 @@ unsigned int stdc_first_leading_one_ull(unsigned long long int value)
 #undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_leading_one)
-#define stdc_first_leading_one(value) __builtin_stdc_first_leading_one(value)
+#define stdc_first_leading_one(value) __builtin_stdc_first_leading_one((value))
 #else
 #define stdc_first_leading_one(value) (_Generic( \
 	value, \
@@ -542,7 +542,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned int stdc_first_trailing_zero_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_trailing_zero)
-#define stdc_first_trailing_zero(value) __builtin_stdc_first_trailing_zero(value)
+#define stdc_first_trailing_zero(value) __builtin_stdc_first_trailing_zero((value))
 #else
 #define stdc_first_trailing_zero(value) (_Generic( \
 	value, \
@@ -611,7 +611,7 @@ unsigned int stdc_first_trailing_one_ull(unsigned long long int value)
 #undef __libc_extern__
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_first_trailing_one)
-#define stdc_first_trailing_one(value) __builtin_stdc_first_trailing_one(value)
+#define stdc_first_trailing_one(value) __builtin_stdc_first_trailing_one((value))
 #else
 #define stdc_first_trailing_one(value) (_Generic( \
 	value, \
@@ -644,7 +644,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned int stdc_count_zeros_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_count_zeros)
-#define stdc_count_zeros(value) __builtin_stdc_count_zeros(value)
+#define stdc_count_zeros(value) __builtin_stdc_count_zeros((value))
 #else
 #define stdc_count_zeros(value) (_Generic( \
 	value, \
@@ -677,7 +677,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned int stdc_count_ones_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_count_ones)
-#define stdc_count_ones(value) __builtin_stdc_count_ones(value)
+#define stdc_count_ones(value) __builtin_stdc_count_ones((value))
 #else
 #define stdc_count_ones(value) (_Generic( \
 	value, \
@@ -710,7 +710,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 bool stdc_has_single_bit_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_has_single_bit)
-#define stdc_has_single_bit(value) __builtin_stdc_has_single_bit(value)
+#define stdc_has_single_bit(value) __builtin_stdc_has_single_bit((value))
 #else
 #define stdc_has_single_bit(value) (_Generic( \
 	value, \
@@ -743,7 +743,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned int stdc_bit_width_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_bit_width)
-#define stdc_bit_width(value) __builtin_stdc_bit_width(value)
+#define stdc_bit_width(value) __builtin_stdc_bit_width((value))
 #else
 #define stdc_bit_width(value) (_Generic( \
 	value, \
@@ -776,7 +776,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned long long int stdc_bit_floor_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_bit_floor)
-#define stdc_bit_floor(value) __builtin_stdc_bit_floor(value)
+#define stdc_bit_floor(value) __builtin_stdc_bit_floor((value))
 #else
 #define stdc_bit_floor(value) (_Generic( \
 	value, \
@@ -809,7 +809,7 @@ __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
 unsigned long long int stdc_bit_ceil_ull(unsigned long long int value);
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_bit_ceil)
-#define stdc_bit_ceil(value) __builtin_stdc_bit_ceil(value)
+#define stdc_bit_ceil(value) __builtin_stdc_bit_ceil((value))
 #else
 #define stdc_bit_ceil(value) (_Generic( \
 	value, \
