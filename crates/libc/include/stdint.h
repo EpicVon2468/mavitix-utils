@@ -75,6 +75,7 @@ typedef unsigned long int uint64_t;
  * | riscv64     | compatible  |
  * | powerpc64   | unspecified |
  * | loongarch64 | unknown     |
+ * | s390x       | compatible  |
  * -----------------------------
  * NOTE(x86-64): `_BitInt(128)` isn't compatible unless 16-byte aligned.
  * NOTE(loongarch64): https://github.com/loongson/la-abi-specs/issues/13

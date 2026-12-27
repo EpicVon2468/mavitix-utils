@@ -40,6 +40,8 @@ pub unsafe extern "C" fn getcwd(buf: *mut c_char, size: usize) -> *mut c_char {
 			target_arch = "powerpc64" => 0xB6,
 			// https://syscall.sh/loongarch64/getcwd/
 			target_arch = "loongarch64" => 0x11,
+			// https://syscall.sh/s390x/getcwd/
+			target_arch = "s390x" => 0xB7,
 			_ => compile_error!(),
 		},
 		buf,

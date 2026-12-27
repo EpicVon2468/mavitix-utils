@@ -49,13 +49,15 @@ __EXT_CXX_BEGIN__
 #define __MAVITIX_O_BITS_A 0x10000
 #define __MAVITIX_O_BITS_B 0x4000
 
-#if __libc_x86_64__ || __libc_riscv64__ || __libc_loongarch64__
+#if __libc_x86_64__ || __libc_riscv64__ || __libc_loongarch64__ ||             \
+	__libc_s390x__
 #define O_DIRECTORY __MAVITIX_O_BITS_A /* Fail if file is a non-directory file. */
 #elif __libc_aarch64__ || __libc_powerpc64__
 #define O_DIRECTORY __MAVITIX_O_BITS_B /* Fail if file is a non-directory file. */
 #endif /* O_DIRECTORY */
 
-#if __libc_x86_64__ || __libc_riscv64__ || __libc_loongarch64__
+#if __libc_x86_64__ || __libc_riscv64__ || __libc_loongarch64__ ||             \
+	__libc_s390x__
 #define O_DIRECT __MAVITIX_O_BITS_B
 #elif __libc_aarch64__
 #define O_DIRECT __MAVITIX_O_BITS_A
@@ -74,7 +76,8 @@ __EXT_CXX_BEGIN__
 #define O_DSYNC 0x1000 /* Write according to synchronised I/O data integrity completion. */
 #define O_ASYNC 0x2000
 #define O_NOATIME 0x40000 /* Do not update the file last access time (`st_atime` in the inode) when the file is read. */
-#if __libc_x86_64__ || __libc_riscv64__ || __libc_loongarch64__
+#if __libc_x86_64__ || __libc_riscv64__ || __libc_loongarch64__ ||             \
+	__libc_s390x__
 #define O_NOFOLLOW 0x20000 /* Do not follow symbolic links. */
 #elif __libc_aarch64__ || __libc_powerpc64__
 #define O_NOFOLLOW 0x8000 /* Do not follow symbolic links. */
@@ -83,7 +86,7 @@ __EXT_CXX_BEGIN__
 #define O_SYNC 0x101000 /* Write according to synchronised I/O file integrity completion. */
 #define O_PATH 0x200000
 /* Kernel only does `| O_DIRECTORY` to cause failure on older kernels. */
-#define O_TMPFILE 0x400000
+#define O_TMPFILE (0x400000 | O_DIRECTORY)
 
 /* FIXME: Can't find a number for `O_TTY_INIT` */
 /* "Linux implements `O_SYNC` and `O_DSYNC`, but not `O_RSYNC`." */

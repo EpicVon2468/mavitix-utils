@@ -18,6 +18,8 @@ pub extern "C" fn sync() {
 		target_arch = "powerpc64" => 0x24,
 		// https://syscall.sh/loongarch64/sync/
 		target_arch = "loongarch64" => 0x51,
+		// https://syscall.sh/s390x/sync/
+		target_arch = "s390x" => 0x24,
 		_ => compile_error!(),
 	});
 }
@@ -36,6 +38,8 @@ pub extern "C" fn syncfs(fd: i32) -> i32 {
 			target_arch = "powerpc64" => 0x15C,
 			// https://syscall.sh/loongarch64/syncfs/
 			target_arch = "loongarch64" => 0x10B,
+			// https://syscall.sh/s390x/syncfs/
+			target_arch = "s390x" => 0x152,
 			_ => compile_error!(),
 		},
 		fd,

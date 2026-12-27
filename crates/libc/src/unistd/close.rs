@@ -19,6 +19,8 @@ pub extern "C" fn close(fd: i32) -> i32 {
 			target_arch = "powerpc64" => 0x6,
 			// https://syscall.sh/loongarch64/close/
 			target_arch = "loongarch64" => 0x39,
+			// https://syscall.sh/s390x/close/
+			target_arch = "s390x" => 0x6,
 			_ => compile_error!(),
 		},
 		fd,

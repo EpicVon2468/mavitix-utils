@@ -12,6 +12,7 @@ pub const O_CLOEXEC: i32 = 0o2000000;
 pub const O_CREAT: i32 = 0o100;
 pub const O_WRONLY: i32 = 1;
 pub const O_TRUNC: i32 = 0o1000;
+// SANITY(unusual): It's fine to not have to bitor this with `O_DIRECTORY` here.
 pub const O_TMPFILE: i32 = 0o20000000;
 pub const O_ASYNC: i32 = 0o20000;
 
@@ -75,6 +76,8 @@ unsafe fn __mavitix_open(dirfd: i32, path: *const c_char, flags: i32, mut args: 
 			target_arch = "powerpc64" => 0x11E,
 			// https://syscall.sh/loongarch64/openat/
 			target_arch = "loongarch64" => 0x38,
+			// https://syscall.sh/s390x/openat/
+			target_arch = "s390x" => 0x120,
 			_ => compile_error!(),
 		},
 		dirfd,

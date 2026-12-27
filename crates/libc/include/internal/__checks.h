@@ -72,6 +72,19 @@
 #define __libc_loongarch64__ 0
 #endif /* __libc_loongarch64__ */
 
+#undef __libc_s390x__
+#if defined(__s390x__) || defined(__zarch__)
+#define __libc_s390x 1
+#if !defined(__LP64__)
+#define __LP64__ 1
+#endif
+#if !defined(__CHAR_UNSIGNED__)
+#define __CHAR_UNSIGNED__ 1
+#endif
+#else
+#define __libc_s390x__ 0
+#endif /* __libc_s390x__ */
+
 #if !(defined(__linux__) || defined(__linux))
 #error "Unsupported operating system!"
 #endif
@@ -82,7 +95,7 @@
 #endif
 
 #if !__libc_x86_64__ && !__libc_aarch64__ && !__libc_riscv64__ &&              \
-	!__libc_powerpc64__ && !__libc_loongarch64__
+	!__libc_powerpc64__ && !__libc_loongarch64__ && !__libc_s390x__
 #error "Unsupported target architecture!"
 #endif
 

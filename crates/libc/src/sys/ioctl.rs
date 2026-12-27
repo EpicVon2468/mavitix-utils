@@ -27,6 +27,8 @@ pub unsafe fn __mavitix_ioctl(fd: i32, op: i32, mut args: VaList<'_>) -> i32 {
 			target_arch = "powerpc64" => 0x36,
 			// https://syscall.sh/loongarch64/ioctl/
 			target_arch = "loongarch64" => 0x1D,
+			// https://syscall.sh/s390x/ioctl/
+			target_arch = "s390x" => 0x36,
 			_ => compile_error!(),
 		},
 		fd,

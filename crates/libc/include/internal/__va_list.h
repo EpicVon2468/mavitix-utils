@@ -1,5 +1,6 @@
 #pragma once
 #include <internal/__defs.h>
+#include <internal/__lang_versions.h>
 
 /*
  * It seems to be rather difficult to query for this specific feature, and it's
@@ -38,8 +39,8 @@ typedef struct __va_list {
 	void *__stack;
 	void *__gr_top;
 	void *__vr_top;
-	int __gr_offs;
-	int __vr_offs;
+	signed int __gr_offs;
+	signed int __vr_offs;
 } va_list;
 #elif __libc_riscv64__
 /*
@@ -57,4 +58,18 @@ typedef void *va_list;
 typedef void *va_list;
 #elif __libc_loongarch64__
 #error "https://github.com/loongson/la-abi-specs/issues/17"
+#elif __libc_s390x__
+/*
+ * s390x ELF ABI
+ * https://ibm.github.io/s390x-abi/lzsabi_s390x.pdf
+ * TODO:
+ * Can the `__x86_64_va_arg.h` implementation be reused with adjusted register
+ * sizes for s390x?
+ */
+typedef struct __va_list_tag {
+	signed long int __gpr;
+	signed long int __fpr;
+	void *__overflow_arg_area;
+	void *__reg_save_area;
+} va_list[1];
 #endif /* va_list */

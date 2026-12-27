@@ -19,6 +19,8 @@ pub unsafe extern "C" fn flock(fd: i32, operation: i32) -> i32 {
 			target_arch = "powerpc64" => 0x8F,
 			// https://syscall.sh/loongarch64/flock/
 			target_arch = "loongarch64" => 0x20,
+			// https://syscall.sh/s390x/flock/
+			target_arch = "s390x" => 0x8F,
 			_ => compile_error!(),
 		},
 		fd,

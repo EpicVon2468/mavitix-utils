@@ -21,6 +21,8 @@ pub unsafe extern "C" fn msync(addr: *mut c_void, len: usize, flags: i32) -> i32
 			target_arch = "powerpc64" => 0x90,
 			// https://syscall.sh/loongarch64/msync/
 			target_arch = "loongarch64" => 0xE3,
+			// https://syscall.sh/s390x/msync/
+			target_arch = "s390x" => 0x90,
 			_ => compile_error!(),
 		},
 		addr,

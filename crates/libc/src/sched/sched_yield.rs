@@ -18,6 +18,8 @@ pub extern "C" fn sched_yield() -> i32 {
 		target_arch = "powerpc64" => 0x9E,
 		// https://syscall.sh/loongarch64/sched_yield/
 		target_arch = "loongarch64" => 0x7C,
+		// https://syscall.sh/s390x/sched_yield/
+		target_arch = "s390x" => 0x9E,
 		_ => compile_error!(),
 	}) as i32
 }

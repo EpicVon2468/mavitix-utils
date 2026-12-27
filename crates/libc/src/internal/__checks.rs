@@ -17,10 +17,11 @@ const _: () = cfg_select! {
 	target_arch = "x86_64" => (),
 	target_arch = "aarch64" => (),
 	target_arch = "riscv64" => (),
-	target_arch = "powerpc64" => (),
-	target_arch = "loongarch64" => cfg_select! {
+	target_arch = "powerpc64" => cfg_select! {
 		target_abi = "elfv2" => (),
 		_ => compile_error!("Unsupported ABI!"),
 	},
+	target_arch = "loongarch64" => (),
+	target_arch = "s390x" => (),
 	_ => compile_error!("Unsupported target architecture!"),
 };

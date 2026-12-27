@@ -21,6 +21,8 @@ pub unsafe extern "C" fn mprotect(addr: *mut c_void, len: usize, prot: i32) -> i
 			target_arch = "powerpc64" => 0x7D,
 			// https://syscall.sh/loongarch64/mprotect/
 			target_arch = "loongarch64" => 0xE2,
+			// https://syscall.sh/s390x/mprotect/
+			target_arch = "s390x" => 0x7D,
 			_ => compile_error!(),
 		},
 		addr,
@@ -46,6 +48,8 @@ pub unsafe extern "C" fn pkey_mprotect(addr: *mut c_void, len: usize, prot: i32,
 			target_arch = "powerpc64" => 0x182,
 			// https://syscall.sh/loongarch64/pkey_mprotect/
 			target_arch = "loongarch64" => 0x120,
+			// https://syscall.sh/s390x/pkey_mprotect/
+			target_arch = "s390x" => 0x180,
 			_ => compile_error!(),
 		},
 		addr,

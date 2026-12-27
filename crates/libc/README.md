@@ -12,6 +12,7 @@ Aims to (mostly) follow POSIX.1-2024, C23, and any Linux-specific behaviour.
 - `riscv64` ABI: [RISC-V ABIs Specification](https://github.com/riscv-non-isa/riscv-elf-psabi-doc/)
 - `powerpc64` ABI: [64-Bit ELFv2 ABI Specification (Power Architecture)](https://openpowerfoundation.org/specifications/64bitelfabi/)
 - `loongarch64` ABI: [ABI for the LoongArch™ Architecture](https://github.com/loongson/la-abi-specs/)
+- `s390x` ABI: [ELF Application Binary Interface s390x Supplement](https://github.com/IBM/s390x-abi)
 
 ## Architecture Support
 
@@ -29,6 +30,7 @@ Aims to (mostly) follow POSIX.1-2024, C23, and any Linux-specific behaviour.
 - `aarch64be`
 - `powerpc64le-elfv2`
 - `loongarch64`
+- `s390x`
 
 Only 64-bit processors are supported, and only under the `LP64` programming model.  Support for the `LLP128` programming model is intended in future.
 

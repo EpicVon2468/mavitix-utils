@@ -21,6 +21,8 @@ pub unsafe extern "C" fn write(fd: i32, buf: *const c_void, len: usize) -> isize
 			target_arch = "powerpc64" => 0x4,
 			// https://syscall.sh/loongarch64/write/
 			target_arch = "loongarch64" => 0x40,
+			// https://syscall.sh/s390x/write/
+			target_arch = "s390x" => 0x4,
 			_ => compile_error!(),
 		},
 		fd,

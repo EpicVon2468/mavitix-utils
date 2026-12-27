@@ -29,6 +29,8 @@ pub unsafe extern "C" fn mmap(
 			target_arch = "powerpc64" => 0x5A,
 			// https://syscall.sh/loongarch64/mmap/
 			target_arch = "loongarch64" => 0xDE,
+			// https://syscall.sh/s390x/mmap/
+			target_arch = "s390x" => 0x5A,
 			_ => compile_error!(),
 		},
 		addr,
@@ -58,6 +60,8 @@ pub unsafe extern "C" fn munmap(addr: *mut c_void, len: usize) -> i32 {
 			target_arch = "powerpc64" => 0x5B,
 			// https://syscall.sh/loongarch64/munmap/
 			target_arch = "loongarch64" => 0xD7,
+			// https://syscall.sh/s390x/munmap/
+			target_arch = "s390x" => 0x5B,
 			_ => compile_error!(),
 		},
 		addr,

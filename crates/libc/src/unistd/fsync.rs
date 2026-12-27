@@ -19,6 +19,8 @@ pub extern "C" fn fsync(fd: i32) -> i32 {
 			target_arch = "powerpc64" => 0x76,
 			// https://syscall.sh/loongarch64/fsync/
 			target_arch = "loongarch64" => 0x52,
+			// https://syscall.sh/s390x/fsync/
+			target_arch = "s390x" => 0x76,
 			_ => compile_error!(),
 		},
 		fd,
@@ -39,6 +41,8 @@ pub extern "C" fn fdatasync(fd: i32) -> i32 {
 			target_arch = "powerpc64" => 0x94,
 			// https://syscall.sh/loongarch64/fdatasync/
 			target_arch = "loongarch64" => 0x53,
+			// https://syscall.sh/s390x/fdatasync/
+			target_arch = "s390x" => 0x94,
 			_ => compile_error!(),
 		},
 		fd,

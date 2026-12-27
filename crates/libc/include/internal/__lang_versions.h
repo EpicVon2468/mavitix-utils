@@ -61,3 +61,8 @@
 #endif /* C2Y */
 
 #endif /* __STDC_VERSION__ */
+
+#if __C11__ && !__C17__
+#warning "So you have chosen death."
+#warning "(help: use c17 instead of c11)"
+#endif

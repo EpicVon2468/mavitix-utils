@@ -19,6 +19,8 @@ pub extern "C" fn pkey_alloc(flags: u32, access_rights: u32) -> i32 {
 			target_arch = "powerpc64" => 0x180,
 			// https://syscall.sh/loongarch64/pkey_alloc/
 			target_arch = "loongarch64" => 0x121,
+			// https://syscall.sh/s390x/pkey_alloc/
+			target_arch = "s390x" => 0x181,
 			_ => compile_error!(),
 		},
 		flags as u64,
@@ -40,6 +42,8 @@ pub extern "C" fn pkey_free(pkey: i32) -> i32 {
 			target_arch = "powerpc64" => 0x181,
 			// https://syscall.sh/loongarch64/pkey_free/
 			target_arch = "loongarch64" => 0x122,
+			// https://syscall.sh/s390x/pkey_free/
+			target_arch = "s390x" => 0x182,
 			_ => compile_error!(),
 		},
 		pkey,

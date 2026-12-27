@@ -14,6 +14,8 @@ pub unsafe extern "C" fn link(oldpath: *const c_char, newpath: *const c_char) ->
 		target_arch = "x86_64" => syscall!(0x56, oldpath, newpath) as i32,
 		// https://syscall.sh/ppc64/link/
 		target_arch = "powerpc64" => syscall!(0x9, oldpath, newpath) as i32,
+		// https://syscall.sh/s390x/link/
+		target_arch = "s390x" => syscall!(0x9, oldpath, newpath) as i32,
 		_ => unsafe {
 			const AT_FDCWD: i32 = -100;
 
@@ -42,6 +44,8 @@ pub unsafe extern "C" fn linkat(
 			target_arch = "powerpc64" => 0x126,
 			// https://syscall.sh/loongarch64/linkat/
 			target_arch = "loongarch64" => 0x25,
+			// https://syscall.sh/s390x/linkat/
+			target_arch = "s390x" => 0x128,
 			_ => compile_error!(),
 		},
 		olddirfd,

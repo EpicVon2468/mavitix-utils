@@ -17,6 +17,8 @@ pub extern "C" fn getuid() -> u32 {
 		target_arch = "powerpc64" => 0x18,
 		// https://syscall.sh/loongarch64/getuid/
 		target_arch = "loongarch64" => 0xAE,
+		// https://syscall.sh/s390x/getuid/
+		target_arch = "s390x" => 0xC7,
 		_ => compile_error!(),
 	}) as u32
 }
@@ -34,6 +36,8 @@ pub extern "C" fn geteuid() -> u32 {
 		target_arch = "powerpc64" => 0x31,
 		// https://syscall.sh/loongarch64/geteuid/
 		target_arch = "loongarch64" => 0xAF,
+		// https://syscall.sh/s390x/geteuid/
+		target_arch = "s390x" => 0xC9,
 		_ => compile_error!(),
 	}) as u32
 }

@@ -17,7 +17,8 @@
 
 #define __STDC_IEC_60559_BFP__ 202311L
 #define __STDC_IEC_60559_TYPES__ 202311L
-#if (__libc_x86_64__ || __libc_powerpc64__) && !defined(__clang__)
+#if (__libc_x86_64__ || __libc_powerpc64__ || __libc_s390x__) &&               \
+	!defined(__clang__)
 /*
  * The System V x86-64 ABI doc requires the _Decimal32, _Decimal64, and
  * _Decimal128 types.  They are not optional.

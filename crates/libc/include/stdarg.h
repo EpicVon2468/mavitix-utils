@@ -47,7 +47,7 @@ __EXT_CXX_BEGIN__
 	!(defined(__MAVITIX_AVOID_BUILTINS) ||                                     \
 		defined(__MAVITIX_AVOID_BUILTINS_STDARG_H))
 #define va_copy(dst, src) __builtin_va_copy(dst, src)
-#elif __libc_x86_64__
+#elif __libc_x86_64__ || __libc_s390x__
 #define va_copy(dst, src) ((void) ((dst)[0] = (src)[0]))
 #else
 #define va_copy(dst, src) ((void) ((dst) = (src)))

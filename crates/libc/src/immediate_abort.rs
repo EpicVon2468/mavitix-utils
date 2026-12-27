@@ -20,6 +20,8 @@ pub extern "C" fn __mavitix_immediate_abort(code: i32) -> ! {
 			target_arch = "powerpc64" => 0x1,
 			// https://syscall.sh/loongarch64/exit/
 			target_arch = "loongarch64" => 0x5D,
+			// https://syscall.sh/s390x/exit/
+			target_arch = "s390x" => 0x1,
 			_ => compile_error!(),
 		},
 		code,

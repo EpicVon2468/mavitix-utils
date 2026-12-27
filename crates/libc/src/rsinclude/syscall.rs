@@ -123,6 +123,19 @@ macro_rules! syscall_nofail {
 					lateout("a0") result,
 					options(raw $(, $($opt),*)?),
 				),
+				target_arch = "s390x" => core::arch::asm!(
+					"svc 0",
+					in("r1") $number, $(
+					in("r2") $arg0, $(
+					in("r3") $arg1, $(
+					in("r4") $arg2, $(
+					in("r5") $arg3, $(
+					in("r6") $arg4, $(
+					in("r7") $arg5,
+					)?)?)?)?)?)?
+					lateout("r2") result,
+					options(raw $(, $($opt),*)?),
+				),
 				_ => compile_error!(),
 			};
 		};

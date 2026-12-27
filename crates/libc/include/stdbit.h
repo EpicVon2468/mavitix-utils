@@ -20,12 +20,22 @@ __EXT_CXX_BEGIN__
 #if __libc_x86_64__ || __libc_riscv64__ || __libc_powerpc64__ ||               \
 	__libc_loongarch64__
 #define __STDC_ENDIAN_NATIVE__ __STDC_ENDIAN_LITTLE__
-#elif defined(__BYTE_ORDER__) &&                                               \
-	(__BYTE_ORDER__ + 0 == __STDC_ENDIAN_LITTLE__ ||                           \
-		__BYTE_ORDER__ + 0 == __STDC_ENDIAN_BIG__)
-#define __STDC_ENDIAN_NATIVE__ __BYTE_ORDER__
+#elif __libc_s390x__
+#define __STDC_ENDIAN_NATIVE__ __STDC_ENDIAN_BIG__
+#elif __libc_aarch64__
+/*
+ * AArch64 is bi-endian, so if the compiler doesn't provide endian information,
+ * the only safe solution is to error out.
+ */
+#if defined(__LITTLE_ENDIAN__) ||                                              \
+	(defined(__BYTE_ORDER__) && __BYTE_ORDER__ + 0 == __STDC_ENDIAN_LITTLE__)
+#define __STDC_ENDIAN_NATIVE__ __STDC_ENDIAN_LITTLE__
+#elif defined(__BIG_ENDIAN__) ||                                               \
+	(defined(__BYTE_ORDER__) && __BYTE_ORDER__ + 0 == __STDC_ENDIAN_BIG__)
+#define __STDC_ENDIAN_NATIVE __STDC_ENDIAN_BIG__
 #else
 #error "Cannot determine endianness!"
+#endif
 #endif
 
 #include <stdbool.h>
@@ -39,55 +49,98 @@ __EXT_CXX_BEGIN__
  * AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
  */
 
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
 __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_zeros_uc(unsigned char value);
+unsigned int stdc_leading_zeros_uc(unsigned char value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
+{
+	return value == 0 ? 8 : __builtin_stdc_leading_zeros(value);
+}
+#endif
+;
+#undef __libc_extern__
 
-__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ extern
-unsigned int stdc_leading_zeros_us(unsigned short int value);
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
+#define __libc_extern__ __BUILTIN_EXT__
+#else
+#define __libc_extern__ extern
+#endif
+__MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
+unsigned int stdc_leading_zeros_us(unsigned short int value)
+#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
+{
+	return value == 0 ? (unsigned int) (sizeof(unsigned short int) * 8)
+					  : __builtin_stdc_leading_zeros(value);
+}
+#endif
+;
+#undef __libc_extern__
 
-#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clz)
+#if __OPTIMISE_STDBIT_H__ && (__has_builtin(__builtin_clz) ||                  \
+								 __has_builtin(__builtin_stdc_leading_zeros))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
 #endif
 __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
 unsigned int stdc_leading_zeros_ui(unsigned int value)
-#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clz)
+#if __OPTIMISE_STDBIT_H__ && (__has_builtin(__builtin_clz) ||                  \
+								 __has_builtin(__builtin_stdc_leading_zeros))
 {
-	return value == 0 ? (unsigned int) (sizeof(unsigned int) * 8)
-					  : __builtin_clz(value);
+	return value == 0 ? (unsigned int) (sizeof(unsigned int) * 8) :
+#if __has_builtin(__builtin_clz)
+					  __builtin_clz(value);
+#elif __has_builtin(__builtin_stdc_leading_zeros)
+					  __builtin_stdc_leading_zeros(value);
+#endif
 }
 #endif
 ;
 #undef __libc_extern__
 
-#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzl)
+#if __OPTIMISE_STDBIT_H__ && (__has_builtin(__builtin_clzl) ||                 \
+								 __has_builtin(__builtin_stdc_leading_zeros))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
 #endif
 __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
 unsigned int stdc_leading_zeros_ul(unsigned long int value)
-#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzl)
+#if __OPTIMISE_STDBIT_H__ && (__has_builtin(__builtin_clzl) ||                 \
+								 __has_builtin(__builtin_stdc_leading_zeros))
 {
-	return value == 0 ? (unsigned int) (sizeof(unsigned long int) * 8)
-					  : __builtin_clzl(value);
+	return value == 0 ? (unsigned int) (sizeof(unsigned long int) * 8) :
+#if __has_builtin(__builtin_ctzl)
+					  __builtin_clzl(value);
+#elif __has_builtin(__builtin_stdc_leading_zeros)
+					  __builtin_stdc_leading_zeros(value);
+#endif
 }
 #endif
 ;
 #undef __libc_extern__
 
-#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzll)
+#if __OPTIMISE_STDBIT_H__ && (__has_builtin(__builtin_clzll) ||                \
+								 __has_builtin(__builtin_stdc_leading_zeros))
 #define __libc_extern__ __BUILTIN_EXT__
 #else
 #define __libc_extern__ extern
 #endif
 __MUST_USE__ __UNSEQUENCED__ __CONST__ __NOTHROW__ __libc_extern__
 unsigned int stdc_leading_zeros_ull(unsigned long long int value)
-#if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_clzll)
+#if __OPTIMISE_STDBIT_H__ && (__has_builtin(__builtin_clzll) ||                \
+								 __has_builtin(__builtin_stdc_leading_zeros))
 {
-	return value == 0 ? (unsigned int) (sizeof(unsigned long long int) * 8)
-					  : __builtin_clzll(value);
+	return value == 0 ? (unsigned int) (sizeof(unsigned long long int) * 8) :
+#if __has_builtin(__builtin_ctzll)
+					  __builtin_clzll(value);
+#elif __has_builtin(__builtin_stdc_leading_zeros)
+					  __builtin_stdc_leading_zeros(value);
+#endif
 }
 #endif
 ;
@@ -188,6 +241,8 @@ unsigned int stdc_leading_ones_ull(unsigned long long int value)
 
 #if __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_ones)
 #define stdc_leading_ones(value) __builtin_stdc_leading_ones(value)
+#elif __OPTIMISE_STDBIT_H__ && __has_builtin(__builtin_stdc_leading_zeros)
+#define stdc_leading_ones(value) __builtin_stdc_leading_zeros(~(value))
 #else
 #define stdc_leading_ones(value) (_Generic( \
 	value, \

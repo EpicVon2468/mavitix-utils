@@ -30,6 +30,8 @@ pub unsafe fn __mavitix_prctl(op: i32, mut args: VaList<'_>) -> i32 {
 			target_arch = "powerpc64" => 0xAB,
 			// https://syscall.sh/loongarch64/prctl/
 			target_arch = "loongarch64" => 0xA7,
+			// https://syscall.sh/s390x/prctl/
+			target_arch = "s390x" => 0xAC,
 			_ => compile_error!(),
 		},
 		op,

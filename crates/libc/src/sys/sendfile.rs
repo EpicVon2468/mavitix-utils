@@ -19,6 +19,8 @@ pub unsafe extern "C" fn sendfile(outfd: i32, infd: i32, off: *mut i64, len: usi
 			target_arch = "powerpc64" => 0xBA,
 			// https://syscall.sh/loongarch64/sendfile/
 			target_arch = "loongarch64" => 0x47,
+			// https://syscall.sh/s390x/sendfile/
+			target_arch = "s390x" => 0xBB,
 			_ => compile_error!(),
 		},
 		outfd,
