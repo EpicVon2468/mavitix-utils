@@ -87,7 +87,7 @@ void __libc_init(const __init_t init) {
 		while (index < size) {
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
 			void (*const fn_ptr)(void) = __preinit_array_start[index];
-			if __likely (fn_ptr != nullptr) {
+			if (fn_ptr != nullptr) {
 				// SAFETY:
 				// Problem(s):
 				// - Dereferencing a null ptr is Undefined Behaviour.
@@ -112,7 +112,7 @@ void __libc_init(const __init_t init) {
 		};
 	};
 
-	if __likely (init != nullptr) {
+	if (init != nullptr) {
 		// SAFETY:
 		// Problem(s):
 		// - Dereferencing a null ptr is Undefined Behaviour.
@@ -129,7 +129,7 @@ void __libc_init(const __init_t init) {
 		while (index < size) {
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
 			void (*const fn_ptr)(void) = __init_array_start[index];
-			if __likely (fn_ptr != nullptr) {
+			if (fn_ptr != nullptr) {
 				// SAFETY:
 				// Problem(s):
 				// - Dereferencing a null ptr is Undefined Behaviour.
@@ -163,7 +163,7 @@ void __libc_fini(const int, void *const fini_param) {
 	while (index-- > 0) {
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
 		void (*const fn_ptr)(void) = __fini_array_start[index];
-		if __likely (fn_ptr != nullptr) {
+		if (fn_ptr != nullptr) {
 			// SAFETY:
 			// Problem(s):
 			// - Dereferencing a null ptr is Undefined Behaviour.
@@ -186,7 +186,7 @@ void __libc_fini(const int, void *const fini_param) {
 #endif
 	};
 #ifdef __MAVITIX_VERBOSE_UB_CHECKS
-	if __likely (fini != nullptr) {
+	if (fini != nullptr) {
 		// SAFETY:
 		// Problem(s):
 		// - Dereferencing a null ptr is Undefined Behaviour.

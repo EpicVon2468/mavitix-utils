@@ -1,11 +1,21 @@
 #![feature(error_reporter)]
 
-use libc::Elf64_Ehdr;
+use libc::{
+	EI_CLASS,
+	EI_DATA,
+	EI_MAG0,
+	EI_MAG3,
+	EI_VERSION,
+	ELFCLASS64,
+	ELFDATA2LSB,
+	ELFDATA2MSB,
+	Elf64_Ehdr,
+};
 use std::{
 	env::{Args, args},
 	error::Report,
 	fs::File,
-	io::Read,
+	io::Read as _,
 	process::exit,
 };
 
@@ -20,8 +30,8 @@ macro_rules! err {
 }
 
 macro_rules! read_n {
-	($file:expr, $is_le:expr, $num:literal, $int:ty $(,)?) => {{
-		let mut buf: [u8; $num] = [0; _];
+	($file:expr, $is_le:expr, $int:ty $(,)?) => {{
+		let mut buf: [u8; size_of::<$int>()] = [0; _];
 		$file.read_exact(&mut buf)?;
 		if $is_le {
 			<$int>::from_le_bytes(buf)
@@ -33,22 +43,23 @@ macro_rules! read_n {
 
 macro_rules! read_u16 {
 	($file:expr, $is_le:expr $(,)?) => {
-		read_n!($file, $is_le, 0x2, u16)
+		read_n!($file, $is_le, u16)
 	};
 }
 
 macro_rules! read_u32 {
 	($file:expr, $is_le:expr $(,)?) => {
-		read_n!($file, $is_le, 0x4, u32)
+		read_n!($file, $is_le, u32)
 	};
 }
 
 macro_rules! read_u64 {
 	($file:expr, $is_le:expr $(,)?) => {
-		read_n!($file, $is_le, 0x8, u64)
+		read_n!($file, $is_le, u64)
 	};
 }
 
+// FIXME: Can't actually use normal std or libc stuff; have to write `_start` code to avoid violating the codegen unit seperation rules
 pub fn main() {
 	let mut args: Args = args();
 	let self_program_name: String = match args.next() {
@@ -57,7 +68,7 @@ pub fn main() {
 	};
 	if let Err(error) = main_impl(args) {
 		let report: Report<MainError> = Report::from(error).pretty(true);
-		println!("{self_program_name}: {report}");
+		eprintln!("{self_program_name}: {report}");
 		exit(1);
 	};
 }
@@ -75,25 +86,24 @@ pub fn main_impl(mut args: Args) -> Result<(), MainError> {
 pub fn parse_exe_header(file: &mut File) -> Result<(Elf64_Ehdr, bool), MainError> {
 	let mut e_ident: [u8; 0x10] = [0; _];
 	file.read_exact(&mut e_ident)?;
-	match &e_ident[libc::EI_MAG0..=libc::EI_MAG3] {
-		[0x7F, b'E', b'L', b'F'] => (),
-		_ => err!(ELFError::NotELF),
+	let [0x7F, b'E', b'L', b'F']: &[u8] = &e_ident[EI_MAG0..=EI_MAG3] else {
+		err!(ELFError::NotELF);
 	};
-	match e_ident[libc::EI_CLASS] {
-		libc::ELFCLASS64 => (),
+	match e_ident[EI_CLASS] {
+		ELFCLASS64 => (),
 		_ => err!(ELFError::InvalidClass),
 	};
-	let is_le: bool = match e_ident[libc::EI_DATA] {
-		1 => true,
-		2 => false,
+	let is_le: bool = match e_ident[EI_DATA] {
+		ELFDATA2LSB => true,
+		ELFDATA2MSB => false,
 		_ => err!(ELFError::InvalidEndian),
 	};
-	let 1: u8 = e_ident[libc::EI_VERSION] else {
+	let 1: u8 = e_ident[EI_VERSION] else {
 		err!(ELFError::InvalidVersion);
 	};
 	let e_type: u16 = read_u16!(file, is_le);
 	let e_machine: u16 = read_u16!(file, is_le);
-	let 1: u32 = read_u32!(file, is_le) else {
+	let e_version @ 1: u32 = read_u32!(file, is_le) else {
 		err!(ELFError::InvalidVersion);
 	};
 	let e_entry: u64 = read_u64!(file, is_le);
@@ -111,7 +121,7 @@ pub fn parse_exe_header(file: &mut File) -> Result<(Elf64_Ehdr, bool), MainError
 			e_ident,
 			e_type,
 			e_machine,
-			e_version: 1,
+			e_version,
 			e_entry,
 			e_phoff,
 			e_shoff,
