@@ -33,12 +33,26 @@ cfg_select! {
 			".cfi_startproc",
 			"endbr64",
 			"xor rbp, rbp",
-			"mov rdi, [rsp]",
-			"mov rsi, rsp",
+			"mov rdi, [rsp]", // argc
+			"mov rsi, rsp", // argv
 			"add rsi, 0x8",
-			"and rsp, -16",
+			"and rsp, -16", // stack ptr alignment
 			"call {}",
-			"ud2",
+			"ud2", // trap
+			".cfi_endproc",
+			sym main,
+		}
+	},
+	target_arch = "aarch64" => {
+		global_asm! {
+			".global _start",
+			".type _start, @function",
+			"_start:",
+			".cfi_startproc",
+			"ldr x0, [sp]", // argc
+			"add x1, sp, #0x8", // argv
+			"call {}",
+			"udf #0", // trap
 			".cfi_endproc",
 			sym main,
 		}
