@@ -76,12 +76,22 @@ fn print_unsigned(mut num: usize) {
 
 unsafe fn print(buf: *const u8, len: usize) {
 	unsafe {
+		#[cfg(target_arch = "x86_64")]
 		core::arch::asm!(
 			"syscall",
 			in("rax") 0x1, // SYS_write
 			in("rdi") 2, // STDERR_FILENO
 			in("rsi") buf,
 			in("rdx") len,
+			options(raw),
+		);
+		#[cfg(target_arch = "aarch64")]
+		core::arch::asm!(
+			"svc #0",
+			in("x8") 0x40, // SYS_write
+			in("x0") 2, // STDERR_FILENO
+			in("x1") buf,
+			in("x3") len,
 			options(raw),
 		);
 	};
@@ -120,20 +130,36 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	}
 	let Some(at_base): Option<usize> = at_base else {
 		unsafe {
+			#[cfg(target_arch = "x86_64")]
 			core::arch::asm!(
 				"syscall",
 				in("rax") 0x3C,
 				in("rdi") 42,
 				options(raw, noreturn),
 			);
+			#[cfg(target_arch = "aarch64")]
+			core::arch::asm!(
+				"svc #0",
+				in("x8") 0x5D,
+				in("x0") 42,
+				options(raw, noreturn),
+			);
 		};
 	};
 	print_unsigned(at_base);
 	unsafe {
+		#[cfg(target_arch = "x86_64")]
 		core::arch::asm!(
 			"syscall",
 			in("rax") 0x3C,
 			in("rdi") 0,
+			options(raw, noreturn),
+		);
+		#[cfg(target_arch = "aarch64")]
+		core::arch::asm!(
+			"svc #0",
+			in("x8") 0x5D,
+			in("x0") 0,
 			options(raw, noreturn),
 		);
 	};
