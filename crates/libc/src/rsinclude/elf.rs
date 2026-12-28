@@ -27,14 +27,14 @@ pub const AT_EXECFN: usize = 31;
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct auxv {
-	pub a_type: i32,
+	pub a_type: u64,
 	pub a_un: a_un,
 }
 
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub union a_un {
-	pub a_val: i64,
+	pub a_val: u64,
 	pub a_ptr: *mut c_void,
 	pub a_fnc: *mut unsafe extern "C" fn(),
 }

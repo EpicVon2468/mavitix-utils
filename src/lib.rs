@@ -117,6 +117,7 @@ macro_rules! unbuffer {
 
 // SAFETY: The function declarations given below are in line with the header files of `libc`.
 #[link(name = "c")]
+#[allow(suspicious_runtime_symbol_definitions)]
 unsafe extern "C" {
 
 	#[link_name = "malloc"]

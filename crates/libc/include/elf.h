@@ -992,10 +992,10 @@ typedef struct {
 #define AT_EXECFN 31 /* a_un: a_ptr */
 
 typedef struct {
-	int a_type;
+	uint64_t a_type;
 
 	union {
-		long a_val;
+		uint64_t a_val;
 		void *a_ptr;
 		void (*a_fnc)();
 	} a_un;

@@ -33,13 +33,14 @@
 		# load main ptr
 		lea rdi, main
 		# argc
-		mov rsi, rsp
-		# stack ptr alignment
-		and rsp, -16
+		mov rsi, [rsp]
 		# "a function pointer that the application should register with atexit (BA_OS)." (rtld_fini)
 		mov r9, rdx
 		# upb_av (argv + envp)
-		lea rdx, [rsp+0x8]
+		mov rdx, rsp
+		add rdx, 0x8
+		# stack ptr alignment
+		and rsp, -16
 		# legacy init
 		lea rcx, _init
 		# legacy fini
