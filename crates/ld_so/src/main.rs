@@ -46,31 +46,47 @@ cfg_select! {
 	_ => compile_error! {},
 }
 
-pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
-	let mut arg: *const u8 = unsafe { *ubp_av };
-	while unsafe { *arg } != 0 {
-		unsafe {
-			core::arch::asm!(
-				"syscall",
-				in("rax") 0x1, // SYS_write
-				in("rdi") 2, // STDERR_FILENO
-				in("rsi") arg,
-				in("rdx") 1,
-				options(raw),
-			);
+fn print_unsigned(mut num: usize) {
+	let mut buf: [u8; 40] = [0; _];
+	let mut off: usize = 0;
+	loop {
+		buf[off] = (num % 10) as u8 + b'0';
+		off += 1;
+		num /= 10;
+		if num == 0 {
+			break;
 		};
-		arg = unsafe { arg.add(1) };
 	}
+	unsafe { print(buf.as_ptr(), off) };
+}
+
+unsafe fn print(buf: *const u8, len: usize) {
 	unsafe {
 		core::arch::asm!(
 			"syscall",
 			in("rax") 0x1, // SYS_write
 			in("rdi") 2, // STDERR_FILENO
-			in("rsi") c"\n".as_ptr(),
-			in("rdx") 1,
+			in("rsi") buf,
+			in("rdx") len,
 			options(raw),
 		);
 	};
+}
+
+fn newline() {
+	let ch: u8 = b'\n';
+	unsafe { print(&raw const ch, 1) };
+}
+
+pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
+	let mut arg: *const u8 = unsafe { *ubp_av };
+	while unsafe { *arg } != 0 {
+		unsafe { print(arg, 1) };
+		arg = unsafe { arg.add(1) };
+	}
+	newline();
+	print_unsigned(argc as usize);
+	newline();
 	let envp: *const *const u8 = unsafe { ubp_av.add(argc as usize + 1) };
 	let mut size: usize = 0;
 	while !unsafe { *envp.add(size) }.is_null() {
@@ -98,11 +114,12 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 			);
 		};
 	};
+	print_unsigned(at_base);
 	unsafe {
 		core::arch::asm!(
 			"syscall",
 			in("rax") 0x3C,
-			in("rdi") at_base,
+			in("rdi") 0,
 			options(raw, noreturn),
 		);
 	};
