@@ -33,11 +33,11 @@ cfg_select! {
 			".cfi_startproc",
 			".cfi_undefined rip",
 			"endbr64",
-			"xor rbp, rbp",
+			"xor rbp, rbp", // zero the frame ptr
 			"mov rdi, [rsp]", // argc
-			"mov rsi, rsp", // argv
+			"mov rsi, rsp", // ubp_av
 			"add rsi, 0x8",
-			"and rsp, -16", // stack ptr alignment
+			"and rsp, -16", // align the stack ptr
 			"call {}",
 			"ud2", // trap
 			".cfi_endproc",
@@ -52,8 +52,10 @@ cfg_select! {
 			"_start:",
 			".cfi_startproc",
 			".cfi_undefined x30",
+			"mov x29, xzr", // zero the frame ptr
+			"mov x30, xzr", // zero return address
 			"ldr x0, [sp]", // argc
-			"add x1, sp, #0x8", // argv
+			"add x1, sp, #0x8", // ubp_av
 			"b {}",
 			"udf #0", // trap
 			".cfi_endproc",

@@ -30,17 +30,19 @@
 		.cfi_undefined rip
 		endbr64
 		# "The content of this register is unspecified at process initialisation time, but the user code should mark the deepest stack frame by setting the frame pointer to zero"
+		# zero the frame ptr
 		xor rbp, rbp
-		# load main ptr
+		# load the main function ptr
 		lea rdi, main
 		# argc
 		mov rsi, [rsp]
-		# "a function pointer that the application should register with atexit (BA_OS)." (rtld_fini)
+		# "a function pointer that the application should register with atexit (BA_OS)."
+		# rtld_fini
 		mov r9, rdx
 		# upb_av (argv + envp)
 		mov rdx, rsp
 		add rdx, 0x8
-		# stack ptr alignment
+		# align the stack ptr
 		and rsp, -16
 		# legacy init
 		lea rcx, _init
