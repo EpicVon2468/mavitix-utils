@@ -27,6 +27,7 @@
 
 	_start:
 		.cfi_startproc
+		.cfi_undefined rip
 		endbr64
 		# "The content of this register is unspecified at process initialisation time, but the user code should mark the deepest stack frame by setting the frame pointer to zero"
 		xor rbp, rbp

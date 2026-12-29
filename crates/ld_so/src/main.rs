@@ -31,6 +31,7 @@ cfg_select! {
 			".type _start, @function",
 			"_start:",
 			".cfi_startproc",
+			".cfi_undefined rip",
 			"endbr64",
 			"xor rbp, rbp",
 			"mov rdi, [rsp]", // argc
@@ -43,15 +44,17 @@ cfg_select! {
 			sym main,
 		}
 	},
+	// FIXME: Release-mode AArch64 is somehow bundling the crt's `_start` & thus overriding this despite the `-nostartfiles` flag.
 	target_arch = "aarch64" => {
 		global_asm! {
 			".global _start",
 			".type _start, @function",
 			"_start:",
 			".cfi_startproc",
+			".cfi_undefined x30",
 			"ldr x0, [sp]", // argc
 			"add x1, sp, #0x8", // argv
-			"call {}",
+			"b {}",
 			"udf #0", // trap
 			".cfi_endproc",
 			sym main,
