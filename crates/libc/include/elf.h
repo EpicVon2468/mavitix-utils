@@ -76,26 +76,21 @@ __EXT_CXX_BEGIN__
 #define SYMINFO_NONE 0
 #define R_IA64_NONE 0x00
 #define DF_1_NOW 0x00000001
-#define DF_ORIGIN 0x00000001 /* Object may use
-DF_ORIGIN */
+#define DF_ORIGIN 0x00000001 /* Object may use DF_ORIGIN */
 #define DF_P1_LAZYLOAD 0x00000001
 #define DTF_1_PARINIT 0x00000001
 #define EF_S390_HIGH_GPRS 0x00000001
 #define DF_1_GLOBAL 0x00000002
 #define DF_P1_GROUPPERM 0x00000002
-#define DF_SYMBOLIC 0x00000002 /* Symbol resolutions
-start with this object */
+#define DF_SYMBOLIC 0x00000002 /* Symbol resolutions start with this object */
 #define DTF_1_CONFEXP 0x00000002
 #define DF_1_GROUP 0x00000004
-#define DF_TEXTREL 0x00000004 /* Object contains text
-relocations */
+#define DF_TEXTREL 0x00000004 /* Object contains text relocations */
 #define DF_1_NODELETE 0x00000008
-#define DF_BIND_NOW 0x00000008 /* No lazy binding for
-this object */
+#define DF_BIND_NOW 0x00000008 /* No lazy binding for this object */
 #define EF_IA_64_MASKOS 0x0000000F
 #define DF_1_LOADFLTR 0x00000010
-#define DF_STATIC_TLS 0x00000010 /* Module uses the static
-TLS model */
+#define DF_STATIC_TLS 0x00000010 /* Module uses the static TLS model */
 #define EF_IA_64_ABI64 0x00000010
 #define DF_1_INITFIRST 0x00000020
 #define DF_1_NOOPEN 0x00000040
@@ -992,13 +987,62 @@ typedef struct {
 #define AT_EXECFN 31 /* a_un: a_ptr */
 
 typedef struct {
+	uint32_t a_type;
+
+	union {
+		uint32_t a_val;
+		void *a_ptr;
+		void (*a_fcn)();
+	} a_un;
+} Elf32_auxv_t;
+
+typedef struct {
 	uint64_t a_type;
 
 	union {
 		uint64_t a_val;
 		void *a_ptr;
+		void (*a_fcn)();
+	} a_un;
+} Elf64_auxv_t;
+
+#if __libc_x86_64__
+typedef struct {
+	signed int a_type;
+
+	union {
+		signed long int a_val;
+		void *a_ptr;
+		/*
+		 * SANITY(typo):
+		 * Not a typo, intentionally 'a_fnc' instead of 'a_fcn', as per ABI.
+		 */
 		void (*a_fnc)();
+		/*
+		 * NOTE:
+		 * mavitix-libc extension so that code can just do `foo.a_un.a_fcn`
+		 * across architectures.  Not standard nor a common extension, and not
+		 * portable.
+		 */
+		void (*a_fcn)();
 	} a_un;
 } auxv_t;
+#elif __libc_powerpc64__ || __libc_s390x__
+typedef struct {
+	signed long int a_type;
+
+	union {
+		signed long int a_val;
+		void *a_ptr;
+		void (*a_fcn)();
+	} a_un;
+} auxv_t;
+#elif __libc_aarch64__ || __libc_riscv64__ || __libc_loongarch64__
+/*
+ * None of these architectures specify what `auxv_t` is, but given how the
+ * kernel implements everything, this is a compatible definition to use.
+ */
+typedef Elf64_auxv_t auxv_t;
+#endif
 
 __EXT_CXX_END__

@@ -6,14 +6,14 @@ use libc::{AT_BASE, AT_NULL};
 
 #[repr(C)]
 #[derive(Copy, Clone)]
-pub struct auxv_t {
+pub struct Elf64_auxv_t {
 	pub a_type: u64,
-	pub a_un: a_un_t,
+	pub a_un: Elf64_a_un_t,
 }
 
 #[repr(C)]
 #[derive(Copy, Clone)]
-pub union a_un_t {
+pub union Elf64_a_un_t {
 	pub a_val: u64,
 	pub a_ptr: *mut c_void,
 	pub a_fnc: *mut unsafe extern "C" fn(),
@@ -121,11 +121,11 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	while !unsafe { *envp.add(size) }.is_null() {
 		size += 1;
 	}
-	let auxv: *const auxv_t = unsafe { envp.add(size + 1) } as *const auxv_t;
+	let auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
 	size = 0;
 	let mut at_base: Option<usize> = None;
 	loop {
-		let entry: auxv_t = unsafe { *auxv.add(size) };
+		let entry: Elf64_auxv_t = unsafe { *auxv.add(size) };
 		match entry.a_type {
 			AT_BASE => at_base = Some(unsafe { entry.a_un.a_val as usize }),
 			AT_NULL => break,
