@@ -1,5 +1,6 @@
 #![no_std]
 #![no_main]
+#![feature(breakpoint, abort_immediate)]
 
 use core::{arch::global_asm, ffi::c_void};
 use libc::{AT_BASE, AT_NULL, AT_PAGESZ};
@@ -88,12 +89,30 @@ cfg_select! {
 			".type _start, @function",
 			"_start:",
 			".cfi_startproc",
-			".cfi_undefined ra",
+			".cfi_undefined $ra",
 			"ld.w $a0, $sp, 0", // argc
 			"addi.d $a1, $sp, 0x8", // ubp_av
 			// TODO: Align stack pointer; having difficulty with zero-extend unsigned immediates instead of sign-extend signed immediates
 			"b {}",
 			"ud 0", // trap
+			".cfi_endproc",
+			sym main,
+		}
+	},
+	// This doesn't work unless a static executable is produced.
+	// However, when the static executable is ran, none of the inline assembly causes SIGILL or SIGSEGV,
+	// but later in execution, the iteration of `envp` and `auxv` does not appear to occur, and the program
+	// enters the `gtfo` function with code 0.
+	target_arch = "s390x" => {
+		global_asm! {
+			".global _start",
+			".type _start, @function",
+			"_start:",
+			".cfi_startproc",
+			".cfi_undefined %r14",
+			"lg %r2, 0(%r15)", // argc
+			"la %r3, 0x8(%r15)", // ubp_av
+			"brasl %r14, {}",
 			".cfi_endproc",
 			sym main,
 		}
@@ -158,6 +177,16 @@ unsafe fn print(buf: *const u8, len: usize) {
 			clobber_abi("C"),
 			options(raw),
 		);
+		#[cfg(target_arch = "s390x")]
+		core::arch::asm!(
+			"svc 0",
+			in("r1") 0x4, // SYS_write
+			in("r2") 1, // STDOUT_FILENO
+			in("r3") buf,
+			in("r4") len,
+			clobber_abi("C"),
+			options(raw),
+		);
 	};
 }
 
@@ -167,6 +196,7 @@ fn newline() {
 }
 
 pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
+	// core::process::resumable_breakpoint();
 	let mut arg: *const u8 = unsafe { *ubp_av };
 	while unsafe { *arg } != 0 {
 		unsafe { print(arg, 1) };
@@ -180,7 +210,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	while !unsafe { *envp.add(size) }.is_null() {
 		size += 1;
 	}
-	// core::process::resumable_breakpoint();
+	core::process::resumable_breakpoint();
 	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
 	let mut at_base: Option<usize> = None;
 	loop {
@@ -236,6 +266,7 @@ fn gtfo(num: i32) -> ! {
 			"svc #0",
 			in("x8") 0x5D, // SYS_exit
 			in("x0") num,
+			clobber_abi("C"),
 			options(raw, noreturn),
 		);
 		#[cfg(target_arch = "riscv64")]
@@ -243,6 +274,7 @@ fn gtfo(num: i32) -> ! {
 			"ecall",
 			in("a7") 0x5D, // SYS_exit
 			in("a0") num,
+			clobber_abi("C"),
 			options(raw, noreturn),
 		);
 		#[cfg(target_arch = "loongarch64")]
@@ -250,6 +282,15 @@ fn gtfo(num: i32) -> ! {
 			"syscall 0",
 			in("$a7") 0x5D, // SYS_exit
 			in("$a0") num,
+			clobber_abi("C"),
+			options(raw, noreturn),
+		);
+		#[cfg(target_arch = "s390x")]
+		core::arch::asm!(
+			"svc 0",
+			in("r1") 0x1, // SYS_exit
+			in("r2") num,
+			clobber_abi("C"),
 			options(raw, noreturn),
 		);
 	};
