@@ -82,6 +82,22 @@ cfg_select! {
 			sym main,
 		}
 	},
+	target_arch = "loongarch64" => {
+		global_asm! {
+			".global _start",
+			".type _start, @function",
+			"_start:",
+			".cfi_startproc",
+			".cfi_undefined ra",
+			"ld.w $a0, $sp, 0", // argc
+			"addi.d $a1, $sp, 0x8", // ubp_av
+			// TODO: Align stack pointer; having difficulty with zero-extend unsigned immediates instead of sign-extend signed immediates
+			"b {}",
+			"ud 0", // trap
+			".cfi_endproc",
+			sym main,
+		}
+	},
 	_ => compile_error! {},
 }
 
@@ -132,29 +148,13 @@ unsafe fn print(buf: *const u8, len: usize) {
 			clobber_abi("C"),
 			options(raw),
 		);
-	};
-	unsafe {
-		#[cfg(target_arch = "x86_64")]
+		#[cfg(target_arch = "loongarch64")]
 		core::arch::asm!(
-			"syscall",
-			in("rax") 0x4A, // SYS_fsync
-			in("rdi") 1, // STDOUT_FILENO
-			clobber_abi("C"),
-			options(raw),
-		);
-		#[cfg(target_arch = "aarch64")]
-		core::arch::asm!(
-			"svc #0",
-			in("x8") 0x52, // SYS_fsync
-			in("x0") 1, // STDOUT_FILENO
-			clobber_abi("C"),
-			options(raw),
-		);
-		#[cfg(target_arch = "riscv64")]
-		core::arch::asm!(
-			"ecall",
-			in("a7") 0x52, // SYS_fsync
-			in("a0") 1, // STDOUT_FILENO
+			"syscall 0",
+			in("$a7") 0x40, // SYS_write
+			in("$a0") 1, // STDOUT_FILENO
+			in("$a1") buf,
+			in("$a2") len,
 			clobber_abi("C"),
 			options(raw),
 		);
@@ -243,6 +243,13 @@ fn gtfo(num: i32) -> ! {
 			"ecall",
 			in("a7") 0x5D, // SYS_exit
 			in("a0") num,
+			options(raw, noreturn),
+		);
+		#[cfg(target_arch = "loongarch64")]
+		core::arch::asm!(
+			"syscall 0",
+			in("$a7") 0x5D, // SYS_exit
+			in("$a0") num,
 			options(raw, noreturn),
 		);
 	};
