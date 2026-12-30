@@ -66,19 +66,34 @@ cfg_select! {
 	_ => compile_error! {},
 }
 
+// fn print_unsigned(mut num: usize) {
+// 	// core::process::resumable_breakpoint();
+// 	let mut buf: [u8; 40] = [b'#'; _];
+// 	let mut off: usize = 39;
+// 	loop {
+// 		buf[off] = (num % 10) as u8 + b'0';
+// 		off -= 1;
+// 		num /= 10;
+// 		if num == 0 {
+// 			break;
+// 		};
+// 	}
+// 	unsafe { print(buf.as_ptr(), 40) };
+// }
+
 fn print_unsigned(mut num: usize) {
 	// core::process::resumable_breakpoint();
 	let mut buf: [u8; 40] = [b'#'; _];
-	let mut off: usize = 39;
+	let mut off: usize = 40;
 	loop {
-		buf[off] = (num % 10) as u8 + b'0';
 		off -= 1;
+		buf[off] = (num % 10) as u8 + b'0';
 		num /= 10;
 		if num == 0 {
 			break;
 		};
 	}
-	unsafe { print(buf.as_ptr(), 40) };
+	unsafe { print(buf.as_ptr().add(off), 40 - off) };
 }
 
 unsafe fn print(buf: *const u8, len: usize) {
@@ -90,6 +105,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 			in("rdi") 1, // STDOUT_FILENO
 			in("rsi") buf,
 			in("rdx") len,
+			clobber_abi("C"),
 			options(raw),
 		);
 		#[cfg(target_arch = "aarch64")]
@@ -108,6 +124,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 			"syscall",
 			in("rax") 0x4A, // SYS_fsync
 			in("rdi") 1, // STDOUT_FILENO
+			clobber_abi("C"),
 			options(raw),
 		);
 		#[cfg(target_arch = "aarch64")]
@@ -201,14 +218,15 @@ fn gtfo(num: i32) -> ! {
 		#[cfg(target_arch = "x86_64")]
 		core::arch::asm!(
 			"syscall",
-			in("rax") 0x3C,
+			in("rax") 0x3C, // SYS_exit
 			in("rdi") num,
+			clobber_abi("C"),
 			options(raw, noreturn),
 		);
 		#[cfg(target_arch = "aarch64")]
 		core::arch::asm!(
 			"svc #0",
-			in("x8") 0x5D,
+			in("x8") 0x5D, // SYS_exit
 			in("x0") num,
 			options(raw, noreturn),
 		);
