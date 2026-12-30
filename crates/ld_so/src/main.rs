@@ -1,6 +1,6 @@
 #![no_std]
 #![no_main]
-// #![feature(breakpoint, abort_immediate)]
+#![feature(breakpoint, abort_immediate)]
 
 use core::{arch::global_asm, ffi::c_void};
 use libc::{AT_BASE, AT_NULL, AT_PAGESZ};
@@ -22,7 +22,7 @@ pub union Elf64_a_un_t {
 
 #[panic_handler]
 fn go_fuck_yourself_rustc(_: &core::panic::PanicInfo) -> ! {
-	unsafe { core::hint::unreachable_unchecked() };
+	gtfo(5);
 }
 
 cfg_select! {
@@ -67,17 +67,18 @@ cfg_select! {
 }
 
 fn print_unsigned(mut num: usize) {
-	let mut buf: [u8; 40] = [0; _];
-	let mut off: usize = 0;
+	// core::process::resumable_breakpoint();
+	let mut buf: [u8; 40] = [b'#'; _];
+	let mut off: usize = 39;
 	loop {
 		buf[off] = (num % 10) as u8 + b'0';
-		off += 1;
+		off -= 1;
 		num /= 10;
 		if num == 0 {
 			break;
 		};
 	}
-	unsafe { print(buf.as_ptr(), off) };
+	unsafe { print(buf.as_ptr(), 40) };
 }
 
 unsafe fn print(buf: *const u8, len: usize) {
@@ -101,6 +102,22 @@ unsafe fn print(buf: *const u8, len: usize) {
 			options(raw),
 		);
 	};
+	unsafe {
+		#[cfg(target_arch = "x86_64")]
+		core::arch::asm!(
+			"syscall",
+			in("rax") 0x4A, // SYS_fsync
+			in("rdi") 1, // STDOUT_FILENO
+			options(raw),
+		);
+		#[cfg(target_arch = "aarch64")]
+		core::arch::asm!(
+			"svc #0",
+			in("x8") 0x52, // SYS_fsync
+			in("x0") 1, // STDOUT_FILENO
+			options(raw),
+		);
+	};
 }
 
 fn newline() {
@@ -116,6 +133,8 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	}
 	newline();
 	print_unsigned(argc as usize);
+	newline();
+	print_unsigned(0);
 	newline();
 	let envp: *const *const u8 = unsafe { ubp_av.add(argc as usize + 1) };
 	let mut size: usize = 0;
@@ -133,7 +152,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 					let msg: &[u8] = b"at_pagesz = ";
 					print(msg.as_ptr(), 12);
 				};
-				// print_unsigned(unsafe { entry.a_un.a_val } as usize);
+				print_unsigned(unsafe { entry.a_un.a_val } as usize);
 				newline();
 			},
 			AT_BASE => {
@@ -143,13 +162,17 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 				};
 				at_base = Some(unsafe { entry.a_un.a_val as usize })
 			},
-			AT_NULL => break,
+			AT_NULL => {
+				// core::process::resumable_breakpoint();
+				break;
+			},
 			other => {
+				// core::process::resumable_breakpoint();
 				unsafe {
 					let msg: &[u8] = b"other = ";
 					print(msg.as_ptr(), 8);
 				};
-				// print_unsigned(other as usize);
+				print_unsigned(other as usize);
 				newline();
 				unsafe {
 					let msg: &[u8] = b"inner";
@@ -158,45 +181,35 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 			},
 		};
 		auxv = unsafe { auxv.add(1) };
+		// core::process::resumable_breakpoint();
 		unsafe {
 			let msg: &[u8] = b"outer";
 			print(msg.as_ptr(), 5);
 		};
-		// core::process::resumable_breakpoint();
+		newline();
 	}
 	// core::process::resumable_breakpoint();
-	let Some(at_base): Option<usize> = at_base else {
-		unsafe {
-			#[cfg(target_arch = "x86_64")]
-			core::arch::asm!(
-				"syscall",
-				in("rax") 0x3C,
-				in("rdi") 42,
-				options(raw, noreturn),
-			);
-			#[cfg(target_arch = "aarch64")]
-			core::arch::asm!(
-				"svc #0",
-				in("x8") 0x5D,
-				in("x0") 42,
-				options(raw, noreturn),
-			);
-		};
-	};
-	print_unsigned(at_base);
+	// let Some(at_base): Option<usize> = at_base else {
+	// 	gtfo(42);
+	// };
+	// print_unsigned(at_base);
+	gtfo(0);
+}
+
+fn gtfo(num: i32) -> ! {
 	unsafe {
 		#[cfg(target_arch = "x86_64")]
 		core::arch::asm!(
 			"syscall",
 			in("rax") 0x3C,
-			in("rdi") 0,
+			in("rdi") num,
 			options(raw, noreturn),
 		);
 		#[cfg(target_arch = "aarch64")]
 		core::arch::asm!(
 			"svc #0",
 			in("x8") 0x5D,
-			in("x0") 0,
+			in("x0") num,
 			options(raw, noreturn),
 		);
 	};
