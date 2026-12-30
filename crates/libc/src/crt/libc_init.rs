@@ -68,7 +68,7 @@ pub unsafe extern "C" fn __mavitix_libc_init(
 		size += 1;
 	}
 	// SAFETY: Callers ensure `envp` is well-formed.
-	let auxv: *const elf::auxv = unsafe { envp.add(size + 1) } as *const elf::auxv;
+	let auxv: *const elf::auxv = unsafe { envp.add(size + 2) } as *const elf::auxv;
 	size = 0;
 	let mut page_size: usize = 0;
 	loop {

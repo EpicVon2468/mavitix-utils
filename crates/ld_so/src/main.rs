@@ -1,8 +1,9 @@
 #![no_std]
 #![no_main]
+// #![feature(breakpoint, abort_immediate)]
 
 use core::{arch::global_asm, ffi::c_void};
-use libc::{AT_BASE, AT_NULL};
+use libc::{AT_BASE, AT_NULL, AT_PAGESZ};
 
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -85,7 +86,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 		core::arch::asm!(
 			"syscall",
 			in("rax") 0x1, // SYS_write
-			in("rdi") 2, // STDERR_FILENO
+			in("rdi") 1, // STDOUT_FILENO
 			in("rsi") buf,
 			in("rdx") len,
 			options(raw),
@@ -94,7 +95,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 		core::arch::asm!(
 			"svc #0",
 			in("x8") 0x40, // SYS_write
-			in("x0") 2, // STDERR_FILENO
+			in("x0") 1, // STDOUT_FILENO
 			in("x1") buf,
 			in("x3") len,
 			options(raw),
@@ -103,8 +104,8 @@ unsafe fn print(buf: *const u8, len: usize) {
 }
 
 fn newline() {
-	let ch: u8 = b'\n';
-	unsafe { print(&raw const ch, 1) };
+	let msg: &[u8] = b"\n";
+	unsafe { print(msg.as_ptr(), 1) };
 }
 
 pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
@@ -121,18 +122,49 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	while !unsafe { *envp.add(size) }.is_null() {
 		size += 1;
 	}
-	let auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
-	size = 0;
+	// core::process::resumable_breakpoint();
+	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 2) } as *const Elf64_auxv_t;
 	let mut at_base: Option<usize> = None;
 	loop {
-		let entry: Elf64_auxv_t = unsafe { *auxv.add(size) };
+		let entry: Elf64_auxv_t = unsafe { *auxv };
 		match entry.a_type {
-			AT_BASE => at_base = Some(unsafe { entry.a_un.a_val as usize }),
+			AT_PAGESZ => {
+				unsafe {
+					let msg: &[u8] = b"at_pagesz = ";
+					print(msg.as_ptr(), 12);
+				};
+				// print_unsigned(unsafe { entry.a_un.a_val } as usize);
+				newline();
+			},
+			AT_BASE => {
+				unsafe {
+					let msg: &[u8] = b"at_base\n";
+					print(msg.as_ptr(), 8);
+				};
+				at_base = Some(unsafe { entry.a_un.a_val as usize })
+			},
 			AT_NULL => break,
-			_ => (),
+			other => {
+				unsafe {
+					let msg: &[u8] = b"other = ";
+					print(msg.as_ptr(), 8);
+				};
+				// print_unsigned(other as usize);
+				newline();
+				unsafe {
+					let msg: &[u8] = b"inner";
+					print(msg.as_ptr(), 5);
+				};
+			},
 		};
-		size += 1;
+		auxv = unsafe { auxv.add(1) };
+		unsafe {
+			let msg: &[u8] = b"outer";
+			print(msg.as_ptr(), 5);
+		};
+		// core::process::resumable_breakpoint();
 	}
+	// core::process::resumable_breakpoint();
 	let Some(at_base): Option<usize> = at_base else {
 		unsafe {
 			#[cfg(target_arch = "x86_64")]
