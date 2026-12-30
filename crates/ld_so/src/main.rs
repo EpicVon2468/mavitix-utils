@@ -61,27 +61,33 @@ cfg_select! {
 			sym main,
 		}
 	},
+	target_arch = "riscv64" => {
+		global_asm! {
+			".global _start",
+			".type _start, @function",
+			"_start:",
+			".cfi_startproc",
+			".cfi_undefined ra",
+			".option push",
+			".option norelax",
+			"lla gp, __global_pointer$",
+			".option pop",
+			"mv fp, zero", // zero the frame ptr
+			"lw a0, (sp)", // argc
+			"addi a1, sp, 0x8", // ubp_av
+			"andi sp, sp, -16", // align the stack ptr
+			"call {}",
+			"unimp", // trap
+			".cfi_endproc",
+			sym main,
+		}
+	},
 	_ => compile_error! {},
 }
 
-// fn print_unsigned(mut num: usize) {
-// 	// core::process::resumable_breakpoint();
-// 	let mut buf: [u8; 40] = [b'#'; _];
-// 	let mut off: usize = 39;
-// 	loop {
-// 		buf[off] = (num % 10) as u8 + b'0';
-// 		off -= 1;
-// 		num /= 10;
-// 		if num == 0 {
-// 			break;
-// 		};
-// 	}
-// 	unsafe { print(buf.as_ptr(), 40) };
-// }
-
 fn print_unsigned(mut num: usize) {
 	// core::process::resumable_breakpoint();
-	let mut buf: [u8; 40] = [b'#'; _];
+	let mut buf: [u8; 40] = [0; _];
 	let mut off: usize = 40;
 	loop {
 		off -= 1;
@@ -116,6 +122,16 @@ unsafe fn print(buf: *const u8, len: usize) {
 			clobber_abi("C"),
 			options(raw),
 		);
+		#[cfg(target_arch = "riscv64")]
+		core::arch::asm!(
+			"ecall",
+			in("a7") 0x40, // SYS_write
+			in("a0") 1, // STDOUT_FILENO
+			in("a1") buf,
+			in("a2") len,
+			clobber_abi("C"),
+			options(raw),
+		);
 	};
 	unsafe {
 		#[cfg(target_arch = "x86_64")]
@@ -131,6 +147,14 @@ unsafe fn print(buf: *const u8, len: usize) {
 			"svc #0",
 			in("x8") 0x52, // SYS_fsync
 			in("x0") 1, // STDOUT_FILENO
+			clobber_abi("C"),
+			options(raw),
+		);
+		#[cfg(target_arch = "riscv64")]
+		core::arch::asm!(
+			"ecall",
+			in("a7") 0x52, // SYS_fsync
+			in("a0") 1, // STDOUT_FILENO
 			clobber_abi("C"),
 			options(raw),
 		);
@@ -212,6 +236,13 @@ fn gtfo(num: i32) -> ! {
 			"svc #0",
 			in("x8") 0x5D, // SYS_exit
 			in("x0") num,
+			options(raw, noreturn),
+		);
+		#[cfg(target_arch = "riscv64")]
+		core::arch::asm!(
+			"ecall",
+			in("a7") 0x5D, // SYS_exit
+			in("a0") num,
 			options(raw, noreturn),
 		);
 	};

@@ -31,14 +31,14 @@
 		# 1: auipc gp, %pcrel_hi(__global_pointer$)
 		# addi gp, gp, %pcrel_lo(1b)
 		.option pop
-		# set frame ptr to zero
+		# zero the frame ptr
 		mv fp, zero
 		# rtld_fini
 		mv a5, a0
 		# load main ptr
 		la a0, main
 		# argc
-		lw a1, sp
+		lw a1, (sp)
 		# ubp_av (argv + envp)
 		addi a2, sp, 0x8 # [sp + 0x8]
 		# legacy init

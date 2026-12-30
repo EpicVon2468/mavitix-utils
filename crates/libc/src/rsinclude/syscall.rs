@@ -69,6 +69,7 @@ macro_rules! syscall_nofail {
 					in("r9") $arg5,
 					)?)?)?)?)?)?
 					lateout("rax") result,
+					clobber_abi("C"),
 					options(raw $(, $($opt),*)?),
 				),
 				target_arch = "aarch64" => core::arch::asm!(
@@ -82,6 +83,7 @@ macro_rules! syscall_nofail {
 					in("x5") $arg5,
 					)?)?)?)?)?)?
 					lateout("x0") result,
+					clobber_abi("C"),
 					options(raw $(, $($opt),*)?),
 				),
 				target_arch = "riscv64" => core::arch::asm!(
@@ -95,6 +97,7 @@ macro_rules! syscall_nofail {
 					in("a5") $arg5,
 					)?)?)?)?)?)?
 					lateout("a0") result,
+					clobber_abi("C"),
 					options(raw $(, $($opt),*)?),
 				),
 				target_arch = "powerpc64" => core::arch::asm!(
@@ -108,6 +111,7 @@ macro_rules! syscall_nofail {
 					in("r8") $arg5,
 					)?)?)?)?)?)?
 					lateout("r3") result,
+					clobber_abi("C"),
 					options(raw $(, $($opt),*)?),
 				),
 				target_arch = "loongarch64" => core::arch::asm!(
@@ -121,6 +125,7 @@ macro_rules! syscall_nofail {
 					in("a5") $arg5,
 					)?)?)?)?)?)?
 					lateout("a0") result,
+					clobber_abi("C"),
 					options(raw $(, $($opt),*)?),
 				),
 				target_arch = "s390x" => core::arch::asm!(
@@ -134,6 +139,7 @@ macro_rules! syscall_nofail {
 					in("r7") $arg5,
 					)?)?)?)?)?)?
 					lateout("r2") result,
+					clobber_abi("C"),
 					options(raw $(, $($opt),*)?),
 				),
 				_ => compile_error!(),
