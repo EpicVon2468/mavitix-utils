@@ -99,10 +99,6 @@ cfg_select! {
 			sym main,
 		}
 	},
-	// This doesn't work unless a static executable is produced.
-	// However, when the static executable is ran, none of the inline assembly causes SIGILL or SIGSEGV,
-	// but later in execution, the iteration of `envp` and `auxv` does not appear to occur, and the program
-	// enters the `gtfo` function with code 0.
 	target_arch = "s390x" => {
 		global_asm! {
 			".global _start",
@@ -112,6 +108,11 @@ cfg_select! {
 			".cfi_undefined %r14",
 			"lg %r2, 0(%r15)", // argc
 			"la %r3, 0x8(%r15)", // ubp_av
+			// prologue start
+			"lgr %r1, %r15", // load stack ptr into r1
+			"aghi %r15, -160", // alloc stack frame
+			"stg %r1, 0(%r15)", // store back chain
+			// prologue end
 			"brasl %r14, {}",
 			".cfi_endproc",
 			sym main,
@@ -210,10 +211,12 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	while !unsafe { *envp.add(size) }.is_null() {
 		size += 1;
 	}
-	core::process::resumable_breakpoint();
+	// core::process::resumable_breakpoint();
 	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
 	let mut at_base: Option<usize> = None;
 	loop {
+		print_unsigned(auxv as usize);
+		newline();
 		let entry: Elf64_auxv_t = unsafe { *auxv };
 		match entry.a_type {
 			AT_PAGESZ => {
@@ -231,7 +234,14 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 				};
 				at_base = Some(unsafe { entry.a_un.a_val as usize })
 			},
-			AT_NULL => break,
+			AT_NULL => {
+				unsafe {
+					let msg: &[u8] = b"at_null\n";
+					print(msg.as_ptr(), 8);
+				};
+				// core::process::resumable_breakpoint();
+				break;
+			},
 			other => {
 				unsafe {
 					let msg: &[u8] = b"other = ";
