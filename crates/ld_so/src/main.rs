@@ -1,6 +1,5 @@
 #![no_std]
 #![no_main]
-#![feature(breakpoint, abort_immediate)]
 
 use core::{arch::global_asm, ffi::c_void};
 use libc::{AT_BASE, AT_NULL, AT_PAGESZ};
@@ -115,6 +114,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 			in("x0") 1, // STDOUT_FILENO
 			in("x1") buf,
 			in("x3") len,
+			clobber_abi("C"),
 			options(raw),
 		);
 	};
@@ -132,6 +132,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 			"svc #0",
 			in("x8") 0x52, // SYS_fsync
 			in("x0") 1, // STDOUT_FILENO
+			clobber_abi("C"),
 			options(raw),
 		);
 	};
@@ -151,15 +152,13 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	newline();
 	print_unsigned(argc as usize);
 	newline();
-	print_unsigned(0);
-	newline();
 	let envp: *const *const u8 = unsafe { ubp_av.add(argc as usize + 1) };
 	let mut size: usize = 0;
 	while !unsafe { *envp.add(size) }.is_null() {
 		size += 1;
 	}
 	// core::process::resumable_breakpoint();
-	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 2) } as *const Elf64_auxv_t;
+	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
 	let mut at_base: Option<usize> = None;
 	loop {
 		let entry: Elf64_auxv_t = unsafe { *auxv };
@@ -179,31 +178,17 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 				};
 				at_base = Some(unsafe { entry.a_un.a_val as usize })
 			},
-			AT_NULL => {
-				// core::process::resumable_breakpoint();
-				break;
-			},
+			AT_NULL => break,
 			other => {
-				// core::process::resumable_breakpoint();
 				unsafe {
 					let msg: &[u8] = b"other = ";
 					print(msg.as_ptr(), 8);
 				};
 				print_unsigned(other as usize);
 				newline();
-				unsafe {
-					let msg: &[u8] = b"inner";
-					print(msg.as_ptr(), 5);
-				};
 			},
 		};
 		auxv = unsafe { auxv.add(1) };
-		// core::process::resumable_breakpoint();
-		unsafe {
-			let msg: &[u8] = b"outer";
-			print(msg.as_ptr(), 5);
-		};
-		newline();
 	}
 	// core::process::resumable_breakpoint();
 	// let Some(at_base): Option<usize> = at_base else {
