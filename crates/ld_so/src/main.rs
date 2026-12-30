@@ -44,7 +44,6 @@ cfg_select! {
 			sym main,
 		}
 	},
-	// FIXME: Release-mode AArch64 is somehow bundling the crt's `_start` & thus overriding this despite the `-nostartfiles` flag.
 	target_arch = "aarch64" => {
 		global_asm! {
 			".global _start",
@@ -113,7 +112,7 @@ unsafe fn print(buf: *const u8, len: usize) {
 			in("x8") 0x40, // SYS_write
 			in("x0") 1, // STDOUT_FILENO
 			in("x1") buf,
-			in("x3") len,
+			in("x2") len,
 			clobber_abi("C"),
 			options(raw),
 		);
