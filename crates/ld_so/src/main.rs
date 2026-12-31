@@ -2,7 +2,7 @@
 #![no_main]
 #![feature(breakpoint, abort_immediate)]
 
-use core::{arch::global_asm, ffi::c_void};
+use core::{arch::global_asm, ffi::c_void, slice};
 use libc::{
 	AT_BASE,
 	AT_ENTRY,
@@ -44,14 +44,6 @@ pub union Elf64_d_un {
 	pub d_val: u64,
 	pub d_ptr: u64,
 }
-
-pub struct Reloc<T> {
-	pub ptr: *const T,
-	pub len: usize,
-}
-
-pub type RelaReloc = Reloc<Elf64_Rela>;
-pub type RelReloc = Reloc<Elf64_Rel>;
 
 // TODO:
 // Support relr?
@@ -320,7 +312,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	};
 
 	let ld_so_phdrs: &'static [Elf64_Phdr] = unsafe {
-		core::slice::from_raw_parts(
+		slice::from_raw_parts(
 			at_base.byte_add(ld_so_ehdr.e_phoff as usize) as *const Elf64_Phdr,
 			ld_so_ehdr.e_phnum as usize,
 		)
@@ -337,7 +329,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
 		gtfo(65); // EX_DATAERR
 	};
-	let (rela, rel): (Option<RelaReloc>, Option<RelReloc>) = {
+	let (rela, rel): (Option<&'static [Elf64_Rela]>, Option<&'static [Elf64_Rel]>) = {
 		let mut dynamic_section: *const Elf64_Dyn = dynamic_section;
 		let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
 		let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
@@ -354,13 +346,13 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 			};
 			dynamic_section = unsafe { dynamic_section.add(1) };
 		}
-		let rela: Option<RelaReloc> = match rela {
-			(Some(ptr), Some(len)) => Some(RelaReloc { ptr, len }),
+		let rela: Option<&'static [Elf64_Rela]> = match rela {
+			(Some(ptr), Some(len)) => Some(unsafe { slice::from_raw_parts(ptr, len) }),
 			(None, None) => None,
 			_ => gtfo(65), // EX_DATAERR
 		};
-		let rel: Option<RelReloc> = match rel {
-			(Some(ptr), Some(len)) => Some(RelReloc { ptr, len }),
+		let rel: Option<&'static [Elf64_Rel]> = match rel {
+			(Some(ptr), Some(len)) => Some(unsafe { slice::from_raw_parts(ptr, len) }),
 			(None, None) => None,
 			_ => gtfo(65), // EX_DATAERR
 		};
