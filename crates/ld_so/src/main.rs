@@ -3,7 +3,18 @@
 #![feature(breakpoint, abort_immediate)]
 
 use core::{arch::global_asm, ffi::c_void};
-use libc::{AT_BASE, AT_ENTRY, AT_NULL, AT_PAGESZ, AT_PHDR, Elf64_Ehdr, Elf64_Phdr, PT_DYNAMIC};
+use libc::{
+	AT_BASE,
+	AT_ENTRY,
+	AT_NULL,
+	AT_PAGESZ,
+	AT_PHDR,
+	Elf64_Ehdr,
+	Elf64_Phdr,
+	Elf64_Rel,
+	Elf64_Rela,
+	PT_DYNAMIC,
+};
 
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -33,6 +44,24 @@ pub union Elf64_d_un {
 	pub d_val: u64,
 	pub d_ptr: u64,
 }
+
+pub struct Reloc<T> {
+	pub ptr: *const T,
+	pub len: usize,
+}
+
+pub type RelaReloc = Reloc<Elf64_Rela>;
+pub type RelReloc = Reloc<Elf64_Rel>;
+
+// TODO:
+// Support relr?
+// https://maskray.me/blog/relative-relocations-and-relr
+pub const DT_NULL: usize = 0;
+pub const DT_RELA: usize = 7;
+pub const DT_RELASZ: usize = 8;
+pub const DT_REL: usize = 17;
+pub const DT_RELSZ: usize = 18;
+pub const DT_TEXTREL: usize = 22;
 
 #[panic_handler]
 fn go_fuck_yourself_rustc(_: &core::panic::PanicInfo) -> ! {
@@ -307,6 +336,35 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	}
 	let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
 		gtfo(65); // EX_DATAERR
+	};
+	let (rela, rel): (Option<RelaReloc>, Option<RelReloc>) = {
+		let mut dynamic_section: *const Elf64_Dyn = dynamic_section;
+		let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
+		let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
+		loop {
+			let entry: Elf64_Dyn = unsafe { *dynamic_section };
+			match entry.d_tag as usize {
+				DT_NULL => break,
+				DT_RELA => rela.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rela),
+				DT_RELASZ => rela.1 = Some(unsafe { entry.d_un.d_val } as usize),
+				DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
+				DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize),
+				DT_TEXTREL => gtfo(70), // EX_SOFTWARE
+				_ => (),
+			};
+			dynamic_section = unsafe { dynamic_section.add(1) };
+		}
+		let rela: Option<RelaReloc> = match rela {
+			(Some(ptr), Some(len)) => Some(RelaReloc { ptr, len }),
+			(None, None) => None,
+			_ => gtfo(65), // EX_DATAERR
+		};
+		let rel: Option<RelReloc> = match rel {
+			(Some(ptr), Some(len)) => Some(RelReloc { ptr, len }),
+			(None, None) => None,
+			_ => gtfo(65), // EX_DATAERR
+		};
+		(rela, rel)
 	};
 
 	// core::process::resumable_breakpoint();
