@@ -3,7 +3,7 @@
 #![feature(breakpoint, abort_immediate)]
 
 use core::{arch::global_asm, ffi::c_void};
-use libc::{AT_BASE, AT_NULL, AT_PAGESZ};
+use libc::{AT_BASE, AT_ENTRY, AT_NULL, AT_PAGESZ, AT_PHDR, Elf64_Ehdr, Elf64_Phdr, PT_DYNAMIC};
 
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -20,9 +20,23 @@ pub union Elf64_a_un_t {
 	pub a_fnc: *mut unsafe extern "C" fn(),
 }
 
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct Elf64_Dyn {
+	pub d_tag: i64,
+	pub d_un: Elf64_d_un,
+}
+
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union Elf64_d_un {
+	pub d_val: u64,
+	pub d_ptr: u64,
+}
+
 #[panic_handler]
 fn go_fuck_yourself_rustc(_: &core::panic::PanicInfo) -> ! {
-	gtfo(5);
+	gtfo(70); // EX_SOFTWARE
 }
 
 cfg_select! {
@@ -213,12 +227,27 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	}
 	// core::process::resumable_breakpoint();
 	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
-	let mut at_base: Option<usize> = None;
+	let mut at_base: Option<*const Elf64_Ehdr> = None;
+	let mut at_entry: Option<usize> = None;
 	loop {
-		print_unsigned(auxv as usize);
-		newline();
 		let entry: Elf64_auxv_t = unsafe { *auxv };
 		match entry.a_type {
+			AT_NULL => {
+				unsafe {
+					let msg: &[u8] = b"at_null\n";
+					print(msg.as_ptr(), 8);
+				};
+				// core::process::resumable_breakpoint();
+				break;
+			},
+			AT_PHDR => {
+				unsafe {
+					let msg: &[u8] = b"at_phdr = ";
+					print(msg.as_ptr(), 10);
+				};
+				print_unsigned(unsafe { entry.a_un.a_ptr } as usize);
+				newline();
+			},
 			AT_PAGESZ => {
 				unsafe {
 					let msg: &[u8] = b"at_pagesz = ";
@@ -232,15 +261,14 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 					let msg: &[u8] = b"at_base\n";
 					print(msg.as_ptr(), 8);
 				};
-				at_base = Some(unsafe { entry.a_un.a_val as usize })
+				at_base = Some(unsafe { entry.a_un.a_ptr } as *const Elf64_Ehdr);
 			},
-			AT_NULL => {
+			AT_ENTRY => {
 				unsafe {
-					let msg: &[u8] = b"at_null\n";
-					print(msg.as_ptr(), 8);
+					let msg: &[u8] = b"at_entry\n";
+					print(msg.as_ptr(), 9);
 				};
-				// core::process::resumable_breakpoint();
-				break;
+				at_entry = Some(unsafe { entry.a_un.a_ptr } as usize);
 			},
 			other => {
 				unsafe {
@@ -253,12 +281,41 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 		};
 		auxv = unsafe { auxv.add(1) };
 	}
+	let (ld_so_ehdr, at_base): (Elf64_Ehdr, *const Elf64_Ehdr) = match at_base {
+		Some(at_base) if at_base as usize == 0 => help(),
+		Some(at_base) => (unsafe { *at_base }, at_base),
+		None => gtfo(66), // EX_NOINPUT
+	};
+	let Some(at_entry): Option<usize> = at_entry else {
+		gtfo(66); // EX_NOINPUT
+	};
+
+	let ld_so_phdrs: &'static [Elf64_Phdr] = unsafe {
+		core::slice::from_raw_parts(
+			at_base.byte_add(ld_so_ehdr.e_phoff as usize) as *const Elf64_Phdr,
+			ld_so_ehdr.e_phnum as usize,
+		)
+	};
+	let mut dynamic_section: Option<*const Elf64_Dyn> = None;
+	for phdr in ld_so_phdrs {
+		if phdr.p_type == PT_DYNAMIC {
+			// https://stackoverflow.com/questions/52533193/how-to-understand-the-difference-between-offset-and-viraddr-in-program-headers-i
+			dynamic_section =
+				Some(unsafe { at_base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
+			break;
+		};
+	}
+	let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
+		gtfo(65); // EX_DATAERR
+	};
+
 	// core::process::resumable_breakpoint();
 	// let Some(at_base): Option<usize> = at_base else {
 	// 	gtfo(42);
 	// };
 	// print_unsigned(at_base);
-	gtfo(0);
+	// TODO: Start program.
+	gtfo(75);
 }
 
 fn gtfo(num: i32) -> ! {
@@ -306,26 +363,26 @@ fn gtfo(num: i32) -> ! {
 	};
 }
 
-// pub fn help() -> ! {
-// FIXME: Rust nightly broke target feature stuff apparently.  Need to wait for a fix.
-// println!("Extensions / Subarchitectures:");
-// macro_rules! feature {
-// 	($display:literal; $($rq_feats:literal),* $(,)?) => {
-// 		cfg_select! {
-// 			target_arch = "x86_64" => println!(
-// 				concat!("[{}] ", $display),
-// 				if $(is_x86_feature_detected!($rq_feats))&&* { '*' } else { ' ' },
-// 			),
-// 			_ => compile_error!(),
-// 		};
-// 	};
-// }
-// #[cfg(target_arch = "x86_64")]
-// {
-// 	feature!("x86-64-v4"; "avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl");
-// 	feature!("x86-64-v3"; "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "lzcnt", "movbe", "xsave");
-// 	feature!("x86-64-v2"; "cmpxchg16b", "lahfsahf", "popcnt", "sse3", "sse4.1", "sse4.2", "ssse3");
-// 	println!("[*] x86-64-v1");
-// };
-// exit(0);
-// }
+pub fn help() -> ! {
+	// FIXME: Rust nightly broke target feature stuff apparently.  Need to wait for a fix.
+	// println!("Extensions / Subarchitectures:");
+	// macro_rules! feature {
+	// 	($display:literal; $($rq_feats:literal),* $(,)?) => {
+	// 		cfg_select! {
+	// 			target_arch = "x86_64" => println!(
+	// 				concat!("[{}] ", $display),
+	// 				if $(is_x86_feature_detected!($rq_feats))&&* { '*' } else { ' ' },
+	// 			),
+	// 			_ => compile_error!(),
+	// 		};
+	// 	};
+	// }
+	// #[cfg(target_arch = "x86_64")]
+	// {
+	// 	feature!("x86-64-v4"; "avx512f", "avx512bw", "avx512cd", "avx512dq", "avx512vl");
+	// 	feature!("x86-64-v3"; "avx", "avx2", "bmi1", "bmi2", "f16c", "fma", "lzcnt", "movbe", "xsave");
+	// 	feature!("x86-64-v2"; "cmpxchg16b", "lahfsahf", "popcnt", "sse3", "sse4.1", "sse4.2", "ssse3");
+	// 	println!("[*] x86-64-v1");
+	// };
+	gtfo(0);
+}
