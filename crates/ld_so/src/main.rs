@@ -60,11 +60,23 @@ pub const DT_RELR: usize = 36;
 
 pub const R_X86_64_RELATIVE: u32 = 8;
 
+pub const R_AARCH64_RELATIVE: u32 = 1027;
+
 pub const R_RISCV_RELATIVE: u32 = 3;
+
+pub const R_PPC64_RELATIVE: u32 = 22;
+
+pub const R_LARCH_RELATIVE: u32 = 3;
+
+pub const R_390_RELATIVE: u32 = 12;
 
 pub const RELOC_RELATIVE: u32 = cfg_select! {
 	target_arch = "x86_64" => R_X86_64_RELATIVE,
+	target_arch = "aarch64" => R_AARCH64_RELATIVE,
 	target_arch = "riscv64" => R_RISCV_RELATIVE,
+	target_arch = "powerpc64" => R_PPC64_RELATIVE,
+	target_arch = "loongarch64" => R_LARCH_RELATIVE,
+	target_arch = "s390x" => R_390_RELATIVE,
 	_ => compile_error!(),
 };
 
