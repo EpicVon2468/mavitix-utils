@@ -329,34 +329,8 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
 		gtfo(65); // EX_DATAERR
 	};
-	let (rela, rel): (Option<&'static [Elf64_Rela]>, Option<&'static [Elf64_Rel]>) = {
-		let mut dynamic_section: *const Elf64_Dyn = dynamic_section;
-		let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
-		let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
-		loop {
-			let entry: Elf64_Dyn = unsafe { *dynamic_section };
-			match entry.d_tag as usize {
-				DT_NULL => break,
-				DT_RELA => rela.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rela),
-				DT_RELASZ => rela.1 = Some(unsafe { entry.d_un.d_val } as usize),
-				DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
-				DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize),
-				DT_TEXTREL => gtfo(70), // EX_SOFTWARE
-				_ => (),
-			};
-			dynamic_section = unsafe { dynamic_section.add(1) };
-		}
-		let rela: Option<&'static [Elf64_Rela]> = match rela {
-			(Some(ptr), Some(len)) => Some(unsafe { slice::from_raw_parts(ptr, len) }),
-			(None, None) => None,
-			_ => gtfo(65), // EX_DATAERR
-		};
-		let rel: Option<&'static [Elf64_Rel]> = match rel {
-			(Some(ptr), Some(len)) => Some(unsafe { slice::from_raw_parts(ptr, len) }),
-			(None, None) => None,
-			_ => gtfo(65), // EX_DATAERR
-		};
-		(rela, rel)
+	let (rela, rel): (&'static [Elf64_Rela], &'static [Elf64_Rel]) = unsafe {
+		get_relocations(dynamic_section) // evil formatting comment
 	};
 
 	// core::process::resumable_breakpoint();
@@ -366,6 +340,36 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	// print_unsigned(at_base);
 	// TODO: Start program.
 	gtfo(75);
+}
+
+pub unsafe fn get_relocations(
+	mut dynamic_section: *const Elf64_Dyn,
+) -> (&'static [Elf64_Rela], &'static [Elf64_Rel]) {
+	let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
+	let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
+	loop {
+		let entry: Elf64_Dyn = unsafe { *dynamic_section };
+		match entry.d_tag as usize {
+			DT_NULL => break,
+			DT_RELA => rela.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rela),
+			DT_RELASZ => rela.1 = Some(unsafe { entry.d_un.d_val } as usize),
+			DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
+			DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize),
+			DT_TEXTREL => gtfo(70), // EX_SOFTWARE
+			_ => (),
+		};
+		dynamic_section = unsafe { dynamic_section.add(1) };
+	}
+	macro_rules! to_array {
+		($raw:expr $(,)?) => {{
+			match $raw {
+				(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr, len) },
+				(None, None) => &[],
+				_ => gtfo(65), // EX_DATAERR
+			}
+		}};
+	}
+	(to_array!(rela), to_array!(rel))
 }
 
 fn gtfo(num: i32) -> ! {
