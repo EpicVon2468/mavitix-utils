@@ -9,6 +9,7 @@ use libc::{
 	AT_NULL,
 	AT_PAGESZ,
 	AT_PHDR,
+	AT_PHENT,
 	Elf64_Ehdr,
 	Elf64_Phdr,
 	Elf64_Rel,
@@ -22,6 +23,7 @@ use libc::{
 	PROT_WRITE,
 	PT_DYNAMIC,
 	PT_LOAD,
+	PT_PHDR,
 };
 
 include!("syscall.rs");
@@ -143,14 +145,19 @@ cfg_select! {
 			".cfi_undefined rip",
 			"endbr64",
 			"xor rbp, rbp", // zero the frame ptr
+			"mov rbp, rsp",
 			"mov rdi, [rsp]", // argc
 			"mov rsi, rsp", // ubp_av
 			"add rsi, 0x8",
 			"and rsp, -16", // align the stack ptr
 			"call {}",
+			"mov rsp, rbp",
+			"lea rdx, [rip + {}]",
+			"jmp rax", // goto target `_start`
 			"ud2", // trap
 			".cfi_endproc",
 			sym main,
+			sym rtld_fini,
 		}
 	},
 	target_arch = "aarch64" => {
@@ -272,7 +279,7 @@ fn newline() {
 	unsafe { print(msg.as_ptr(), 1) };
 }
 
-pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
+pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 	// core::process::resumable_breakpoint();
 	let mut arg: *const u8 = unsafe { *ubp_av };
 	while unsafe { *arg } != 0 {
@@ -289,51 +296,19 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	}
 	// core::process::resumable_breakpoint();
 	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
-	let mut at_base: Option<*const Elf64_Ehdr> = None;
-	let mut at_entry: Option<usize> = None;
-	let mut at_pagesz: Option<usize> = None;
+	let mut ld_so_base: Option<*const Elf64_Ehdr> = None;
+	let mut target_entry: Option<usize> = None;
+	let mut page_size: Option<usize> = None;
+	let mut target_phdrs: (Option<*const Elf64_Phdr>, Option<usize>) = (None, None);
 	loop {
 		let entry: Elf64_auxv_t = unsafe { *auxv };
 		match entry.a_type {
-			AT_NULL => {
-				unsafe {
-					let msg: &[u8] = b"at_null\n";
-					print(msg.as_ptr(), 8);
-				};
-				// core::process::resumable_breakpoint();
-				break;
-			},
-			AT_PHDR => {
-				unsafe {
-					let msg: &[u8] = b"at_phdr = ";
-					print(msg.as_ptr(), 10);
-				};
-				print_unsigned(unsafe { entry.a_un.a_ptr } as usize);
-				newline();
-			},
-			AT_PAGESZ => {
-				unsafe {
-					let msg: &[u8] = b"at_pagesz = ";
-					print(msg.as_ptr(), 12);
-				};
-				print_unsigned(unsafe { entry.a_un.a_val } as usize);
-				newline();
-				at_pagesz = Some(unsafe { entry.a_un.a_val } as usize);
-			},
-			AT_BASE => {
-				unsafe {
-					let msg: &[u8] = b"at_base\n";
-					print(msg.as_ptr(), 8);
-				};
-				at_base = Some(unsafe { entry.a_un.a_ptr } as *const Elf64_Ehdr);
-			},
-			AT_ENTRY => {
-				unsafe {
-					let msg: &[u8] = b"at_entry\n";
-					print(msg.as_ptr(), 9);
-				};
-				at_entry = Some(unsafe { entry.a_un.a_ptr } as usize);
-			},
+			AT_NULL => break,
+			AT_PHDR => target_phdrs.0 = Some(unsafe { entry.a_un.a_ptr } as *const Elf64_Phdr),
+			AT_PHENT => target_phdrs.1 = Some(unsafe { entry.a_un.a_val } as usize),
+			AT_PAGESZ => page_size = Some(unsafe { entry.a_un.a_val } as usize),
+			AT_BASE => ld_so_base = Some(unsafe { entry.a_un.a_ptr } as *const Elf64_Ehdr),
+			AT_ENTRY => target_entry = Some(unsafe { entry.a_un.a_ptr } as usize),
 			other => {
 				unsafe {
 					let msg: &[u8] = b"other = ";
@@ -345,61 +320,96 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 		};
 		auxv = unsafe { auxv.add(1) };
 	}
-	let (ld_so_ehdr, at_base): (Elf64_Ehdr, *const Elf64_Ehdr) = match at_base {
-		Some(at_base) if at_base as usize == 0 => help(),
-		Some(at_base) => (unsafe { *at_base }, at_base),
+	let (ld_so_ehdr, ld_so_base): (Elf64_Ehdr, *const Elf64_Ehdr) = match ld_so_base {
+		Some(base) if base as usize == 0 => help(),
+		Some(base) => (unsafe { *base }, base),
 		None => gtfo(66), // EX_NOINPUT
 	};
-	let Some(at_entry): Option<usize> = at_entry else {
+	let Some(target_entry): Option<usize> = target_entry else {
 		gtfo(66); // EX_NOINPUT
 	};
-	let Some(page_size): Option<usize> = at_pagesz else {
+	let Some(page_size): Option<usize> = page_size else {
 		gtfo(66); // EX_NOINPUT
 	};
+	let target_phdrs: &'static [Elf64_Phdr] = match target_phdrs {
+		(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr, len) },
+		_ => gtfo(66), // EX_NOINPUT
+	};
+	// FIXME: This pointer isn't correct.  The maths is correct, and matches what all other dynamic linkers do, yet it segfaults all the same.
+	let mut target_base: Option<*const Elf64_Ehdr> = None;
+	let mut target_dynamic_section: Option<usize> = None;
+	for phdr in target_phdrs {
+		match phdr.p_type {
+			PT_PHDR => {
+				target_base = Some(unsafe {
+					target_phdrs.as_ptr().byte_sub(phdr.p_vaddr as usize) as *const Elf64_Ehdr
+				});
+			},
+			PT_DYNAMIC => target_dynamic_section = Some(phdr.p_vaddr as usize),
+			_ => (),
+		};
+	}
+	let Some(target_base): Option<*const Elf64_Ehdr> = target_base else {
+		gtfo(66); // EX_NOINPUT
+	};
+	let target_dynamic_section: *const Elf64_Dyn = match target_dynamic_section {
+		Some(offset) => (unsafe { target_base.byte_add(offset) }) as *const Elf64_Dyn,
+		None => gtfo(66), // EX_NOINPUT
+	};
+
+	print_unsigned(target_base as usize);
+	newline();
+	print_unsigned(target_entry);
+	newline();
+	print_unsigned(unsafe { (*target_base) }.e_entry as usize);
+	newline();
 
 	let ld_so_phdrs: &'static [Elf64_Phdr] = unsafe {
 		slice::from_raw_parts(
-			at_base.byte_add(ld_so_ehdr.e_phoff as usize) as *const Elf64_Phdr,
+			ld_so_base.byte_add(ld_so_ehdr.e_phoff as usize) as *const Elf64_Phdr,
 			ld_so_ehdr.e_phnum as usize,
 		)
 	};
-	let mut dynamic_section: Option<*const Elf64_Dyn> = None;
+	let mut ld_so_dynamic_section: Option<*const Elf64_Dyn> = None;
 	for phdr in ld_so_phdrs {
 		if phdr.p_type == PT_DYNAMIC {
 			// https://stackoverflow.com/questions/52533193/how-to-understand-the-difference-between-offset-and-viraddr-in-program-headers-i
-			dynamic_section =
-				Some(unsafe { at_base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
+			ld_so_dynamic_section =
+				Some(unsafe { ld_so_base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
 			break;
 		};
 	}
-	let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
+	let Some(ld_so_dynamic_section): Option<*const Elf64_Dyn> = ld_so_dynamic_section else {
 		gtfo(65); // EX_DATAERR
 	};
-	let (rela, rel, relr): (
-		&'static [Elf64_Rela],
-		&'static [Elf64_Rel],
-		&'static [Elf64_Relr],
-	) = unsafe { get_relocations(dynamic_section, at_base as usize) };
 
-	relocate(at_base as usize, rela, rel, relr);
-	// TODO:
-	// For elf files other than ld.so, read `.note.gnu.property` to determine whether memory seal is preferred.
-	seal_phdrs(ld_so_phdrs, at_base as usize, page_size, Some(true));
+	{
+		let (rela, rel, relr): (
+			&'static [Elf64_Rela],
+			&'static [Elf64_Rel],
+			&'static [Elf64_Relr],
+		) = unsafe { get_relocations(ld_so_dynamic_section, ld_so_base as usize) };
 
-	unsafe extern "C" {
+		relocate(ld_so_base as usize, rela, rel, relr);
+		seal_phdrs(ld_so_phdrs, ld_so_base as usize, page_size, Some(true));
+	};
+	{
+		let (rela, rel, relr): (
+			&'static [Elf64_Rela],
+			&'static [Elf64_Rel],
+			&'static [Elf64_Relr],
+		) = unsafe { get_relocations(target_dynamic_section, target_base as usize) };
 
-		pub safe fn _Exit(status: i32) -> !;
-	}
+		core::process::resumable_breakpoint();
+		relocate(target_base as usize, rela, rel, relr);
+		// TODO:
+		// For elf files other than ld.so, read `.note.gnu.property` to determine whether memory seal is preferred.
+		seal_phdrs(target_phdrs, target_base as usize, page_size, None);
+	};
 
-	_Exit(20);
+	core::process::resumable_breakpoint();
 
-	// core::process::resumable_breakpoint();
-	// let Some(at_base): Option<usize> = at_base else {
-	// 	gtfo(42);
-	// };
-	// print_unsigned(at_base);
-	// TODO: Start program.
-	gtfo(75);
+	target_entry
 }
 
 fn relocate(base: usize, rela: &[Elf64_Rela], rel: &[Elf64_Rel], relr: &[Elf64_Relr]) {
@@ -658,6 +668,8 @@ fn gtfo(code: i32) -> ! {
 		unreachable_unchecked();
 	};
 }
+
+pub unsafe extern "C" fn rtld_fini() {}
 
 pub fn help() -> ! {
 	// FIXME: Rust nightly broke target feature stuff apparently.  Need to wait for a fix.

@@ -12,7 +12,7 @@ pub const ADDR_NO_RANDOMISE: u64 = 0x0040000;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn personality(persona: u64) -> i32 {
-	if persona != 0xFFFFFFFF && persona & ADDR_NO_RANDOMISE == ADDR_NO_RANDOMISE {
+	if persona != 0xFFFFFFFF && (persona & ADDR_NO_RANDOMISE) == ADDR_NO_RANDOMISE {
 		unsafe {
 			use errno::__errno_location;
 
