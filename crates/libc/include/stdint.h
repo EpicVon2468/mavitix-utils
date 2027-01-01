@@ -219,6 +219,50 @@ typedef uint128_t uintmax_t;
 #include <internal/__wchar_t.h>
 #define WCHAR_WIDTH 32
 
+#ifdef __INT8_MAX__
+#define INT8_MAX (__INT8_MAX__)
+#else
+#define INT8_MAX 127
+#endif
+#ifdef __UINT8_MAX__
+#define UINT8_MAX (__UINT8_MAX__)
+#else
+#define UINT8_MAX 255
+#endif
+
+#ifdef __INT16_MAX__
+#define INT16_MAX (__INT16_MAX__)
+#else
+#define INT16_MAX 32767
+#endif
+#ifdef __UINT16_MAX__
+#define UINT16_MAX (__UINT16_MAX__)
+#else
+#define UINT16_MAX 65535
+#endif
+
+#ifdef __INT32_MAX__
+#define INT32_MAX (__INT32_MAX__)
+#else
+#define INT32_MAX 2147483647
+#endif
+#ifdef __UINT32_MAX__
+#define UINT32_MAX (__UINT32_MAX__)
+#else
+#define UINT32_MAX 4294967295U
+#endif
+
+#ifdef __INT64_MAX__
+#define INT64_MAX (__INT64_MAX__)
+#else
+#define INT64_MAX 9223372036854775807L
+#endif
+#ifdef __UINT64_MAX__
+#define UINT64_MAX (__UINT64_MAX__)
+#else
+#define UINT64_MAX 18446744073709551615UL
+#endif
+
 #if __has_builtin(__builtin_typeck)
 
 #define INT8_C(value) __builtin_typeck((value), int_least8_t)

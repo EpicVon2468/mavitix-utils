@@ -362,10 +362,14 @@ OBJECT_FILES+=" target/release/artefacts/flock.o"
 OBJECT_FILES+=" target/release/artefacts/ioctl.o"
 "$RUSTC" $RUSTFLAGS src/sys/prctl.rs
 OBJECT_FILES+=" target/release/artefacts/prctl.o"
+"$RUSTC" $RUSTFLAGS src/sys/ptrace.rs
+OBJECT_FILES+=" target/release/artefacts/ptrace.o"
 "$RUSTC" $RUSTFLAGS src/sys/utsname.rs
 OBJECT_FILES+=" target/release/artefacts/utsname.o"
 "$RUSTC" $RUSTFLAGS src/sys/sendfile.rs
 OBJECT_FILES+=" target/release/artefacts/sendfile.o"
+"$RUSTC" $RUSTFLAGS src/sys/personality.rs
+OBJECT_FILES+=" target/release/artefacts/personality.o"
 "$RUSTC" $RUSTFLAGS src/sys/mman/mmap.rs
 OBJECT_FILES+=" target/release/artefacts/mmap.o"
 "$RUSTC" $RUSTFLAGS src/sys/mman/pkey.rs

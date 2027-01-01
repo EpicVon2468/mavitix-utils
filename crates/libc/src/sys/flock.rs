@@ -6,7 +6,7 @@
 include!("../rsinclude/syscall.rs");
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn flock(fd: i32, operation: i32) -> i32 {
+pub extern "C" fn flock(fd: i32, operation: i32) -> i32 {
 	syscall!(
 		cfg_select! {
 			// https://syscall.sh/x64/flock/
