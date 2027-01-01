@@ -2,7 +2,7 @@
 #![no_main]
 #![feature(breakpoint, abort_immediate)]
 
-use core::{arch::global_asm, ffi::c_void, mem, slice};
+use core::{arch::global_asm, ffi::c_void, hint::unreachable_unchecked, mem, slice};
 use libc::{
 	AT_BASE,
 	AT_ENTRY,
@@ -14,8 +14,23 @@ use libc::{
 	Elf64_Rel,
 	Elf64_Rela,
 	Elf64_Relr,
+	PF_R,
+	PF_W,
+	PF_X,
+	PROT_EXEC,
+	PROT_READ,
+	PROT_WRITE,
 	PT_DYNAMIC,
+	PT_LOAD,
 };
+
+include!("syscall.rs");
+
+macro_rules! offset_to_align {
+	($ptr:expr; $size:expr $(,)?) => {
+		((!(($ptr) as isize) + 1) & (($size) as isize - 1)) as usize
+	};
+}
 
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -115,7 +130,7 @@ pub const RELOC_IRELATIVE: u32 = cfg_select! {
 #[panic_handler]
 fn go_fuck_yourself_rustc(_: &core::panic::PanicInfo) -> ! {
 	// gtfo(70); // EX_SOFTWARE
-	unsafe { core::hint::unreachable_unchecked() }
+	unsafe { unreachable_unchecked() }
 }
 
 cfg_select! {
@@ -230,58 +245,26 @@ fn print_unsigned(mut num: usize) {
 }
 
 unsafe fn print(buf: *const u8, len: usize) {
-	unsafe {
-		#[cfg(target_arch = "x86_64")]
-		core::arch::asm!(
-			"syscall",
-			in("rax") 0x1, // SYS_write
-			in("rdi") 1, // STDOUT_FILENO
-			in("rsi") buf,
-			in("rdx") len,
-			clobber_abi("C"),
-			options(raw),
-		);
-		#[cfg(target_arch = "aarch64")]
-		core::arch::asm!(
-			"svc #0",
-			in("x8") 0x40, // SYS_write
-			in("x0") 1, // STDOUT_FILENO
-			in("x1") buf,
-			in("x2") len,
-			clobber_abi("C"),
-			options(raw),
-		);
-		#[cfg(target_arch = "riscv64")]
-		core::arch::asm!(
-			"ecall",
-			in("a7") 0x40, // SYS_write
-			in("a0") 1, // STDOUT_FILENO
-			in("a1") buf,
-			in("a2") len,
-			clobber_abi("C"),
-			options(raw),
-		);
-		#[cfg(target_arch = "loongarch64")]
-		core::arch::asm!(
-			"syscall 0",
-			in("$a7") 0x40, // SYS_write
-			in("$a0") 1, // STDOUT_FILENO
-			in("$a1") buf,
-			in("$a2") len,
-			clobber_abi("C"),
-			options(raw),
-		);
-		#[cfg(target_arch = "s390x")]
-		core::arch::asm!(
-			"svc 0",
-			in("r1") 0x4, // SYS_write
-			in("r2") 1, // STDOUT_FILENO
-			in("r3") buf,
-			in("r4") len,
-			clobber_abi("C"),
-			options(raw),
-		);
-	};
+	let _ = syscall_nofail!(
+		cfg_select! {
+			// https://syscall.sh/x64/write/
+			target_arch = "x86_64" => 0x1,
+			// https://syscall.sh/arm64/write/
+			target_arch = "aarch64" => 0x40,
+			// https://syscall.sh/riscv64/write/
+			target_arch = "riscv64" => 0x40,
+			// https://syscall.sh/ppc64/write/
+			target_arch = "powerpc64" => 0x4,
+			// https://syscall.sh/loongarch64/write/
+			target_arch = "loongarch64" => 0x40,
+			// https://syscall.sh/s390x/write/
+			target_arch = "s390x" => 0x4,
+			_ => compile_error!(),
+		},
+		1, // STDOUT_FILENO
+		buf,
+		len,
+	);
 }
 
 fn newline() {
@@ -308,6 +291,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	let mut auxv: *const Elf64_auxv_t = unsafe { envp.add(size + 1) } as *const Elf64_auxv_t;
 	let mut at_base: Option<*const Elf64_Ehdr> = None;
 	let mut at_entry: Option<usize> = None;
+	let mut at_pagesz: Option<usize> = None;
 	loop {
 		let entry: Elf64_auxv_t = unsafe { *auxv };
 		match entry.a_type {
@@ -334,6 +318,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 				};
 				print_unsigned(unsafe { entry.a_un.a_val } as usize);
 				newline();
+				at_pagesz = Some(unsafe { entry.a_un.a_val } as usize);
 			},
 			AT_BASE => {
 				unsafe {
@@ -368,6 +353,9 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	let Some(at_entry): Option<usize> = at_entry else {
 		gtfo(66); // EX_NOINPUT
 	};
+	let Some(page_size): Option<usize> = at_pagesz else {
+		gtfo(66); // EX_NOINPUT
+	};
 
 	let ld_so_phdrs: &'static [Elf64_Phdr] = unsafe {
 		slice::from_raw_parts(
@@ -394,6 +382,9 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	) = unsafe { get_relocations(dynamic_section, at_base as usize) };
 
 	relocate(at_base as usize, rela, rel, relr);
+	// TODO:
+	// For elf files other than ld.so, read `.note.gnu.property` to determine whether memory seal is preferred.
+	seal_phdrs(ld_so_phdrs, at_base as usize, page_size, Some(true));
 
 	unsafe extern "C" {
 
@@ -461,6 +452,125 @@ fn relocate(base: usize, rela: &[Elf64_Rela], rel: &[Elf64_Rel], relr: &[Elf64_R
 	}
 }
 
+#[repr(transparent)]
+#[derive(Default, Debug, Copy, Clone)]
+pub struct PhdrFlags(pub u32);
+
+impl PhdrFlags {
+	#[inline]
+	pub fn readable(&self) -> bool {
+		self.0 & PF_R != 0
+	}
+
+	#[inline]
+	pub fn writable(&self) -> bool {
+		self.0 & PF_W != 0
+	}
+
+	#[inline]
+	pub fn executable(&self) -> bool {
+		self.0 & PF_X != 0
+	}
+}
+
+#[repr(transparent)]
+#[derive(Default, Debug, Copy, Clone)]
+pub struct MemProtFlags(u64);
+
+impl MemProtFlags {
+	#[inline]
+	#[must_use]
+	pub fn readable(&self) -> bool {
+		self.0 & PROT_READ as u64 != 0
+	}
+
+	#[inline]
+	#[must_use]
+	pub fn writable(&self) -> bool {
+		self.0 & PROT_WRITE as u64 != 0
+	}
+
+	#[inline]
+	#[must_use]
+	pub fn executable(&self) -> bool {
+		self.0 & PROT_EXEC as u64 != 0
+	}
+
+	#[inline]
+	pub fn set_readable(&mut self) {
+		self.0 |= PROT_READ as u64;
+	}
+
+	#[inline]
+	pub fn set_writable(&mut self) {
+		self.0 |= PROT_WRITE as u64;
+	}
+
+	#[inline]
+	pub fn set_executable(&mut self) {
+		self.0 |= PROT_EXEC as u64;
+	}
+}
+
+fn seal_phdrs(phdrs: &[Elf64_Phdr], base: usize, page_size: usize, prefers_seal: Option<bool>) {
+	let seal: bool = cfg_select! {
+		feature = "default-memory-seal" => match prefers_seal {
+			Some(false) => false,
+			_ => true,
+		},
+		feature = "force-memory-seal" => true,
+		_ => match prefers_seal {
+			Some(true) => true,
+			_ => false,
+		},
+	};
+	if !seal {
+		return;
+	};
+	for phdr in phdrs {
+		if phdr.p_type != PT_LOAD {
+			continue;
+		};
+		let mut prot: MemProtFlags = Default::default();
+		let flags: PhdrFlags = unsafe { mem::transmute(phdr.p_flags) };
+		if flags.readable() {
+			prot.set_readable();
+		};
+		if flags.writable() && !flags.executable() {
+			prot.set_writable();
+		};
+		if flags.executable() {
+			prot.set_executable();
+		};
+		let reverse_offset: usize = page_size - offset_to_align!(phdr.p_vaddr; page_size);
+		let mut len: usize = phdr.p_memsz as usize + reverse_offset;
+		len += offset_to_align!(len; page_size);
+		let result: i64 = syscall_nofail!(
+			cfg_select! {
+				// https://syscall.sh/x64/mprotect/
+				target_arch = "x86_64" => 0xA,
+				// https://syscall.sh/arm64/mprotect/
+				target_arch = "aarch64" => 0xE2,
+				// https://syscall.sh/riscv64/mprotect/
+				target_arch = "riscv64" => 0xE2,
+				// https://syscall.sh/ppc64/mprotect/
+				target_arch = "powerpc64" => 0x7D,
+				// https://syscall.sh/loongarch64/mprotect/
+				target_arch = "loongarch64" => 0xE2,
+				// https://syscall.sh/s390x/mprotect/
+				target_arch = "s390x" => 0x7D,
+				_ => compile_error!(),
+			},
+			base + phdr.p_vaddr as usize - reverse_offset,
+			len,
+			mem::transmute::<MemProtFlags, u64>(prot),
+		);
+		if result as u64 > const { -4096i64 as u64 } {
+			// gtfo(71); // EX_OSERR
+		};
+	}
+}
+
 fn reloc_info(info: u64) -> (u32, u32) {
 	(info as u32, (info >> 32) as u32)
 }
@@ -524,48 +634,28 @@ unsafe fn get_relocations(
 	)
 }
 
-fn gtfo(num: i32) -> ! {
+fn gtfo(code: i32) -> ! {
+	let _ = syscall_nofail!(
+		cfg_select! {
+			// https://syscall.sh/x64/exit/
+			target_arch = "x86_64" => 0x3C,
+			// https://syscall.sh/arm64/exit/
+			target_arch = "aarch64" => 0x5D,
+			// https://syscall.sh/riscv64/exit/
+			target_arch = "riscv64" => 0x5D,
+			// https://syscall.sh/ppc64/exit/
+			target_arch = "powerpc64" => 0x1,
+			// https://syscall.sh/loongarch64/exit/
+			target_arch = "loongarch64" => 0x5D,
+			// https://syscall.sh/s390x/exit/
+			target_arch = "s390x" => 0x1,
+			_ => compile_error!(),
+		},
+		code,
+	);
+	// SAFETY: The above syscall does not return.
 	unsafe {
-		#[cfg(target_arch = "x86_64")]
-		core::arch::asm!(
-			"syscall",
-			in("rax") 0x3C, // SYS_exit
-			in("rdi") num,
-			clobber_abi("C"),
-			options(raw, noreturn),
-		);
-		#[cfg(target_arch = "aarch64")]
-		core::arch::asm!(
-			"svc #0",
-			in("x8") 0x5D, // SYS_exit
-			in("x0") num,
-			clobber_abi("C"),
-			options(raw, noreturn),
-		);
-		#[cfg(target_arch = "riscv64")]
-		core::arch::asm!(
-			"ecall",
-			in("a7") 0x5D, // SYS_exit
-			in("a0") num,
-			clobber_abi("C"),
-			options(raw, noreturn),
-		);
-		#[cfg(target_arch = "loongarch64")]
-		core::arch::asm!(
-			"syscall 0",
-			in("$a7") 0x5D, // SYS_exit
-			in("$a0") num,
-			clobber_abi("C"),
-			options(raw, noreturn),
-		);
-		#[cfg(target_arch = "s390x")]
-		core::arch::asm!(
-			"svc 0",
-			in("r1") 0x1, // SYS_exit
-			in("r2") num,
-			clobber_abi("C"),
-			options(raw, noreturn),
-		);
+		unreachable_unchecked();
 	};
 }
 

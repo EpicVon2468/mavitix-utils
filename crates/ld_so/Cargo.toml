@@ -28,3 +28,7 @@ harness = true
 
 [lints]
 workspace = true
+
+[features]
+default-memory-seal = []
+force-memory-seal = []
