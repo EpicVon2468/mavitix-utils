@@ -62,18 +62,33 @@ pub const R_X86_64_NONE: u32 = 0;
 pub const R_X86_64_RELATIVE: u32 = 8;
 pub const R_X86_64_IRELATIVE: u32 = 37;
 
+pub const R_AARCH64_NONE: u32 = 0;
 pub const R_AARCH64_RELATIVE: u32 = 1027;
+pub const R_AARCH64_IRELATIVE: u32 = 1032;
 
+pub const R_RISCV_NONE: u32 = 0;
 pub const R_RISCV_RELATIVE: u32 = 3;
+pub const R_RISCV_IRELATIVE: u32 = 58;
 
+pub const R_PPC64_NONE: u32 = 0;
 pub const R_PPC64_RELATIVE: u32 = 22;
+pub const R_PPC64_IRELATIVE: u32 = 248;
 
+pub const R_LARCH_NONE: u32 = 0;
 pub const R_LARCH_RELATIVE: u32 = 3;
+pub const R_LARCH_IRELATIVE: u32 = 12;
 
+pub const R_390_NONE: u32 = 0;
 pub const R_390_RELATIVE: u32 = 12;
+pub const R_390_IRELATIVE: u32 = 61;
 
 pub const RELOC_NONE: u32 = cfg_select! {
 	target_arch = "x86_64" => R_X86_64_NONE,
+	target_arch = "aarch64" => R_AARCH64_NONE,
+	target_arch = "riscv64" => R_RISCV_NONE,
+	target_arch = "powerpc64" => R_PPC64_NONE,
+	target_arch = "loongarch64" => R_LARCH_NONE,
+	target_arch = "s390x" => R_390_NONE,
 	_ => compile_error!(),
 };
 
@@ -89,6 +104,11 @@ pub const RELOC_RELATIVE: u32 = cfg_select! {
 
 pub const RELOC_IRELATIVE: u32 = cfg_select! {
 	target_arch = "x86_64" => R_X86_64_IRELATIVE,
+	target_arch = "aarch64" => R_AARCH64_IRELATIVE,
+	target_arch = "riscv64" => R_RISCV_IRELATIVE,
+	target_arch = "powerpc64" => R_PPC64_IRELATIVE,
+	target_arch = "loongarch64" => R_LARCH_IRELATIVE,
+	target_arch = "s390x" => R_390_IRELATIVE,
 	_ => compile_error!(),
 };
 
