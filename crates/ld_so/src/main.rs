@@ -2,7 +2,7 @@
 #![no_main]
 #![feature(breakpoint, abort_immediate)]
 
-use core::{arch::global_asm, ffi::c_void, slice};
+use core::{arch::global_asm, ffi::c_void, mem, slice};
 use libc::{
 	AT_BASE,
 	AT_ENTRY,
@@ -58,7 +58,9 @@ pub const DT_TEXTREL: usize = 22;
 pub const DT_RELRSZ: usize = 35;
 pub const DT_RELR: usize = 36;
 
+pub const R_X86_64_NONE: u32 = 0;
 pub const R_X86_64_RELATIVE: u32 = 8;
+pub const R_X86_64_IRELATIVE: u32 = 37;
 
 pub const R_AARCH64_RELATIVE: u32 = 1027;
 
@@ -70,6 +72,11 @@ pub const R_LARCH_RELATIVE: u32 = 3;
 
 pub const R_390_RELATIVE: u32 = 12;
 
+pub const RELOC_NONE: u32 = cfg_select! {
+	target_arch = "x86_64" => R_X86_64_NONE,
+	_ => compile_error!(),
+};
+
 pub const RELOC_RELATIVE: u32 = cfg_select! {
 	target_arch = "x86_64" => R_X86_64_RELATIVE,
 	target_arch = "aarch64" => R_AARCH64_RELATIVE,
@@ -77,6 +84,11 @@ pub const RELOC_RELATIVE: u32 = cfg_select! {
 	target_arch = "powerpc64" => R_PPC64_RELATIVE,
 	target_arch = "loongarch64" => R_LARCH_RELATIVE,
 	target_arch = "s390x" => R_390_RELATIVE,
+	_ => compile_error!(),
+};
+
+pub const RELOC_IRELATIVE: u32 = cfg_select! {
+	target_arch = "x86_64" => R_X86_64_IRELATIVE,
 	_ => compile_error!(),
 };
 
@@ -366,7 +378,7 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) {
 	unsafe extern "C" {
 
 		pub safe fn _Exit(status: i32) -> !;
-	};
+	}
 
 	_Exit(20);
 
@@ -383,9 +395,14 @@ fn relocate(base: usize, rela: &[Elf64_Rela], rel: &[Elf64_Rel], relr: &[Elf64_R
 	for reloc in rela {
 		let (ty, idx): (u32, u32) = reloc_info(reloc.r_info);
 		let dst: *mut usize = (base + reloc.r_offset as usize) as *mut usize;
+		let addend: usize = reloc.r_addend as usize;
 		match ty {
+			RELOC_NONE => (),
 			RELOC_RELATIVE => unsafe {
-				*dst = base + reloc.r_addend as usize;
+				*dst = base + addend;
+			},
+			RELOC_IRELATIVE => unsafe {
+				*dst = mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + addend)();
 			},
 			_ => gtfo(65), // EX_DATAERR
 		};
@@ -394,8 +411,12 @@ fn relocate(base: usize, rela: &[Elf64_Rela], rel: &[Elf64_Rel], relr: &[Elf64_R
 		let (ty, idx): (u32, u32) = reloc_info(reloc.r_info);
 		let dst: *mut usize = (base + reloc.r_offset as usize) as *mut usize;
 		match ty {
+			RELOC_NONE => (),
 			RELOC_RELATIVE => unsafe {
 				*dst += base;
+			},
+			RELOC_IRELATIVE => unsafe {
+				*dst = mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + *dst)();
 			},
 			_ => gtfo(65), // EX_DATAERR
 		};
@@ -426,7 +447,7 @@ fn reloc_info(info: u64) -> (u32, u32) {
 
 unsafe fn get_relocations(
 	mut dynamic_section: *const Elf64_Dyn,
-	at_base: usize,
+	base: usize,
 ) -> (
 	&'static [Elf64_Rela],
 	&'static [Elf64_Rel],
@@ -441,13 +462,19 @@ unsafe fn get_relocations(
 		match entry.d_tag as usize {
 			DT_NULL => break,
 			DT_RELA => rela.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rela),
-			DT_RELASZ => rela.1 = Some(unsafe { entry.d_un.d_val } as usize),
+			// FIXME:
+			// Just past end of the length here is the IRELATIVE relocations.
+			// They aren't being included in the length for some reason, although the program does end up running fine.
+			// Investigate further.
+			DT_RELASZ =>
+				rela.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rela>()),
 			#[cfg(not(target_arch = "x86_64"))]
 			DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
 			#[cfg(not(target_arch = "x86_64"))]
-			DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize),
+			DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rel>()),
 			DT_RELR => relr.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Relr),
-			DT_RELRSZ => relr.1 = Some(unsafe { entry.d_un.d_val } as usize),
+			DT_RELRSZ =>
+				relr.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Relr>()),
 			DT_TEXTREL => gtfo(70), // EX_SOFTWARE
 			_ => (),
 		};
@@ -456,9 +483,7 @@ unsafe fn get_relocations(
 	macro_rules! to_array {
 		($raw:expr $(,)?) => {{
 			match $raw {
-				(Some(ptr), Some(len)) => unsafe {
-					slice::from_raw_parts(ptr.byte_add(at_base), len)
-				},
+				(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr.byte_add(base), len) },
 				(None, None) => &[],
 				_ => gtfo(65), // EX_DATAERR
 			}
