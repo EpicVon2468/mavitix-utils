@@ -62,6 +62,215 @@ pub union Elf64_d_un {
 	pub d_ptr: u64,
 }
 
+#[derive(Debug, Clone)]
+struct Relocations<'a> {
+	rela: &'a [Elf64_Rela],
+	rel: &'a [Elf64_Rel],
+	relr: &'a [Elf64_Relr],
+}
+
+// TODO: Attach lifetime
+#[derive(Debug, Clone)]
+pub struct ElfObj {
+	base: *const Elf64_Ehdr,
+	dynamic_section: *const Elf64_Dyn,
+	phdrs: &'static [Elf64_Phdr],
+	prefer_memory_seal: Option<bool>,
+	relocated: bool,
+	relocations: Option<Relocations<'static>>,
+}
+
+impl ElfObj {
+	#[inline]
+	pub unsafe fn new(
+		base: *const Elf64_Ehdr,
+		mut dynamic_section: Option<*const Elf64_Dyn>,
+		mut phdrs: Option<&'static [Elf64_Phdr]>,
+		prefer_memory_seal: Option<bool>,
+	) -> Self {
+		if let None = phdrs {
+			phdrs = Some(unsafe {
+				slice::from_raw_parts(
+					base.byte_add((*base).e_phoff as usize) as *const Elf64_Phdr,
+					(*base).e_phnum as usize,
+				)
+			});
+		};
+		let Some(phdrs): Option<&'static [Elf64_Phdr]> = phdrs else {
+			unsafe { unreachable_unchecked() };
+		};
+		if let None = dynamic_section {
+			for phdr in phdrs {
+				if phdr.p_type == PT_DYNAMIC {
+					// https://stackoverflow.com/questions/52533193/how-to-understand-the-difference-between-offset-and-viraddr-in-program-headers-i
+					dynamic_section =
+						Some(unsafe { base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
+					break;
+				};
+			}
+		};
+		let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
+			gtfo(65); // EX_DATAERR
+		};
+		Self {
+			base,
+			dynamic_section,
+			phdrs,
+			prefer_memory_seal,
+			relocated: false,
+			relocations: None,
+		}
+	}
+
+	pub fn get_relocations<'a>(
+		&'a mut self,
+	) -> (&'a [Elf64_Rela], &'a [Elf64_Rel], &'a [Elf64_Relr]) {
+		if let None = self.relocations {
+			let mut dynamic_section: *const Elf64_Dyn = self.dynamic_section;
+			let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
+			#[cfg(not(target_arch = "x86_64"))]
+			let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
+			let mut relr: (Option<*const Elf64_Relr>, Option<usize>) = (None, None);
+			loop {
+				let entry: Elf64_Dyn = unsafe { *dynamic_section };
+				match entry.d_tag as usize {
+					DT_NULL => break,
+					DT_RELA =>
+						rela.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rela),
+					// FIXME:
+					// Just past end of the length here is the IRELATIVE relocations.
+					// They aren't being included in the length for some reason, although the program does end up running fine.
+					// Investigate further.
+					DT_RELASZ =>
+						rela.1 =
+							Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rela>()),
+					#[cfg(not(target_arch = "x86_64"))]
+					DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
+					#[cfg(not(target_arch = "x86_64"))]
+					DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rel>()),
+					DT_RELR =>
+						relr.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Relr),
+					DT_RELRSZ =>
+						relr.1 =
+							Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Relr>()),
+					DT_TEXTREL => gtfo(70), // EX_SOFTWARE
+					_ => (),
+				};
+				dynamic_section = unsafe { dynamic_section.add(1) };
+			}
+			macro_rules! to_array {
+				($raw:expr $(,)?) => {{
+					match $raw {
+						(Some(ptr), Some(len)) => unsafe {
+							slice::from_raw_parts(ptr.byte_add(self.base as usize), len)
+						},
+						(None, None) => &[],
+						_ => gtfo(65), // EX_DATAERR
+					}
+				}};
+			}
+			self.relocations = Some(Relocations {
+				rela: to_array!(rela),
+				// From the x86-64 System V ABI:
+				// """
+				// The AMD64 LP64 ABI architecture uses only `Elf64_Rela` relocation entries with
+				// explicit addends. The `r_addend member` serves as the relocation addend.
+				// """
+				rel: cfg_select! {
+					target_arch = "x86_64" => &[],
+					_ => to_array!(rel),
+				},
+				relr: to_array!(relr),
+			});
+		};
+		let Some(Relocations { rela, rel, relr }): Option<Relocations<'a>> = self.relocations
+		else {
+			unsafe { unreachable_unchecked() };
+		};
+		return (rela, rel, relr);
+	}
+
+	pub fn relocate(&mut self) {
+		if self.relocated {
+			return;
+		};
+		let base: usize = self.base as usize;
+		let (rela, rel, relr): (&[Elf64_Rela], &[Elf64_Rel], &[Elf64_Relr]) =
+			self.get_relocations();
+
+		fn reloc_info(info: u64) -> (u32, u32) {
+			(info as u32, (info >> 32) as u32)
+		}
+
+		for reloc in rela {
+			let (ty, idx): (u32, u32) = reloc_info(reloc.r_info);
+			let dst: *mut usize = (base + reloc.r_offset as usize) as *mut usize;
+			let addend: usize = reloc.r_addend as usize;
+			match ty {
+				RELOC_NONE => (),
+				RELOC_RELATIVE => unsafe {
+					*dst = base + addend;
+				},
+				RELOC_IRELATIVE => unsafe {
+					*dst =
+						mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + addend)();
+				},
+				_ => {
+					unsafe {
+						let msg: &[u8] = b"reloc = ";
+						print(msg.as_ptr(), 8);
+					};
+					print_unsigned(ty as usize);
+					newline();
+					// gtfo(65); // EX_DATAERR
+				},
+			};
+		}
+		for reloc in rel {
+			let (ty, idx): (u32, u32) = reloc_info(reloc.r_info);
+			let dst: *mut usize = (base + reloc.r_offset as usize) as *mut usize;
+			match ty {
+				RELOC_NONE => (),
+				RELOC_RELATIVE => unsafe {
+					*dst += base;
+				},
+				RELOC_IRELATIVE => unsafe {
+					*dst = mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + *dst)();
+				},
+				_ => gtfo(65), // EX_DATAERR
+			};
+		}
+		let mut next: usize = 0;
+		for reloc in relr {
+			// SANITY(unusual): `reloc` is `&u64`, was annoying to deref and cast.
+			let reloc: usize = *reloc as usize;
+			if (reloc & 1) == 0 {
+				unsafe { *((base + reloc) as *mut usize) += base };
+				next = base + reloc + size_of::<usize>();
+			} else {
+				for i in 0..(size_of::<usize>() * 8 - 1) {
+					if (reloc >> (i + 1) & 1) != 0 {
+						unsafe {
+							*((next + size_of::<usize>() * i) as *mut usize) += base;
+						};
+					}
+				}
+				next = size_of::<usize>() * (8 * size_of::<usize>() - 1);
+			};
+		}
+	}
+
+	pub fn memory_seal(&self, page_size: usize) {
+		// TODO: if let None = self.prefer_memory_seal { /* read .note.gnu.property */ };
+		seal_phdrs(
+			self.phdrs,
+			self.base as usize,
+			page_size,
+			self.prefer_memory_seal,
+		);
+	}
+}
+
 // https://maskray.me/blog/relative-relocations-and-relr
 // https://dram.page/p/relative-relocs-explained/
 // https://fasterthanli.me/series/making-our-own-executable-packer/part-4
@@ -319,9 +528,9 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 		};
 		auxv = unsafe { auxv.add(1) };
 	}
-	let (ld_so_ehdr, ld_so_base): (Elf64_Ehdr, *const Elf64_Ehdr) = match ld_so_base {
+	let ld_so_base: *const Elf64_Ehdr = match ld_so_base {
 		Some(base) if base as usize == 0 => help(),
-		Some(base) => (unsafe { *base }, base),
+		Some(base) => base,
 		None => gtfo(66), // EX_NOINPUT
 	};
 	let Some(target_entry): Option<usize> = target_entry else {
@@ -334,121 +543,25 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 		(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr, len) },
 		_ => gtfo(66), // EX_NOINPUT
 	};
-	let target_base: *const Elf64_Ehdr = unsafe {
-		target_phdrs.as_ptr().byte_sub(size_of::<Elf64_Ehdr>()) // formatting comment
-	} as *const Elf64_Ehdr;
-	let mut target_dynamic_section: Option<*const Elf64_Dyn> = None;
-	for phdr in target_phdrs {
-		if phdr.p_type == PT_DYNAMIC {
-			target_dynamic_section =
-				Some(unsafe { target_base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
-		};
-	}
-	let Some(target_dynamic_section): Option<*const Elf64_Dyn> = target_dynamic_section else {
-		gtfo(66); // EX_NOINPUT
-	};
 
-	let ld_so_phdrs: &'static [Elf64_Phdr] = unsafe {
-		slice::from_raw_parts(
-			ld_so_base.byte_add(ld_so_ehdr.e_phoff as usize) as *const Elf64_Phdr,
-			ld_so_ehdr.e_phnum as usize,
+	let mut ld_so_obj: ElfObj = unsafe { ElfObj::new(ld_so_base, None, None, Some(true)) };
+	let mut target_obj: ElfObj = unsafe {
+		ElfObj::new(
+			target_phdrs.as_ptr().byte_sub(size_of::<Elf64_Ehdr>()) as *const Elf64_Ehdr,
+			None,
+			Some(target_phdrs),
+			None,
 		)
 	};
-	let mut ld_so_dynamic_section: Option<*const Elf64_Dyn> = None;
-	for phdr in ld_so_phdrs {
-		if phdr.p_type == PT_DYNAMIC {
-			// https://stackoverflow.com/questions/52533193/how-to-understand-the-difference-between-offset-and-viraddr-in-program-headers-i
-			ld_so_dynamic_section =
-				Some(unsafe { ld_so_base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
-			break;
-		};
-	}
-	let Some(ld_so_dynamic_section): Option<*const Elf64_Dyn> = ld_so_dynamic_section else {
-		gtfo(65); // EX_DATAERR
-	};
 
-	{
-		let (rela, rel, relr): (
-			&'static [Elf64_Rela],
-			&'static [Elf64_Rel],
-			&'static [Elf64_Relr],
-		) = unsafe { get_relocations(ld_so_dynamic_section, ld_so_base as usize) };
+	ld_so_obj.relocate();
+	ld_so_obj.memory_seal(page_size);
+	target_obj.relocate();
+	target_obj.memory_seal(page_size);
 
-		relocate(ld_so_base as usize, rela, rel, relr);
-		seal_phdrs(ld_so_phdrs, ld_so_base as usize, page_size, Some(true));
-	};
-	{
-		let (rela, rel, relr): (
-			&'static [Elf64_Rela],
-			&'static [Elf64_Rel],
-			&'static [Elf64_Relr],
-		) = unsafe { get_relocations(target_dynamic_section, target_base as usize) };
-
-		relocate(target_base as usize, rela, rel, relr);
-		// TODO:
-		// For elf files other than ld.so, read `.note.gnu.property` to determine whether memory seal is preferred.
-		seal_phdrs(target_phdrs, target_base as usize, page_size, None);
-	};
+	core::process::resumable_breakpoint();
 
 	target_entry
-}
-
-fn relocate(base: usize, rela: &[Elf64_Rela], rel: &[Elf64_Rel], relr: &[Elf64_Relr]) {
-	for reloc in rela {
-		let (ty, idx): (u32, u32) = reloc_info(reloc.r_info);
-		let dst: *mut usize = (base + reloc.r_offset as usize) as *mut usize;
-		let addend: usize = reloc.r_addend as usize;
-		match ty {
-			RELOC_NONE => (),
-			RELOC_RELATIVE => unsafe {
-				*dst = base + addend;
-			},
-			RELOC_IRELATIVE => unsafe {
-				*dst = mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + addend)();
-			},
-			_ => {
-				unsafe {
-					let msg: &[u8] = b"reloc = ";
-					print(msg.as_ptr(), 8);
-				};
-				print_unsigned(ty as usize);
-				newline();
-				// gtfo(65); // EX_DATAERR
-			},
-		};
-	}
-	for reloc in rel {
-		let (ty, idx): (u32, u32) = reloc_info(reloc.r_info);
-		let dst: *mut usize = (base + reloc.r_offset as usize) as *mut usize;
-		match ty {
-			RELOC_NONE => (),
-			RELOC_RELATIVE => unsafe {
-				*dst += base;
-			},
-			RELOC_IRELATIVE => unsafe {
-				*dst = mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + *dst)();
-			},
-			_ => gtfo(65), // EX_DATAERR
-		};
-	}
-	let mut next: usize = 0;
-	for reloc in relr {
-		// SANITY(unusual): `reloc` is `&u64`, was annoying to deref and cast.
-		let reloc: usize = *reloc as usize;
-		if (reloc & 1) == 0 {
-			unsafe { *((base + reloc) as *mut usize) += base };
-			next = base + reloc + size_of::<usize>();
-		} else {
-			for i in 0..(size_of::<usize>() * 8 - 1) {
-				if (reloc >> (i + 1) & 1) != 0 {
-					unsafe {
-						*((next + size_of::<usize>() * i) as *mut usize) += base;
-					};
-				}
-			}
-			next = size_of::<usize>() * (8 * size_of::<usize>() - 1);
-		};
-	}
 }
 
 #[repr(transparent)]
@@ -568,69 +681,6 @@ fn seal_phdrs(phdrs: &[Elf64_Phdr], base: usize, page_size: usize, prefers_seal:
 			// gtfo(71); // EX_OSERR
 		};
 	}
-}
-
-fn reloc_info(info: u64) -> (u32, u32) {
-	(info as u32, (info >> 32) as u32)
-}
-
-unsafe fn get_relocations(
-	mut dynamic_section: *const Elf64_Dyn,
-	base: usize,
-) -> (
-	&'static [Elf64_Rela],
-	&'static [Elf64_Rel],
-	&'static [Elf64_Relr],
-) {
-	let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
-	#[cfg(not(target_arch = "x86_64"))]
-	let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
-	let mut relr: (Option<*const Elf64_Relr>, Option<usize>) = (None, None);
-	loop {
-		let entry: Elf64_Dyn = unsafe { *dynamic_section };
-		match entry.d_tag as usize {
-			DT_NULL => break,
-			DT_RELA => rela.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rela),
-			// FIXME:
-			// Just past end of the length here is the IRELATIVE relocations.
-			// They aren't being included in the length for some reason, although the program does end up running fine.
-			// Investigate further.
-			DT_RELASZ =>
-				rela.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rela>()),
-			#[cfg(not(target_arch = "x86_64"))]
-			DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
-			#[cfg(not(target_arch = "x86_64"))]
-			DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rel>()),
-			DT_RELR => relr.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Relr),
-			DT_RELRSZ =>
-				relr.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Relr>()),
-			DT_TEXTREL => gtfo(70), // EX_SOFTWARE
-			_ => (),
-		};
-		dynamic_section = unsafe { dynamic_section.add(1) };
-	}
-	macro_rules! to_array {
-		($raw:expr $(,)?) => {{
-			match $raw {
-				(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr.byte_add(base), len) },
-				(None, None) => &[],
-				_ => gtfo(65), // EX_DATAERR
-			}
-		}};
-	}
-	(
-		to_array!(rela),
-		// From the x86-64 System V ABI:
-		// """
-		// The AMD64 LP64 ABI architecture uses only `Elf64_Rela` relocation entries with
-		// explicit addends. The `r_addend member` serves as the relocation addend.
-		// """
-		cfg_select! {
-			target_arch = "x86_64" => &[],
-			_ => to_array!(rel),
-		},
-		to_array!(relr),
-	)
 }
 
 fn gtfo(code: i32) -> ! {
