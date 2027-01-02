@@ -23,7 +23,6 @@ use libc::{
 	PROT_WRITE,
 	PT_DYNAMIC,
 	PT_LOAD,
-	PT_PHDR,
 };
 
 include!("syscall.rs");
@@ -335,34 +334,19 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 		(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr, len) },
 		_ => gtfo(66), // EX_NOINPUT
 	};
-	// FIXME: This pointer isn't correct.  The maths is correct, and matches what all other dynamic linkers do, yet it segfaults all the same.
-	let mut target_base: Option<*const Elf64_Ehdr> = None;
-	let mut target_dynamic_section: Option<usize> = None;
+	let target_base: *const Elf64_Ehdr = unsafe {
+		target_phdrs.as_ptr().byte_sub(size_of::<Elf64_Ehdr>()) // formatting comment
+	} as *const Elf64_Ehdr;
+	let mut target_dynamic_section: Option<*const Elf64_Dyn> = None;
 	for phdr in target_phdrs {
-		match phdr.p_type {
-			PT_PHDR => {
-				target_base = Some(unsafe {
-					target_phdrs.as_ptr().byte_sub(phdr.p_vaddr as usize) as *const Elf64_Ehdr
-				});
-			},
-			PT_DYNAMIC => target_dynamic_section = Some(phdr.p_vaddr as usize),
-			_ => (),
+		if phdr.p_type == PT_DYNAMIC {
+			target_dynamic_section =
+				Some(unsafe { target_base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
 		};
 	}
-	let Some(target_base): Option<*const Elf64_Ehdr> = target_base else {
+	let Some(target_dynamic_section): Option<*const Elf64_Dyn> = target_dynamic_section else {
 		gtfo(66); // EX_NOINPUT
 	};
-	let target_dynamic_section: *const Elf64_Dyn = match target_dynamic_section {
-		Some(offset) => (unsafe { target_base.byte_add(offset) }) as *const Elf64_Dyn,
-		None => gtfo(66), // EX_NOINPUT
-	};
-
-	print_unsigned(target_base as usize);
-	newline();
-	print_unsigned(target_entry);
-	newline();
-	print_unsigned(unsafe { (*target_base) }.e_entry as usize);
-	newline();
 
 	let ld_so_phdrs: &'static [Elf64_Phdr] = unsafe {
 		slice::from_raw_parts(
@@ -400,14 +384,11 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 			&'static [Elf64_Relr],
 		) = unsafe { get_relocations(target_dynamic_section, target_base as usize) };
 
-		core::process::resumable_breakpoint();
 		relocate(target_base as usize, rela, rel, relr);
 		// TODO:
 		// For elf files other than ld.so, read `.note.gnu.property` to determine whether memory seal is preferred.
 		seal_phdrs(target_phdrs, target_base as usize, page_size, None);
 	};
-
-	core::process::resumable_breakpoint();
 
 	target_entry
 }
@@ -425,7 +406,15 @@ fn relocate(base: usize, rela: &[Elf64_Rela], rel: &[Elf64_Rel], relr: &[Elf64_R
 			RELOC_IRELATIVE => unsafe {
 				*dst = mem::transmute::<usize, unsafe extern "C" fn() -> usize>(base + addend)();
 			},
-			_ => gtfo(65), // EX_DATAERR
+			_ => {
+				unsafe {
+					let msg: &[u8] = b"reloc = ";
+					print(msg.as_ptr(), 8);
+				};
+				print_unsigned(ty as usize);
+				newline();
+				// gtfo(65); // EX_DATAERR
+			},
 		};
 	}
 	for reloc in rel {
