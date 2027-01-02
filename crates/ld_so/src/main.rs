@@ -69,23 +69,21 @@ struct Relocations<'a> {
 	relr: &'a [Elf64_Relr],
 }
 
-// TODO: Attach lifetime
 #[derive(Debug, Clone)]
-pub struct ElfObj {
+pub struct ElfObj<'obj> {
 	base: *const Elf64_Ehdr,
 	dynamic_section: *const Elf64_Dyn,
-	phdrs: &'static [Elf64_Phdr],
+	phdrs: &'obj [Elf64_Phdr],
 	prefer_memory_seal: Option<bool>,
-	relocated: bool,
-	relocations: Option<Relocations<'static>>,
+	relocations: Option<Relocations<'obj>>,
 }
 
-impl ElfObj {
+impl<'obj> ElfObj<'obj> {
 	#[inline]
 	pub unsafe fn new(
 		base: *const Elf64_Ehdr,
 		mut dynamic_section: Option<*const Elf64_Dyn>,
-		mut phdrs: Option<&'static [Elf64_Phdr]>,
+		mut phdrs: Option<&'obj [Elf64_Phdr]>,
 		prefer_memory_seal: Option<bool>,
 	) -> Self {
 		if let None = phdrs {
@@ -96,7 +94,7 @@ impl ElfObj {
 				)
 			});
 		};
-		let Some(phdrs): Option<&'static [Elf64_Phdr]> = phdrs else {
+		let Some(phdrs): Option<&'obj [Elf64_Phdr]> = phdrs else {
 			unsafe { unreachable_unchecked() };
 		};
 		if let None = dynamic_section {
@@ -117,7 +115,6 @@ impl ElfObj {
 			dynamic_section,
 			phdrs,
 			prefer_memory_seal,
-			relocated: false,
 			relocations: None,
 		}
 	}
@@ -162,7 +159,7 @@ impl ElfObj {
 				($raw:expr $(,)?) => {{
 					match $raw {
 						(Some(ptr), Some(len)) => unsafe {
-							slice::from_raw_parts(ptr.byte_add(self.base as usize), len)
+							slice::from_raw_parts::<'obj, _>(ptr.byte_add(self.base as usize), len)
 						},
 						(None, None) => &[],
 						_ => gtfo(65), // EX_DATAERR
@@ -183,19 +180,16 @@ impl ElfObj {
 				relr: to_array!(relr),
 			});
 		};
-		let Some(Relocations { rela, rel, relr }): Option<Relocations<'a>> = self.relocations
+		let Some(Relocations { rela, rel, relr }): Option<Relocations<'obj>> = self.relocations
 		else {
 			unsafe { unreachable_unchecked() };
 		};
 		return (rela, rel, relr);
 	}
 
-	pub fn relocate(&mut self) {
-		if self.relocated {
-			return;
-		};
+	pub fn relocate<'a>(&'a mut self) {
 		let base: usize = self.base as usize;
-		let (rela, rel, relr): (&[Elf64_Rela], &[Elf64_Rel], &[Elf64_Relr]) =
+		let (rela, rel, relr): (&'a [Elf64_Rela], &'a [Elf64_Rel], &'a [Elf64_Relr]) =
 			self.get_relocations();
 
 		fn reloc_info(info: u64) -> (u32, u32) {
@@ -539,13 +533,13 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 	let Some(page_size): Option<usize> = page_size else {
 		gtfo(66); // EX_NOINPUT
 	};
-	let target_phdrs: &'static [Elf64_Phdr] = match target_phdrs {
+	let target_phdrs: &[Elf64_Phdr] = match target_phdrs {
 		(Some(ptr), Some(len)) => unsafe { slice::from_raw_parts(ptr, len) },
 		_ => gtfo(66), // EX_NOINPUT
 	};
 
-	let mut ld_so_obj: ElfObj = unsafe { ElfObj::new(ld_so_base, None, None, Some(true)) };
-	let mut target_obj: ElfObj = unsafe {
+	let mut ld_so_obj: ElfObj<'static> = unsafe { ElfObj::new(ld_so_base, None, None, Some(true)) };
+	let mut target_obj: ElfObj<'static> = unsafe {
 		ElfObj::new(
 			target_phdrs.as_ptr().byte_sub(size_of::<Elf64_Ehdr>()) as *const Elf64_Ehdr,
 			None,
