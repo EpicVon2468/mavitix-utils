@@ -23,7 +23,17 @@ use libc::{
 	PROT_WRITE,
 	PT_DYNAMIC,
 	PT_LOAD,
+	PT_NOTE,
 };
+
+// https://maskray.me/blog/relative-relocations-and-relr
+// https://dram.page/p/relative-relocs-explained/
+// https://fasterthanli.me/series/making-our-own-executable-packer/part-4
+// https://www.akkadia.org/drepper/dsohowto.pdf
+// https://gist.github.com/x0nu11byt3/bcb35c3de461e5fb66173071a2379779
+// https://gabi.xinuos.com/
+// https://wiki.osdev.org/ELF_Tutorial
+// https://wiki.osdev.org/ELF
 
 include!("syscall.rs");
 
@@ -62,6 +72,14 @@ pub union Elf64_d_un {
 	pub d_ptr: u64,
 }
 
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct Elf64_Nhdr {
+	pub n_namesz: u32,
+	pub n_descsz: u32,
+	pub n_type: u32,
+}
+
 #[derive(Debug, Clone)]
 struct Relocations<'a> {
 	rela: &'a [Elf64_Rela],
@@ -79,13 +97,15 @@ pub struct ElfObj<'obj> {
 }
 
 impl<'obj> ElfObj<'obj> {
-	#[inline]
 	pub unsafe fn new(
-		base: *const Elf64_Ehdr,
+		mut base: *const Elf64_Ehdr,
 		mut dynamic_section: Option<*const Elf64_Dyn>,
 		mut phdrs: Option<&'obj [Elf64_Phdr]>,
-		prefer_memory_seal: Option<bool>,
-	) -> Self {
+		mut prefer_memory_seal: Option<bool>,
+	) -> Option<Self> {
+		if base.is_null() {
+			return None;
+		};
 		if let None = phdrs {
 			phdrs = Some(unsafe {
 				slice::from_raw_parts(
@@ -97,26 +117,55 @@ impl<'obj> ElfObj<'obj> {
 		let Some(phdrs): Option<&'obj [Elf64_Phdr]> = phdrs else {
 			unsafe { unreachable_unchecked() };
 		};
-		if let None = dynamic_section {
-			for phdr in phdrs {
-				if phdr.p_type == PT_DYNAMIC {
+		for phdr in phdrs {
+			match phdr.p_type {
+				PT_DYNAMIC if let None = dynamic_section => {
 					// https://stackoverflow.com/questions/52533193/how-to-understand-the-difference-between-offset-and-viraddr-in-program-headers-i
 					dynamic_section =
 						Some(unsafe { base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Dyn);
-					break;
-				};
-			}
-		};
+				},
+				PT_NOTE if let None = prefer_memory_seal => {
+					let ptr: *const Elf64_Nhdr =
+						unsafe { base.byte_add(phdr.p_vaddr as usize) } as *const Elf64_Nhdr;
+					let nhdr: Elf64_Nhdr = unsafe { *ptr };
+					if nhdr.n_type != NT_GNU_PROPERTY_TYPE_0 {
+						continue;
+					};
+					let name: &[u8] = unsafe {
+						slice::from_raw_parts(
+							(ptr as *const u8).add(size_of::<Elf64_Nhdr>()),
+							nhdr.n_namesz as usize - 1,
+						)
+					};
+					// TODO: How the fuck do you read this data?
+					let desc: &[u8] = unsafe {
+						slice::from_raw_parts(
+							(ptr as *const u8).add(size_of::<Elf64_Nhdr>() + 4),
+							nhdr.n_descsz as usize,
+						)
+					};
+					unsafe {
+						print(name.as_ptr(), name.len());
+					};
+					newline();
+					for tag in desc {
+						print_unsigned(*tag as usize);
+						newline();
+					}
+				},
+				_ => (),
+			};
+		}
 		let Some(dynamic_section): Option<*const Elf64_Dyn> = dynamic_section else {
-			gtfo(65); // EX_DATAERR
+			return None;
 		};
-		Self {
+		Some(Self {
 			base,
 			dynamic_section,
 			phdrs,
 			prefer_memory_seal,
 			relocations: None,
-		}
+		})
 	}
 
 	pub fn get_relocations<'a>(
@@ -125,7 +174,6 @@ impl<'obj> ElfObj<'obj> {
 		if let None = self.relocations {
 			let mut dynamic_section: *const Elf64_Dyn = self.dynamic_section;
 			let mut rela: (Option<*const Elf64_Rela>, Option<usize>) = (None, None);
-			#[cfg(not(target_arch = "x86_64"))]
 			let mut rel: (Option<*const Elf64_Rel>, Option<usize>) = (None, None);
 			let mut relr: (Option<*const Elf64_Relr>, Option<usize>) = (None, None);
 			loop {
@@ -141,10 +189,10 @@ impl<'obj> ElfObj<'obj> {
 					DT_RELASZ =>
 						rela.1 =
 							Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rela>()),
-					#[cfg(not(target_arch = "x86_64"))]
-					DT_REL => rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
-					#[cfg(not(target_arch = "x86_64"))]
-					DT_RELSZ => rel.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rel>()),
+					DT_REL =>
+						rel.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Rel),
+					DT_RELSZ =>
+						rel.1 = Some(unsafe { entry.d_un.d_val } as usize / size_of::<Elf64_Rel>()),
 					DT_RELR =>
 						relr.0 = Some(unsafe { entry.d_un.d_ptr } as usize as *const Elf64_Relr),
 					DT_RELRSZ =>
@@ -168,15 +216,7 @@ impl<'obj> ElfObj<'obj> {
 			}
 			self.relocations = Some(Relocations {
 				rela: to_array!(rela),
-				// From the x86-64 System V ABI:
-				// """
-				// The AMD64 LP64 ABI architecture uses only `Elf64_Rela` relocation entries with
-				// explicit addends. The `r_addend member` serves as the relocation addend.
-				// """
-				rel: cfg_select! {
-					target_arch = "x86_64" => &[],
-					_ => to_array!(rel),
-				},
+				rel: to_array!(rel),
 				relr: to_array!(relr),
 			});
 		};
@@ -265,9 +305,6 @@ impl<'obj> ElfObj<'obj> {
 	}
 }
 
-// https://maskray.me/blog/relative-relocations-and-relr
-// https://dram.page/p/relative-relocs-explained/
-// https://fasterthanli.me/series/making-our-own-executable-packer/part-4
 pub const DT_NULL: usize = 0;
 pub const DT_RELA: usize = 7;
 pub const DT_RELASZ: usize = 8;
@@ -276,6 +313,10 @@ pub const DT_RELSZ: usize = 18;
 pub const DT_TEXTREL: usize = 22;
 pub const DT_RELRSZ: usize = 35;
 pub const DT_RELR: usize = 36;
+
+pub const NT_GNU_PROPERTY_TYPE_0: u32 = 5;
+
+pub const GNU_PROPERTY_MEMORY_SEAL: u8 = 3;
 
 pub const R_X86_64_NONE: u32 = 0;
 pub const R_X86_64_RELATIVE: u32 = 8;
@@ -538,14 +579,20 @@ pub unsafe extern "C" fn main(argc: i32, ubp_av: *const *const u8) -> usize {
 		_ => gtfo(66), // EX_NOINPUT
 	};
 
-	let mut ld_so_obj: ElfObj<'static> = unsafe { ElfObj::new(ld_so_base, None, None, Some(true)) };
-	let mut target_obj: ElfObj<'static> = unsafe {
+	let Some(mut ld_so_obj): Option<ElfObj<'static>> =
+		(unsafe { ElfObj::new(ld_so_base, None, None, Some(true)) })
+	else {
+		gtfo(65); // EX_DATAERR
+	};
+	let Some(mut target_obj): Option<ElfObj<'static>> = (unsafe {
 		ElfObj::new(
 			target_phdrs.as_ptr().byte_sub(size_of::<Elf64_Ehdr>()) as *const Elf64_Ehdr,
 			None,
 			Some(target_phdrs),
 			None,
 		)
+	}) else {
+		gtfo(65); // EX_DATAERR
 	};
 
 	ld_so_obj.relocate();
@@ -581,7 +628,7 @@ impl PhdrFlags {
 
 #[repr(transparent)]
 #[derive(Default, Debug, Copy, Clone)]
-pub struct MemProtFlags(u64);
+pub struct MemProtFlags(pub u64);
 
 impl MemProtFlags {
 	#[inline]
@@ -620,6 +667,9 @@ impl MemProtFlags {
 
 fn seal_phdrs(phdrs: &[Elf64_Phdr], base: usize, page_size: usize, prefers_seal: Option<bool>) {
 	let seal: bool = cfg_select! {
+		all(feature = "default-memory-seal", feature = "force-memory-seal") => {
+			compile_error!("Invalid memory-seal feature configuration")
+		},
 		feature = "default-memory-seal" => match prefers_seal {
 			Some(false) => false,
 			_ => true,
